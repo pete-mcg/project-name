@@ -100,9 +100,9 @@
   - Integration test boots the app against a temp directory, asserts the SQLite file is created, the migration tracking table exists, and a round-trip add/query against an isolated Chroma collection works.
 - **TDD notes:** Write the integration test first. Use a temp dir, not the default location.
 - **Verification:**
-  - [ ] `uv run pytest tests/integration` green
+  - [x] `uv run pytest tests/integration` green
 - **Out of scope:** domain tables, embedding logic (Phase 1), Docker volume wiring (T0.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T0.4 — Detailed Plan
 

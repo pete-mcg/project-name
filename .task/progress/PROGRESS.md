@@ -115,3 +115,40 @@ Session notes are appended here after each agent session.
 - **Plan checkboxes** — all T0.3 ticked (Verification + Task complete + Detailed Plan).
 
 ---
+
+# 2026-05-14 — T0.4 — Agent Session 4
+
+## What was done
+- **Deps** — runtime: `chromadb>=0.5`, `yoyo-migrations>=8.2`, `pydantic-settings>=2.5`. dev: `asgi-lifespan>=2.1`. `uv sync` → lock regen, 56 new pkgs (onnxruntime/numpy/tokenizers pulled by chroma).
+- **TDD RED→GREEN** — `tests/integration/test_infrastructure_bootstrap.py` first → fail (sqlite missing, lifespan no fire). Impl → 3/3 pass.
+- **Port (clean arch)** — `application/ports/vector_store.py`: `QueryResult` frozen dc + `VectorStorePort` Protocol. Zero infra import.
+- **Settings** — `infrastructure/config.py`: pydantic-settings `BaseSettings`, env prefix `LOCAL_RAG_`, `data_dir: Path = /data` + computed `sqlite_path` / `chroma_path`.
+- **SQLite helper** — `infrastructure/db/sqlite.py`: stdlib `connect(path)`, FK on, `Row` factory, `check_same_thread=False`. Not wired startup yet (yoyo own conn).
+- **Migrations** — `infrastructure/db/migrator.py`: yoyo `get_backend("sqlite:///...")` + `read_migrations` + `backend.lock()` + `apply_migrations(to_apply(...))`. First mig `0001_create_schema_bootstrap.sql` = single-row sentinel.
+- **Chroma adapter** — `infrastructure/vector/chroma_client.py`: `ChromaVectorStore(persist_dir)` wrap `chromadb.PersistentClient`, return port `QueryResult` from `query`.
+- **Lifespan wire** — `main.py`: `asynccontextmanager` → load `Settings()` → run migrations → instantiate vector store → attach `app.state`. Log init.
+- **Lint/fmt** — `ruff check` + `ruff format` clean (21 files).
+- **gitignore** — `/data/`, `backend/data/`, `backend/.devdata/`, `backend/.chroma/`.
+
+## Key decisions
+- **`asgi-lifespan` dev dep** — `httpx.ASGITransport` no fire FastAPI lifespan → test fail until wrap `LifespanManager(app)`. Cheap dep, dev only. Alt = manual lifespan call (uglier).
+- **`yoyo-migrations` over Alembic** — Alembic drag SQLAlchemy in, project stdlib `sqlite3` only. Plan permit choice → yoyo lighter. v9.0.0 (>=8.2 req).
+- **Settings via `@computed_field`** — `sqlite_path` / `chroma_path` always derive `data_dir`. Tests only set `LOCAL_RAG_DATA_DIR` → both paths follow.
+- **`Settings()` inside lifespan, NOT module import** — test `monkeypatch.setenv` run before settings load. Module-level instantiate = freeze first env, break test isolation.
+- **Port `Any` for collection** — chromadb types no leak into `application/`. DIP intact (§4).
+- **Kw-only port methods** — `add`/`query` use `*,`. Match test call style + safer evolution.
+- **Sentinel table `schema_bootstrap`** — single-row table = proof migrator ran. AC text "Initial mig creates only migrations-tracking table"; yoyo `_yoyo_*` tables are separate bookkeeping. Domain tables later tasks.
+- **No `lru_cache` on Settings** — plan explicit; per-test env reads need fresh inst.
+- **No `Depends(Settings)` yet** — `app.state.settings` set, no `Depends(...)` wired. YAGNI; first consumer arrives later.
+
+## Handover notes
+- **T0.5 next** — Docker Compose + Ollama. Lifespan now creates SQLite + Chroma at startup → compose MUST mount host vol at `/data`. Defaults already point `/data`.
+- **Dev smoke** — `LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn local_rag.main:app --port 8000` → `./.devdata/app.db` + `./.devdata/chroma/` appear. `.devdata/` gitignored.
+- **First `uv sync` slow** — chroma pull onnxruntime/hnswlib native (~50 MB). One-time.
+- **yoyo deprecation warn** — Py 3.14 + yoyo emit sqlite3 datetime adapter `DeprecationWarning`. Harmless, internal. Leave.
+- **chromadb deprecation warn** — `asyncio.iscoroutinefunction` deprecated 3.16. Internal. Leave.
+- **Test pattern** — later tests need app → mirror `LifespanManager(app)` wrap. Bare `ASGITransport` WILL NOT fire lifespan.
+- **`/health` contract intact** — endpoint unchanged, FE round-trip still work.
+- **Plan checkboxes** — T0.4 Verification + Task complete ticked.
+
+---

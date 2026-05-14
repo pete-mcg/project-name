@@ -36,5 +36,11 @@ frontend/test-results/
 frontend/playwright-report/
 frontend/.playwright/
 
+# Local data dirs
+/data/
+backend/data/
+backend/.devdata/
+backend/.chroma/
+
 # Misc
 bash.exe.stackdump
