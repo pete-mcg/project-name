@@ -84,6 +84,160 @@
 - **Out of scope:** product UI, Docker.
 - **Task complete:** [ ]
 
+#### T0.3 — Detailed Plan
+
+> **Order is load-bearing.** Step 1 (Playwright RED) MUST precede styling/shadcn work. Lint/format runs LAST after all source written.
+
+##### 1. Pre-flight — read state, confirm baseline green
+- [ ] `cd frontend` then run `npm test` and `npx oxlint && npx oxfmt --check` — confirm T0.2 still green before mutating.
+- [ ] Confirm backend can run: `cd backend && uv run uvicorn local_rag.main:app --port 8000` reachable (manual curl `/health`). Stop after check.
+
+##### 2. Playwright install + RED smoke spec (TDD first)
+- [ ] `cd frontend && npm install -D @playwright/test@^1` (latest 1.x, Vite 7 compatible).
+- [ ] `npx playwright install chromium` (browsers cache, not committed).
+- [ ] Create `frontend/playwright.config.ts`:
+  ```ts
+  import { defineConfig, devices } from "@playwright/test";
+
+  export default defineConfig({
+    testDir: "./tests/e2e",
+    timeout: 30_000,
+    fullyParallel: true,
+    reporter: "list",
+    use: {
+      baseURL: "http://localhost:5173",
+      trace: "retain-on-failure",
+    },
+    projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+    webServer: {
+      command: "npm run dev",
+      url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  });
+  ```
+- [ ] Create `frontend/tests/e2e/home.spec.ts`:
+  ```ts
+  import { expect, test } from "@playwright/test";
+
+  test("home page renders backend status + shadcn smoke + lucide icon", async ({ page }) => {
+    await page.goto("/");
+    // Status text — either branch acceptable for the smoke.
+    await expect(page.getByText(/Backend: (ok|unreachable)/)).toBeVisible();
+    // shadcn Button smoke marker.
+    await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
+    // lucide icon rendered as inline SVG with lucide class.
+    await expect(page.locator("svg.lucide")).toBeVisible();
+    // Tailwind class actually applied (compiled, not just present in markup).
+    const body = page.locator("body");
+    await expect(body).toHaveCSS("margin", /0px/);
+  });
+  ```
+- [ ] Add `"e2e": "playwright test"` to `package.json` scripts.
+- [ ] Add to root `.gitignore` (append if missing): `frontend/test-results/`, `frontend/playwright-report/`, `frontend/.playwright/`.
+- [ ] Run `npx playwright test` → MUST FAIL (no Button, no svg.lucide, Tailwind not applied). Capture failure as RED proof.
+
+##### 3. Tailwind CSS 4 install + wire
+- [ ] `npm install -D tailwindcss@^4 @tailwindcss/vite@^4` (v4 uses Vite plugin, no `tailwind.config.js` needed — config lives in CSS via `@theme`).
+- [ ] Update `frontend/vite.config.ts` — add import and plugin:
+  ```ts
+  import tailwindcss from "@tailwindcss/vite";
+  // …
+  plugins: [react(), tailwindcss()],
+  ```
+- [ ] Create `frontend/src/app/styles/globals.css`:
+  ```css
+  @import "tailwindcss";
+  ```
+  (shadcn additions in step 4 append to this file.)
+- [ ] Import CSS once at the entry: edit `frontend/src/main.tsx` to add `import "@app/styles/globals.css";` at top.
+- [ ] Smoke check Tailwind alone: temporarily add `className="p-4 text-lg"` on a HomePage element, `npm run dev`, browser confirms style applies. Revert temp class once verified (shadcn Button in step 5 supplies real Tailwind usage).
+
+##### 4. shadcn/ui init (use `shadcn` skill)
+- [ ] Invoke `shadcn` skill to drive init — DO NOT hand-roll. Pass: framework=Vite, TS strict, Tailwind v4, FSD layout, paths below.
+- [ ] Expected effect: `npx shadcn@latest init` produces `components.json` at `frontend/`. Edit / accept so aliases map to FSD `shared/`:
+  ```json
+  {
+    "$schema": "https://ui.shadcn.com/schema.json",
+    "style": "new-york",
+    "rsc": false,
+    "tsx": true,
+    "tailwind": {
+      "config": "",
+      "css": "src/app/styles/globals.css",
+      "baseColor": "neutral",
+      "cssVariables": true
+    },
+    "aliases": {
+      "components": "@shared/ui",
+      "utils": "@shared/lib/utils",
+      "ui": "@shared/ui",
+      "lib": "@shared/lib",
+      "hooks": "@shared/hooks"
+    },
+    "iconLibrary": "lucide"
+  }
+  ```
+- [ ] Ensure `tsconfig.app.json` `paths` already covers `@shared/*` (it does — T0.2). Confirm shadcn-generated `cn` helper lands at `frontend/src/shared/lib/utils.ts`.
+- [ ] Init step also appends shadcn CSS-variable theme block + `@theme inline` mapping to `globals.css`. Accept generated content verbatim.
+- [ ] `npm install` any peer deps shadcn pulled (`class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css` etc.) — already auto-added; verify lockfile updated.
+
+##### 5. Add shadcn `Button` primitive + use on HomePage
+- [ ] Via shadcn skill / CLI: `npx shadcn@latest add button` → lands at `frontend/src/shared/ui/button.tsx`.
+- [ ] Ensure `frontend/src/shared/ui/index.ts` re-exports: `export { Button, buttonVariants } from "./button";` (FSD barrel discipline).
+- [ ] Update `frontend/src/pages/home/HomePage.tsx`:
+  - Import `Button` from `@shared/ui`.
+  - Import `RefreshCw` (or similar) from `lucide-react`.
+  - Replace flat `<p>` markup with a small Tailwind-classed wrapper that includes:
+    - Status text `Backend: ok` | `Backend: unreachable` | `Backend: checking…`.
+    - A `<Button variant="outline">` named `Retry` that re-triggers `fetchHealth` (extract a `runCheck` callback used by `useEffect` + button `onClick`).
+    - `<RefreshCw className="size-4" />` rendered inside the button.
+  - Keep existing Status union + cancellation pattern; only add `runCheck` ref/callback to retain unmount safety.
+
+##### 6. Install lucide-react
+- [ ] `npm install lucide-react@^0` (latest 0.x). Verify the icon import in step 5 type-checks.
+
+##### 7. Update Vitest test for new HomePage shape
+- [ ] Edit `frontend/src/pages/home/__tests__/HomePage.test.tsx`:
+  - Keep two existing cases (ok / unreachable).
+  - Update assertions to query by role: `screen.getByText(/Backend: ok/)` etc.; also assert `getByRole('button', { name: /retry/i })` exists.
+  - Add a third case: clicking Retry after an `unreachable` response triggers a second `fetchHealth` call and resolves to `ok`. Use `vi.mocked(fetchHealth)` with `mockResolvedValueOnce` × 2.
+- [ ] Run `npm test` → all green.
+
+##### 8. Oxlint / oxfmt
+- [ ] Add an oxlint ignore (or per-file disable) ONLY if shadcn-generated `button.tsx` trips rules that conflict with shadcn's required shape (e.g. `react/forwardRef` patterns, `prefer-default-export`). Prefer per-line `// oxlint-disable-next-line <rule>` over global config. Re-run `npx oxlint` → 0 errors.
+- [ ] `npx oxfmt` to rewrite, then `npx oxfmt --check` → clean. Generated shadcn file gets reformatted to project style; commit the reformatted version.
+
+##### 9. Playwright GREEN
+- [ ] Start backend in background: `cd backend && uv run uvicorn local_rag.main:app --port 8000`.
+- [ ] `cd frontend && npx playwright test` → all assertions pass. (webServer config auto-starts `npm run dev`.)
+- [ ] Stop the backend process.
+- [ ] If backend unavailable in CI: spec already accepts `Backend: unreachable` branch, so passes either way. No stub server needed.
+
+##### 10. Round-trip manual sanity
+- [ ] Backend + `npm run dev` → open `http://localhost:5173`:
+  - Visible Tailwind styling (spacing, font).
+  - shadcn Button rendered with variant styling.
+  - lucide icon visible inside button.
+  - Status text present.
+  - Click Retry → request re-issued (Network tab shows second `/api/health`).
+
+##### 11. Verification block — tick each
+- [ ] `npm test` green (Vitest).
+- [ ] `npx playwright test` green.
+- [ ] `npx oxlint && npx oxfmt --check` green.
+
+##### 12. Update plan + progress
+- [ ] Tick T0.3 checkboxes (Verification + Task complete) in this file.
+- [ ] Append session note to `.task/progress/PROGRESS.md` per template — caveman, key decisions (Tailwind v4 vite plugin choice, components.json aliases pointing into FSD `shared/`, retry-button addition rationale, any oxlint disables introduced), handover for T0.4.
+
+##### Out-of-scope guardrails (do NOT do)
+- No new pages, routes, widgets, features, entities.
+- No domain/chat UI. No Docker. No backend changes.
+- No global state lib. No router. No theme toggle. No dark-mode logic beyond what shadcn init drops in CSS vars.
+- Do not add icons beyond the one smoke icon.
+
 ---
 
 ### T0.4 — SQLite + ChromaDB infrastructure bootstrap
