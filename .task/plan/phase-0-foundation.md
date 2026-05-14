@@ -12,7 +12,7 @@
 - **User stories covered:** none (foundation)
 - **Acceptance criteria covered:** none directly
 - **Depends on:** — (first task)
-- **Inputs:** clean repo containing only `task/` and `.claude/`.
+- **Inputs:** clean repo containing only `.task/` and `.claude/`.
 - **Outputs:**
   - Top-level dirs: `backend/`, `frontend/`, `docker/`. Root `.gitignore` covering Python, Node, Docker, IDE, OS noise. Root `README.md` with a one-paragraph project description and a "structure" section.
   - `backend/pyproject.toml` managed by **uv**, declaring runtime deps (FastAPI, Uvicorn, Pydantic) and dev deps (pytest, pytest-asyncio, httpx for test client, ruff).
@@ -51,7 +51,7 @@
   - IDE: `.idea/`, `.vscode/`, `*.swp`
   - OS: `.DS_Store`, `Thumbs.db`
   - Env: `.env`, `.env.local`
-- [ ] Create root `README.md` with one-paragraph project description (from `AGENTS.md` Problem/Proposed Solution) and a `## Structure` section listing `backend/`, `frontend/`, `docker/`, `task/`.
+- [ ] Create root `README.md` with one-paragraph project description (from `AGENTS.md` Problem/Proposed Solution) and a `## Structure` section listing `backend/`, `frontend/`, `docker/`, `.task/`.
 
 **Step 2 — Backend project init via uv**
 - [ ] In `backend/`, run `uv init --package --name local-rag --lib` is NOT correct here; use src layout. Instead create `backend/pyproject.toml` manually with:
@@ -123,7 +123,7 @@
 **Step 8 — DoD gate**
 - [ ] Tests green, ruff clean, server serves `/health`.
 - [ ] No SQLite, Chroma, Ollama, Docker, domain code introduced (YAGNI / out-of-scope guard).
-- [ ] Append session note to `task/progress/PROGRESS.md` in caveman per template.
+- [ ] Append session note to `.task/progress/PROGRESS.md` in caveman per template.
 - [ ] Tick all Verification + Task complete checkboxes in this file.
 
 ---

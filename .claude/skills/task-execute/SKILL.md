@@ -19,8 +19,8 @@ Your job is to implement ONE task from the plan that has been specified by the u
 ## Step 1.
 Read ALL the following in full:
 - Provided task {TASK_FILEPATH}.
-- Plan conventions (`task\plan\00-conventions.md`).
-- Notes left by previous agents in `task\progress\PROGRESS.md`, to see if any useful hints were left.
+- Plan conventions (`.task\plan\00-conventions.md`).
+- Notes left by previous agents in `.task\progress\PROGRESS.md`, to see if any useful hints were left.
 
 ## Step 2.
 Follow Test-Driven Development (TDD) workflow. Within each task the expected workflow is:
@@ -37,7 +37,7 @@ Verify using the Verification checklist at the end of each task.
 
 # Rules
 - A task will contain checkboxes `[ ]` - you MUST check them off as they become complete.
-- Following the coding conventions given in `task\plan\00-conventions.md` is MANDATORY (especially Clean Architecture and FSD rules).
+- Following the coding conventions given in `.task\plan\00-conventions.md` is MANDATORY (especially Clean Architecture and FSD rules).
 - Do not modify files outside your task scope unless fixing an error introduced by a previous task.
 - For any tasks including UI work, you **must** use the `shadcn` skill.
   - ALWAYS use shadcn MCP for UI components

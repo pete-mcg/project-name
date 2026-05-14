@@ -8,7 +8,7 @@ description: ONLY use this when the user EXPLICITLY calls `/planner`, and under 
 An idea has been decomposed into a set of user stories with acceptance criteria, and grouped into commonly themed Epics. Your task is to create a detailed plan to achieve the user stories, split into phases and tasks within those phases.
 
 **Important:**
-All of the user stories have been captured and grouped within commonly themed Epics in `task/USER_REQUIREMENTS/`.
+All of the user stories have been captured and grouped within commonly themed Epics in `.task/USER_REQUIREMENTS/`.
 
 **Reader of the Plan:**
 For context, the purpose of this plan is to later be used by a series of other AI coding agents in fresh sessions to reliably implement. Each agent will undertake one task in your plan, and one task only.
@@ -27,7 +27,7 @@ For context, the purpose of this plan is to later be used by a series of other A
 ## Output
 
 - Split the plan into multiple markdown files.
-- Target directory: `task/plan/`
+- Target directory: `.task/plan/`
 
 ## Plan Rules:
 

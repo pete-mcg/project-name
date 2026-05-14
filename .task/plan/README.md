@@ -1,13 +1,13 @@
 # Local-RAG Implementation Plan
 
-Turns the user stories in `task/USER_REQUIREMENTS/` into a sequence of small, independently-verifiable tasks. Each task fits one ~2-hour focused session for an agent with a fresh context window.
+Turns the user stories in `.task/USER_REQUIREMENTS/` into a sequence of small, independently-verifiable tasks. Each task fits one ~2-hour focused session for an agent with a fresh context window.
 
 ## Source of truth
 
-- **Product summary:** `task/USER_REQUIREMENTS/summary.md`
-- **Tech stack (mandatory):** `task/USER_REQUIREMENTS/tech-stack.md`
-- **Epics & user stories:** `task/USER_REQUIREMENTS/EPIC-001.json` … `EPIC-004.json`
-- **Interview decisions:** `task/USER_REQUIREMENTS/EPIC-001_interview.json`
+- **Product summary:** `.task/USER_REQUIREMENTS/summary.md`
+- **Tech stack (mandatory):** `.task/USER_REQUIREMENTS/tech-stack.md`
+- **Epics & user stories:** `.task/USER_REQUIREMENTS/EPIC-001.json` … `EPIC-004.json`
+- **Interview decisions:** `.task/USER_REQUIREMENTS/EPIC-001_interview.json`
 
 When a task ID references a user story (`US-001-002`) or AC (`AC-002-003-001`), the canonical wording lives in the JSON.
 
