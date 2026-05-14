@@ -34,27 +34,27 @@
   - `pytest` configured; one passing unit test plus one integration test hitting `/health` via `httpx.AsyncClient`.
 - **TDD notes:** Write the `/health` integration test first; it must fail before implementation.
 - **Verification:** From `backend/`:
-  - [ ] `uv sync && uv run pytest` green
-  - [ ] `uv run ruff check . && uv run ruff format --check .` green
-  - [ ] `uv run uvicorn local_rag.main:app --port 8000` serves `/health`
+  - [x] `uv sync && uv run pytest` green
+  - [x] `uv run ruff check . && uv run ruff format --check .` green
+  - [x] `uv run uvicorn local_rag.main:app --port 8000` serves `/health`
 - **Out of scope:** SQLite, ChromaDB, Ollama wiring, any domain code, Docker.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T0.1 — Detailed Plan
 
 **Step 1 — Root scaffolding**
-- [ ] Create top-level dirs: `backend/`, `frontend/` (empty), `docker/` (empty).
-- [ ] Create root `.gitignore` covering:
+- [x] Create top-level dirs: `backend/`, `frontend/` (empty), `docker/` (empty).
+- [x] Create root `.gitignore` covering:
   - Python: `__pycache__/`, `*.py[cod]`, `*.egg-info/`, `.venv/`, `venv/`, `.pytest_cache/`, `.ruff_cache/`, `.coverage`, `htmlcov/`
   - Node: `node_modules/`, `dist/`, `.vite/`, `coverage/`
   - Docker: `*.pid`
   - IDE: `.idea/`, `.vscode/`, `*.swp`
   - OS: `.DS_Store`, `Thumbs.db`
   - Env: `.env`, `.env.local`
-- [ ] Create root `README.md` with one-paragraph project description (from `AGENTS.md` Problem/Proposed Solution) and a `## Structure` section listing `backend/`, `frontend/`, `docker/`, `.task/`.
+- [x] Create root `README.md` with one-paragraph project description (from `AGENTS.md` Problem/Proposed Solution) and a `## Structure` section listing `backend/`, `frontend/`, `docker/`, `.task/`.
 
 **Step 2 — Backend project init via uv**
-- [ ] In `backend/`, run `uv init --package --name local-rag --lib` is NOT correct here; use src layout. Instead create `backend/pyproject.toml` manually with:
+- [x] In `backend/`, run `uv init --package --name local-rag --lib` is NOT correct here; use src layout. Instead create `backend/pyproject.toml` manually with:
   - `[project]`: name `local-rag`, version `0.1.0`, requires-python `>=3.12`.
   - Runtime deps: `fastapi`, `uvicorn[standard]`, `pydantic`.
   - `[dependency-groups] dev`: `pytest`, `pytest-asyncio`, `httpx`, `ruff`.
@@ -63,19 +63,19 @@
   - `[tool.pytest.ini_options]`: `testpaths = ["tests"]`, `asyncio_mode = "auto"`, `pythonpath = ["src"]`.
   - `[tool.ruff]`: `line-length = 100`, `src = ["src", "tests"]`.
   - `[tool.ruff.lint]`: select sensible defaults (`E`, `F`, `I`, `B`, `UP`, `SIM`).
-- [ ] Run `uv sync` from `backend/` → produces `uv.lock` + `.venv`. Commit `uv.lock`.
+- [x] Run `uv sync` from `backend/` → produces `uv.lock` + `.venv`. Commit `uv.lock`.
 
 **Step 3 — Source layout**
-- [ ] Create dirs with `__init__.py` files:
+- [x] Create dirs with `__init__.py` files:
   - `backend/src/local_rag/__init__.py`
   - `backend/src/local_rag/api/__init__.py`
   - `backend/src/local_rag/application/__init__.py`
   - `backend/src/local_rag/domain/__init__.py`
   - `backend/src/local_rag/infrastructure/__init__.py`
-- [ ] Create `backend/tests/__init__.py`, `backend/tests/unit/__init__.py`, `backend/tests/integration/__init__.py`.
+- [x] Create `backend/tests/__init__.py`, `backend/tests/unit/__init__.py`, `backend/tests/integration/__init__.py`.
 
 **Step 4 — TDD: write failing tests first**
-- [ ] `backend/tests/integration/test_health.py`:
+- [x] `backend/tests/integration/test_health.py`:
   ```python
   import pytest
   from httpx import ASGITransport, AsyncClient
@@ -89,11 +89,11 @@
       assert response.status_code == 200
       assert response.json() == {"status": "ok"}
   ```
-- [ ] `backend/tests/unit/test_smoke.py` — one trivial passing unit test (e.g. import `local_rag` package, assert version string exists or assert True placeholder tied to package import).
-- [ ] Run `uv run pytest` → confirm integration test FAILS (no `main:app` yet), unit test passes. Capture failure proof mentally.
+- [x] `backend/tests/unit/test_smoke.py` — one trivial passing unit test (e.g. import `local_rag` package, assert version string exists or assert True placeholder tied to package import).
+- [x] Run `uv run pytest` → confirm integration test FAILS (no `main:app` yet), unit test passes. Capture failure proof mentally.
 
 **Step 5 — Implement minimum to pass**
-- [ ] `backend/src/local_rag/api/health.py`:
+- [x] `backend/src/local_rag/api/health.py`:
   ```python
   from fastapi import APIRouter
 
@@ -103,7 +103,7 @@
   async def health() -> dict[str, str]:
       return {"status": "ok"}
   ```
-- [ ] `backend/src/local_rag/main.py`:
+- [x] `backend/src/local_rag/main.py`:
   ```python
   from fastapi import FastAPI
   from local_rag.api.health import router as health_router
@@ -111,20 +111,20 @@
   app = FastAPI(title="local-rag")
   app.include_router(health_router)
   ```
-- [ ] Re-run `uv run pytest` → all green.
+- [x] Re-run `uv run pytest` → all green.
 
 **Step 6 — Lint + format clean**
-- [ ] `uv run ruff format .` then `uv run ruff format --check .` green.
-- [ ] `uv run ruff check .` green. Fix any violations.
+- [x] `uv run ruff format .` then `uv run ruff format --check .` green.
+- [x] `uv run ruff check .` green. Fix any violations.
 
 **Step 7 — Manual server verification**
-- [ ] `uv run uvicorn local_rag.main:app --port 8000` — confirm `GET http://localhost:8000/health` returns `{"status":"ok"}`. Stop server.
+- [x] `uv run uvicorn local_rag.main:app --port 8000` — confirm `GET http://localhost:8000/health` returns `{"status":"ok"}`. Stop server.
 
 **Step 8 — DoD gate**
-- [ ] Tests green, ruff clean, server serves `/health`.
-- [ ] No SQLite, Chroma, Ollama, Docker, domain code introduced (YAGNI / out-of-scope guard).
-- [ ] Append session note to `.task/progress/PROGRESS.md` in caveman per template.
-- [ ] Tick all Verification + Task complete checkboxes in this file.
+- [x] Tests green, ruff clean, server serves `/health`.
+- [x] No SQLite, Chroma, Ollama, Docker, domain code introduced (YAGNI / out-of-scope guard).
+- [x] Append session note to `.task/progress/PROGRESS.md` in caveman per template.
+- [x] Tick all Verification + Task complete checkboxes in this file.
 
 ---
 
