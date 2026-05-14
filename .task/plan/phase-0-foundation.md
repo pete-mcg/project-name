@@ -151,6 +151,315 @@
 - **Out of scope:** Tailwind, shadcn, lucide, Playwright (next task), Docker (T0.5).
 - **Task complete:** [ ]
 
+#### T0.2 — Detailed Plan
+
+> Run all commands from `frontend/`. Node ≥ 20.19 required by Vite 7. Do NOT install Tailwind / shadcn / lucide / Playwright — owned by T0.3.
+
+**Step 1 — Vite + React 19 + TS scaffold**
+- [ ] From repo root: `cd frontend`. Confirm dir empty (only created in T0.1).
+- [ ] Init `package.json` manually (avoid interactive `npm create vite`). Pin versions explicitly:
+  ```json
+  {
+    "name": "local-rag-frontend",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "scripts": {
+      "dev": "vite",
+      "build": "tsc -b && vite build",
+      "preview": "vite preview",
+      "test": "vitest run",
+      "test:watch": "vitest",
+      "lint": "oxlint",
+      "format": "oxfmt",
+      "format:check": "oxfmt --check"
+    }
+  }
+  ```
+- [ ] Install runtime deps: `npm i react@^19 react-dom@^19 zod@^3`.
+- [ ] Install dev deps: `npm i -D vite@^7 @vitejs/plugin-react@^4 typescript@^5 @types/react@^19 @types/react-dom@^19 vitest@^2 @vitest/coverage-v8 jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event oxlint oxfmt`.
+- [ ] Commit `package-lock.json`.
+
+**Step 2 — TypeScript strict config**
+- [ ] `frontend/tsconfig.json` (root, references only):
+  ```json
+  {
+    "files": [],
+    "references": [
+      { "path": "./tsconfig.app.json" },
+      { "path": "./tsconfig.node.json" }
+    ]
+  }
+  ```
+- [ ] `frontend/tsconfig.app.json`:
+  ```json
+  {
+    "compilerOptions": {
+      "target": "ES2022",
+      "lib": ["ES2023", "DOM", "DOM.Iterable"],
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "jsx": "react-jsx",
+      "strict": true,
+      "noUnusedLocals": true,
+      "noUnusedParameters": true,
+      "noFallthroughCasesInSwitch": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "isolatedModules": true,
+      "verbatimModuleSyntax": true,
+      "skipLibCheck": true,
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": false,
+      "noEmit": true,
+      "baseUrl": ".",
+      "paths": {
+        "@app/*": ["src/app/*"],
+        "@pages/*": ["src/pages/*"],
+        "@widgets/*": ["src/widgets/*"],
+        "@features/*": ["src/features/*"],
+        "@entities/*": ["src/entities/*"],
+        "@shared/*": ["src/shared/*"]
+      },
+      "types": ["vitest/globals", "@testing-library/jest-dom"]
+    },
+    "include": ["src", "src/**/*.test.ts", "src/**/*.test.tsx"]
+  }
+  ```
+- [ ] `frontend/tsconfig.node.json`:
+  ```json
+  {
+    "compilerOptions": {
+      "target": "ES2022",
+      "lib": ["ES2023"],
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "strict": true,
+      "skipLibCheck": true,
+      "noEmit": true,
+      "types": ["node"]
+    },
+    "include": ["vite.config.ts", "vitest.config.ts"]
+  }
+  ```
+- [ ] `npm i -D @types/node`.
+
+**Step 3 — Vite config (proxy + path aliases)**
+- [ ] `frontend/vite.config.ts`:
+  ```ts
+  import { defineConfig } from 'vite';
+  import react from '@vitejs/plugin-react';
+  import path from 'node:path';
+
+  export default defineConfig({
+    plugins: [react()],
+    resolve: {
+      alias: {
+        '@app': path.resolve(__dirname, 'src/app'),
+        '@pages': path.resolve(__dirname, 'src/pages'),
+        '@widgets': path.resolve(__dirname, 'src/widgets'),
+        '@features': path.resolve(__dirname, 'src/features'),
+        '@entities': path.resolve(__dirname, 'src/entities'),
+        '@shared': path.resolve(__dirname, 'src/shared'),
+      },
+    },
+    server: {
+      port: 5173,
+      proxy: {
+        '/api': {
+          target: 'http://localhost:8000',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/api/, ''),
+        },
+      },
+    },
+  });
+  ```
+- [ ] Note: frontend calls `/api/health`; proxy rewrites → backend `/health`. Keeps backend route untouched (T0.1 contract intact).
+
+**Step 4 — Vitest config**
+- [ ] `frontend/vitest.config.ts`:
+  ```ts
+  import { defineConfig } from 'vitest/config';
+  import react from '@vitejs/plugin-react';
+  import path from 'node:path';
+
+  export default defineConfig({
+    plugins: [react()],
+    resolve: {
+      alias: {
+        '@app': path.resolve(__dirname, 'src/app'),
+        '@pages': path.resolve(__dirname, 'src/pages'),
+        '@widgets': path.resolve(__dirname, 'src/widgets'),
+        '@features': path.resolve(__dirname, 'src/features'),
+        '@entities': path.resolve(__dirname, 'src/entities'),
+        '@shared': path.resolve(__dirname, 'src/shared'),
+      },
+    },
+    test: {
+      globals: true,
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+      css: false,
+    },
+  });
+  ```
+- [ ] `frontend/src/test/setup.ts`:
+  ```ts
+  import '@testing-library/jest-dom/vitest';
+  ```
+
+**Step 5 — Oxlint + Oxfmt config**
+- [ ] `frontend/.oxlintrc.json`:
+  ```json
+  {
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "categories": { "correctness": "error", "suspicious": "warn" },
+    "env": { "browser": true, "es2024": true, "node": true }
+  }
+  ```
+- [ ] `frontend/.oxfmtrc.toml` (or accept defaults — only add file if oxfmt needs explicit cfg in current version; default fmt acceptable).
+- [ ] `frontend/.gitignore` (frontend-local):
+  ```
+  node_modules
+  dist
+  .vite
+  coverage
+  *.log
+  ```
+
+**Step 6 — FSD skeleton**
+- [ ] Create dirs + placeholder `index.ts` (empty export) in each:
+  - `src/app/`, `src/pages/`, `src/widgets/`, `src/features/`, `src/entities/`, `src/shared/`
+- [ ] Each `index.ts`:
+  ```ts
+  export {};
+  ```
+
+**Step 7 — TDD: failing tests for home page**
+- [ ] `src/shared/api/healthClient.ts` — declare type signature only (stub body throws), so test can mock:
+  ```ts
+  import { z } from 'zod';
+
+  export const HealthResponseSchema = z.object({ status: z.literal('ok') });
+  export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+  export interface HealthClient {
+    getHealth: () => Promise<HealthResponse>;
+  }
+
+  export async function fetchHealth(): Promise<HealthResponse> {
+    const res = await fetch('/api/health');
+    if (!res.ok) throw new Error(`health failed: ${res.status}`);
+    return HealthResponseSchema.parse(await res.json());
+  }
+  ```
+- [ ] `src/shared/api/index.ts` — re-export `fetchHealth`, `HealthResponseSchema`, types.
+- [ ] `src/pages/home/HomePage.tsx` — placeholder NOT yet written (write test first).
+- [ ] `src/pages/home/__tests__/HomePage.test.tsx`:
+  ```tsx
+  import { render, screen, waitFor } from '@testing-library/react';
+  import { describe, it, expect, vi } from 'vitest';
+  import { HomePage } from '../HomePage';
+  import * as api from '@shared/api';
+
+  describe('HomePage', () => {
+    it('shows "Backend: ok" when health client resolves ok', async () => {
+      vi.spyOn(api, 'fetchHealth').mockResolvedValueOnce({ status: 'ok' });
+      render(<HomePage />);
+      await waitFor(() => {
+        expect(screen.getByText('Backend: ok')).toBeInTheDocument();
+      });
+    });
+
+    it('shows "Backend: unreachable" when health client rejects', async () => {
+      vi.spyOn(api, 'fetchHealth').mockRejectedValueOnce(new Error('boom'));
+      render(<HomePage />);
+      await waitFor(() => {
+        expect(screen.getByText('Backend: unreachable')).toBeInTheDocument();
+      });
+    });
+  });
+  ```
+- [ ] Run `npm test` → confirm RED (HomePage missing).
+
+**Step 8 — Implement minimum to pass**
+- [ ] `src/pages/home/HomePage.tsx`:
+  ```tsx
+  import { useEffect, useState } from 'react';
+  import { fetchHealth } from '@shared/api';
+
+  type Status = 'pending' | 'ok' | 'unreachable';
+
+  export function HomePage() {
+    const [status, setStatus] = useState<Status>('pending');
+
+    useEffect(() => {
+      let cancelled = false;
+      fetchHealth()
+        .then((r) => { if (!cancelled) setStatus(r.status === 'ok' ? 'ok' : 'unreachable'); })
+        .catch(() => { if (!cancelled) setStatus('unreachable'); });
+      return () => { cancelled = true; };
+    }, []);
+
+    if (status === 'pending') return <p>Backend: checking…</p>;
+    return <p>Backend: {status === 'ok' ? 'ok' : 'unreachable'}</p>;
+  }
+  ```
+- [ ] `src/pages/home/index.ts`:
+  ```ts
+  export { HomePage } from './HomePage';
+  ```
+- [ ] `src/pages/index.ts`: `export { HomePage } from './home';`
+
+**Step 9 — App bootstrap**
+- [ ] `src/app/App.tsx`:
+  ```tsx
+  import { HomePage } from '@pages/home';
+  export function App() { return <HomePage />; }
+  ```
+- [ ] `src/app/index.ts`: `export { App } from './App';`
+- [ ] `src/main.tsx`:
+  ```tsx
+  import { StrictMode } from 'react';
+  import { createRoot } from 'react-dom/client';
+  import { App } from '@app/index';
+
+  const root = document.getElementById('root');
+  if (!root) throw new Error('root element missing');
+  createRoot(root).render(<StrictMode><App /></StrictMode>);
+  ```
+- [ ] `frontend/index.html`:
+  ```html
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>local-rag</title>
+    </head>
+    <body>
+      <div id="root"></div>
+      <script type="module" src="/src/main.tsx"></script>
+    </body>
+  </html>
+  ```
+
+**Step 10 — Green + verify**
+- [ ] `npm test` → 2/2 pass.
+- [ ] `npx tsc -b` → no errors (strict gate).
+- [ ] `npx oxlint` → clean. Fix violations (no `any`, no unused).
+- [ ] `npx oxfmt --check` → clean. Run `npx oxfmt` to format if needed.
+- [ ] Start backend in separate terminal: `cd backend && uv run uvicorn local_rag.main:app --port 8000`.
+- [ ] `npm run dev` → open `http://localhost:5173`, confirm "Backend: ok" visible. Stop backend → reload → "Backend: unreachable".
+
+**Step 11 — DoD gate**
+- [ ] Tests green, tsc strict clean, oxlint + oxfmt clean, dev server proves round-trip.
+- [ ] No Tailwind / shadcn / lucide / Playwright introduced (T0.3 scope).
+- [ ] No backend changes.
+- [ ] Append caveman session note to `.task/progress/PROGRESS.md` per template.
+- [ ] Tick all Verification + Task complete checkboxes in this file.
+
 ---
 
 ### T0.3 — Frontend scaffold B: Tailwind 4 + shadcn/ui + lucide + Playwright
