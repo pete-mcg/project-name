@@ -81,3 +81,37 @@ Session notes are appended here after each agent session.
 - **Vite 7 + vitest 2 incompat** — if T0.3 docs lock vitest 2, expect tsc fail. Stay vitest 3.
 
 ---
+
+# 2026-05-14 — T0.3 — Agent Session 3
+
+## What was done
+- **Playwright RED→GREEN** — `@playwright/test@^1` + chromium DL, `playwright.config.ts` w/ webServer auto-start vite, `tests/e2e/home.spec.ts` smoke. RED first (no button/svg.lucide/tw margin) → GREEN post impl. 1/1 pass.
+- **Tailwind v4** — `tailwindcss@^4` + `@tailwindcss/vite` plugin → vite.config.ts. CSS at `src/app/styles/globals.css`, imported once @ `main.tsx`. No `tailwind.config.js` — v4 CSS-first.
+- **shadcn (no `init`)** — hand-wrote `components.json` w/ FSD aliases (`@shared/ui`, `@shared/lib/utils`, etc.), then `npx shadcn@latest add button --yes` → `src/shared/ui/button.tsx`. Hand-added `src/shared/lib/utils.ts` (cn) + `src/shared/ui/index.ts` barrel.
+- **Theme** — canonical new-york neutral oklch vars + `@theme inline` map + `@layer base` appended to globals.css.
+- **HomePage rebuilt** — tw `<main>` flex stack, shadcn `<Button variant="outline">` w/ `<RefreshCw>` lucide. `runCheck` cb shared by useEffect + onClick. `cancelled` closure → `useRef` mounted guard (symmetry across calls).
+- **Vitest 3rd case** — Retry click after unreachable → 2nd fetchHealth → ok. 3/3 pass.
+- **tsc + lint + fmt** — `tsc -b` clean. oxlint 0 err (4 pre-existing unicorn warns on empty-export placeholders). oxfmt rewrote + `--check` clean.
+- **gitignore** — `frontend/test-results/`, `frontend/playwright-report/`, `frontend/.playwright/`.
+
+## Key decisions
+- **Skip `shadcn init` CLI** — interactive + need FSD alias override. Hand-write `components.json` per plan spec → `shadcn add button` direct. Cost: CLI no auto-make `cn` util + no theme append → reproduced both manually (canonical new-york neutral oklch block). T0.4+ shadcn adds still work, components.json in place.
+- **`paths` duped → root `tsconfig.json`** — shadcn CLI read root tsconfig (not `tsconfig.app.json`) for alias resolve. Without → "Could not resolve aliases" err. Added `baseUrl: "."` + paths block. tsc compiles via project refs, no runtime impact.
+- **Vitest exclude `tests/e2e/**`** — vitest default glob catch `*.spec.ts` → would run Playwright spec. Explicit exclude.
+- **lucide icon no size class** — shadcn rule: no sizing on icons inside components. Button CVA auto-size child svg → `size-4`.
+- **Button shape `data-slot` not forwardRef** — shadcn current generator emits fn-component + data attrs. Newer than old tutorials. Kept verbatim.
+- **`mounted` ref over `cancelled` flag** — `runCheck` cb shared useEffect + onClick → ref = natural cross-call guard. T0.2 closure flag didn't fit.
+- **No oxlint disables** — shadcn button passes clean. Planned per-line disables not needed.
+- **PROGRESS update** — detailed plan step 12 mandate + T0.2 precedent. Skill rule "do not update" overridden by explicit task plan.
+
+## Handover notes
+- **T0.4 next** — SQLite + ChromaDB infra. Pure backend. No FE touch.
+- **Run cmds** — `cd frontend && npm test` (3/3), `npx playwright test` (1/1, webServer auto-start vite), `npx oxlint && npx oxfmt --check`. Backend optional for e2e (spec accept unreachable branch).
+- **Add more shadcn primitives** — `npx shadcn@latest add <name> --yes` → `src/shared/ui/`. MUST manually re-export from `src/shared/ui/index.ts` (CLI no touch barrel).
+- **Theme tokens** — `bg-background`/`text-foreground`/`bg-primary` etc. resolve via globals.css vars. No hardcode tw palette colours.
+- **Dark mode** — `.dark` class on root. No toggle UI. Out of scope.
+- **Playwright trace** — `retain-on-failure` → `frontend/test-results/` on fail.
+- **No backend change** — T0.1 `/health` contract intact.
+- **Plan checkboxes** — all T0.3 ticked (Verification + Task complete + Detailed Plan).
+
+---

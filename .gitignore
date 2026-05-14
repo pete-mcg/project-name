@@ -31,5 +31,10 @@ Thumbs.db
 .env
 .env.local
 
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/.playwright/
+
 # Misc
 bash.exe.stackdump
