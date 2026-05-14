@@ -6,6 +6,8 @@
 
 **Phase exit:** Users can pick from available local models, receive clear errors when Ollama is unreachable, and see the right empty state when no folders are configured. Phase ends with a Playwright golden-path test.
 
+> You have access to the `shadcn` skill, which you should use for `shacn` tasks.
+
 ---
 
 ### T4.1 — Ollama reachability & health endpoint (US-004-002)

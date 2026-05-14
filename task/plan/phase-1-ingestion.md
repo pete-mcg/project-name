@@ -6,6 +6,8 @@
 
 **Phase exit:** User can add a folder via the UI, see indexing run on startup or on demand, see progress + summary, and recover from missing folders and corrupt files. Phase ends with a Playwright golden-path test.
 
+> You have access to the `shadcn` skill, which you should use for `shacn` tasks.
+
 ---
 
 ### T1.1 — Folder configuration: domain, persistence, API (US-001-001)

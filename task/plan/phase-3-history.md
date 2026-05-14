@@ -6,6 +6,8 @@
 
 **Phase exit:** Conversations survive restarts, can be browsed/opened/deleted, with appropriate empty and error states. Phase ends with a Playwright golden-path test.
 
+> You have access to the `shadcn` skill, which you should use for `shacn` tasks.
+
 ---
 
 ### T3.1 — Conversation persistence schema, repository, auto-save (US-003-001)

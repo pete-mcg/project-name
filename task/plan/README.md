@@ -9,7 +9,7 @@ Turns the user stories in `task/USER_REQUIREMENTS/` into a sequence of small, in
 - **Epics & user stories:** `task/USER_REQUIREMENTS/EPIC-001.json` … `EPIC-004.json`
 - **Interview decisions:** `task/USER_REQUIREMENTS/EPIC-001_interview.json`
 
-When a task ID references a user story (`US-001-002`) or AC (`AC-002-003-001`), the canonical wording lives in the JSON. Re-read the relevant JSON before starting.
+When a task ID references a user story (`US-001-002`) or AC (`AC-002-003-001`), the canonical wording lives in the JSON.
 
 ## Architectural decisions baked in
 

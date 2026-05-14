@@ -23,9 +23,6 @@ Read ALL the following in full:
 - Notes left by previous agents in `task\progress\PROGRESS.md`, to see if any useful hints were left.
 
 ## Step 2.
-Formulate a detailed plan that you can check-off, to implement the task. Save to `task\plan\detailed\{task-name}.md`
-
-## Step 3.
 Follow Test-Driven Development (TDD) workflow. Within each task the expected workflow is:
 1. **Red** — Read the task's **User Acceptance Criteria** and **Tests (TDD)** sections. Write the test files first. They will fail (or not compile) initially.
 2. **Green** — Implement the minimum production code needed to make every test pass.
@@ -35,7 +32,7 @@ Exceptions:
 - **Infrastructure tasks** (no meaningful unit tests). Proceed directly to implementation.
 - **Heavy-UI tasks** (e.g., carousel, styled cards): write tests for logic and interaction handlers first; visual fidelity is verified separately.
 
-## Step 4.
+## Step 3.
 Verify using the Verification checklist at the end of each task.
 
 # Rules

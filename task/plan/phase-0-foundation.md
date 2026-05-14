@@ -4,6 +4,8 @@
 
 **Phase done:** Fresh clone, `docker compose up`, frontend in a browser shows a "backend healthy" indicator proving the API call round-trips. Backend tests pass. Frontend tests pass. Linters pass. Required Ollama models (`phi3:mini`, `all-minilm:22m`) available in the running Ollama service.
 
+> You have access to the `shadcn` skill, which you should use for `shacn` tasks.
+
 ---
 
 ### T0.1 — Backend scaffold: monorepo skeleton + FastAPI clean-arch + health endpoint
@@ -138,7 +140,7 @@
 - **Depends on:** T0.3, T0.5
 - **Inputs:** working backend + frontend + compose.
 - **Outputs:**
-  - Root task-runner file (Makefile or `justfile` — implementer's choice) with targets: `install`, `lint`, `test`, `up`, `down`, `compose-smoke` (brings the stack up, waits for health, hits `/health` via the frontend's proxy, tears down).
+  - Root task-runner file (Taskfile) with targets: `install`, `lint`, `test`, `up`, `down`, `compose-smoke` (brings the stack up, waits for health, hits `/health` via the frontend's proxy, tears down).
   - CI workflow (GitHub Actions, single workflow) runs `lint` and `test` for both backend and frontend on push/PR. CI does NOT run `compose-smoke` (Docker-in-CI is out of scope); the target exists for local pre-commit use.
   - Root `README.md` updated with the task-runner targets.
 - **TDD notes:** Not applicable.
