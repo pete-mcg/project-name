@@ -51,3 +51,33 @@ Session notes are appended here after each agent session.
 - **Plan checkboxes** — all T0.1 boxes ticked.
 
 ---
+
+# 2026-05-14 — T0.2 — Agent Session 2
+
+## What was done
+- **Frontend scaffold** — Vite 7 + React 19 + TS 5 strict, `frontend/package.json` pinned, lockfile committed.
+- **FSD dirs** — `app/pages/widgets/features/entities/shared` + placeholder `index.ts` each.
+- **Configs** — `tsconfig.{json,app,node}.json` strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`), `vite.config.ts` w/ `/api` → `localhost:8000` proxy + path aliases, `vitest.config.ts` jsdom + globals.
+- **TDD HomePage** — test RED (missing impl) → `HomePage.tsx` w/ `useEffect` + `fetchHealth` → GREEN 2/2.
+- **API client** — `shared/api/healthClient.ts`: Zod `HealthResponseSchema` + `fetchHealth()` → `/api/health`.
+- **Lint/fmt** — oxlint 0 err (4 unicorn warnings on empty `export {}` placeholders, exit 0), oxfmt clean (reformatted single → double quote).
+- **Round-trip verify** — uvicorn bg + `npm run dev` bg → `curl /api/health` via vite proxy → `{"status":"ok"}`.
+- **Plan checkboxes** — T0.2 Verification + Detailed Plan + Task complete ticked.
+
+## Key decisions
+- **vitest `^3` not `^2`** — plan say `^2` but vitest 2 nest vite 5, hoisted vite 7 type clash → tsc fail. Bumped vitest + `@vitest/coverage-v8` → `^3.2.4`. No API break, tests still green. Flag for plan revision.
+- **No `.oxfmtrc.toml`** — defaults fine (plan said optional). oxfmt warns "no config" but exit 0.
+- **`export {}` placeholders kept** — oxlint warns (unicorn), not error. Match plan literal. Real exports land in later tasks.
+- **`fetchHealth` not interface** — plan show both `HealthClient` interface + standalone `fetchHealth`. Dropped interface (YAGNI — no DI here, component imports module directly + tests `vi.spyOn`). Add interface when 2nd client appears.
+- **path aliases duplicated** vite + vitest config — vitest needs own resolve (no auto inherit). Acceptable DRY break, configs small.
+- **PROGRESS write per user instruction** — task-execute skill rules say "do not update" but user explicitly told to update. User override wins.
+
+## Handover notes
+- **T0.3 next** — Tailwind 4 + shadcn + lucide + Playwright. Use `shadcn` skill (MANDATORY per rules). HomePage already renders plain `<p>` — swap for shadcn primitive.
+- **Backend run cmd** — `cd backend && uv run uvicorn local_rag.main:app --port 8000`. Frontend dev `cd frontend && npm run dev` → http://localhost:5173.
+- **Proxy contract** — frontend hit `/api/*`, vite rewrite → backend `/*`. Don't change backend route to `/api/health` (T0.1 contract intact).
+- **Vitest 3 quirk** — `vi.spyOn` on re-exported module: test imports `* as api from '@shared/api'` (barrel). Works because barrel re-exports live binding. If T0.3 moves to named-only imports w/o barrel, switch to `vi.mock`.
+- **tsc strict gotchas hit** — `verbatimModuleSyntax` forced `export type` separation in `shared/api/index.ts`. Watch for this in T0.3 shadcn components.
+- **Vite 7 + vitest 2 incompat** — if T0.3 docs lock vitest 2, expect tsc fail. Stay vitest 3.
+
+---

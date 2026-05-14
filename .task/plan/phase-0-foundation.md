@@ -144,20 +144,20 @@
   - Vite dev server proxies API calls to the backend.
 - **TDD notes:** Vitest test asserts the home page renders "Backend: ok" when the API client returns success (mock the client). A second test asserts the "unreachable" state.
 - **Verification:**
-  - [ ] `npm install && npm run dev` serves the page
-  - [ ] With backend running, page shows "Backend: ok"
-  - [ ] `npm test` green
-  - [ ] `npx oxlint && npx oxfmt --check` green
+  - [x] `npm install && npm run dev` serves the page
+  - [x] With backend running, page shows "Backend: ok"
+  - [x] `npm test` green
+  - [x] `npx oxlint && npx oxfmt --check` green
 - **Out of scope:** Tailwind, shadcn, lucide, Playwright (next task), Docker (T0.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T0.2 — Detailed Plan
 
 > Run all commands from `frontend/`. Node ≥ 20.19 required by Vite 7. Do NOT install Tailwind / shadcn / lucide / Playwright — owned by T0.3.
 
 **Step 1 — Vite + React 19 + TS scaffold**
-- [ ] From repo root: `cd frontend`. Confirm dir empty (only created in T0.1).
-- [ ] Init `package.json` manually (avoid interactive `npm create vite`). Pin versions explicitly:
+- [x] From repo root: `cd frontend`. Confirm dir empty (only created in T0.1).
+- [x] Init `package.json` manually (avoid interactive `npm create vite`). Pin versions explicitly:
   ```json
   {
     "name": "local-rag-frontend",
@@ -176,12 +176,12 @@
     }
   }
   ```
-- [ ] Install runtime deps: `npm i react@^19 react-dom@^19 zod@^3`.
-- [ ] Install dev deps: `npm i -D vite@^7 @vitejs/plugin-react@^4 typescript@^5 @types/react@^19 @types/react-dom@^19 vitest@^2 @vitest/coverage-v8 jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event oxlint oxfmt`.
-- [ ] Commit `package-lock.json`.
+- [x] Install runtime deps: `npm i react@^19 react-dom@^19 zod@^3`.
+- [x] Install dev deps: `npm i -D vite@^7 @vitejs/plugin-react@^4 typescript@^5 @types/react@^19 @types/react-dom@^19 vitest@^2 @vitest/coverage-v8 jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event oxlint oxfmt`.
+- [x] Commit `package-lock.json`.
 
 **Step 2 — TypeScript strict config**
-- [ ] `frontend/tsconfig.json` (root, references only):
+- [x] `frontend/tsconfig.json` (root, references only):
   ```json
   {
     "files": [],
@@ -191,7 +191,7 @@
     ]
   }
   ```
-- [ ] `frontend/tsconfig.app.json`:
+- [x] `frontend/tsconfig.app.json`:
   ```json
   {
     "compilerOptions": {
@@ -226,7 +226,7 @@
     "include": ["src", "src/**/*.test.ts", "src/**/*.test.tsx"]
   }
   ```
-- [ ] `frontend/tsconfig.node.json`:
+- [x] `frontend/tsconfig.node.json`:
   ```json
   {
     "compilerOptions": {
@@ -242,10 +242,10 @@
     "include": ["vite.config.ts", "vitest.config.ts"]
   }
   ```
-- [ ] `npm i -D @types/node`.
+- [x] `npm i -D @types/node`.
 
 **Step 3 — Vite config (proxy + path aliases)**
-- [ ] `frontend/vite.config.ts`:
+- [x] `frontend/vite.config.ts`:
   ```ts
   import { defineConfig } from 'vite';
   import react from '@vitejs/plugin-react';
@@ -275,10 +275,10 @@
     },
   });
   ```
-- [ ] Note: frontend calls `/api/health`; proxy rewrites → backend `/health`. Keeps backend route untouched (T0.1 contract intact).
+- [x] Note: frontend calls `/api/health`; proxy rewrites → backend `/health`. Keeps backend route untouched (T0.1 contract intact).
 
 **Step 4 — Vitest config**
-- [ ] `frontend/vitest.config.ts`:
+- [x] `frontend/vitest.config.ts`:
   ```ts
   import { defineConfig } from 'vitest/config';
   import react from '@vitejs/plugin-react';
@@ -304,13 +304,13 @@
     },
   });
   ```
-- [ ] `frontend/src/test/setup.ts`:
+- [x] `frontend/src/test/setup.ts`:
   ```ts
   import '@testing-library/jest-dom/vitest';
   ```
 
 **Step 5 — Oxlint + Oxfmt config**
-- [ ] `frontend/.oxlintrc.json`:
+- [x] `frontend/.oxlintrc.json`:
   ```json
   {
     "$schema": "./node_modules/oxlint/configuration_schema.json",
@@ -318,8 +318,8 @@
     "env": { "browser": true, "es2024": true, "node": true }
   }
   ```
-- [ ] `frontend/.oxfmtrc.toml` (or accept defaults — only add file if oxfmt needs explicit cfg in current version; default fmt acceptable).
-- [ ] `frontend/.gitignore` (frontend-local):
+- [x] `frontend/.oxfmtrc.toml` (or accept defaults — only add file if oxfmt needs explicit cfg in current version; default fmt acceptable).
+- [x] `frontend/.gitignore` (frontend-local):
   ```
   node_modules
   dist
@@ -329,15 +329,15 @@
   ```
 
 **Step 6 — FSD skeleton**
-- [ ] Create dirs + placeholder `index.ts` (empty export) in each:
+- [x] Create dirs + placeholder `index.ts` (empty export) in each:
   - `src/app/`, `src/pages/`, `src/widgets/`, `src/features/`, `src/entities/`, `src/shared/`
-- [ ] Each `index.ts`:
+- [x] Each `index.ts`:
   ```ts
   export {};
   ```
 
 **Step 7 — TDD: failing tests for home page**
-- [ ] `src/shared/api/healthClient.ts` — declare type signature only (stub body throws), so test can mock:
+- [x] `src/shared/api/healthClient.ts` — declare type signature only (stub body throws), so test can mock:
   ```ts
   import { z } from 'zod';
 
@@ -354,9 +354,9 @@
     return HealthResponseSchema.parse(await res.json());
   }
   ```
-- [ ] `src/shared/api/index.ts` — re-export `fetchHealth`, `HealthResponseSchema`, types.
-- [ ] `src/pages/home/HomePage.tsx` — placeholder NOT yet written (write test first).
-- [ ] `src/pages/home/__tests__/HomePage.test.tsx`:
+- [x] `src/shared/api/index.ts` — re-export `fetchHealth`, `HealthResponseSchema`, types.
+- [x] `src/pages/home/HomePage.tsx` — placeholder NOT yet written (write test first).
+- [x] `src/pages/home/__tests__/HomePage.test.tsx`:
   ```tsx
   import { render, screen, waitFor } from '@testing-library/react';
   import { describe, it, expect, vi } from 'vitest';
@@ -381,10 +381,10 @@
     });
   });
   ```
-- [ ] Run `npm test` → confirm RED (HomePage missing).
+- [x] Run `npm test` → confirm RED (HomePage missing).
 
 **Step 8 — Implement minimum to pass**
-- [ ] `src/pages/home/HomePage.tsx`:
+- [x] `src/pages/home/HomePage.tsx`:
   ```tsx
   import { useEffect, useState } from 'react';
   import { fetchHealth } from '@shared/api';
@@ -406,20 +406,20 @@
     return <p>Backend: {status === 'ok' ? 'ok' : 'unreachable'}</p>;
   }
   ```
-- [ ] `src/pages/home/index.ts`:
+- [x] `src/pages/home/index.ts`:
   ```ts
   export { HomePage } from './HomePage';
   ```
-- [ ] `src/pages/index.ts`: `export { HomePage } from './home';`
+- [x] `src/pages/index.ts`: `export { HomePage } from './home';`
 
 **Step 9 — App bootstrap**
-- [ ] `src/app/App.tsx`:
+- [x] `src/app/App.tsx`:
   ```tsx
   import { HomePage } from '@pages/home';
   export function App() { return <HomePage />; }
   ```
-- [ ] `src/app/index.ts`: `export { App } from './App';`
-- [ ] `src/main.tsx`:
+- [x] `src/app/index.ts`: `export { App } from './App';`
+- [x] `src/main.tsx`:
   ```tsx
   import { StrictMode } from 'react';
   import { createRoot } from 'react-dom/client';
@@ -429,7 +429,7 @@
   if (!root) throw new Error('root element missing');
   createRoot(root).render(<StrictMode><App /></StrictMode>);
   ```
-- [ ] `frontend/index.html`:
+- [x] `frontend/index.html`:
   ```html
   <!doctype html>
   <html lang="en">
@@ -446,19 +446,19 @@
   ```
 
 **Step 10 — Green + verify**
-- [ ] `npm test` → 2/2 pass.
-- [ ] `npx tsc -b` → no errors (strict gate).
-- [ ] `npx oxlint` → clean. Fix violations (no `any`, no unused).
-- [ ] `npx oxfmt --check` → clean. Run `npx oxfmt` to format if needed.
-- [ ] Start backend in separate terminal: `cd backend && uv run uvicorn local_rag.main:app --port 8000`.
-- [ ] `npm run dev` → open `http://localhost:5173`, confirm "Backend: ok" visible. Stop backend → reload → "Backend: unreachable".
+- [x] `npm test` → 2/2 pass.
+- [x] `npx tsc -b` → no errors (strict gate).
+- [x] `npx oxlint` → clean. Fix violations (no `any`, no unused).
+- [x] `npx oxfmt --check` → clean. Run `npx oxfmt` to format if needed.
+- [x] Start backend in separate terminal: `cd backend && uv run uvicorn local_rag.main:app --port 8000`.
+- [x] `npm run dev` → open `http://localhost:5173`, confirm "Backend: ok" visible. Stop backend → reload → "Backend: unreachable".
 
 **Step 11 — DoD gate**
-- [ ] Tests green, tsc strict clean, oxlint + oxfmt clean, dev server proves round-trip.
-- [ ] No Tailwind / shadcn / lucide / Playwright introduced (T0.3 scope).
-- [ ] No backend changes.
-- [ ] Append caveman session note to `.task/progress/PROGRESS.md` per template.
-- [ ] Tick all Verification + Task complete checkboxes in this file.
+- [x] Tests green, tsc strict clean, oxlint + oxfmt clean, dev server proves round-trip.
+- [x] No Tailwind / shadcn / lucide / Playwright introduced (T0.3 scope).
+- [x] No backend changes.
+- [x] Append caveman session note to `.task/progress/PROGRESS.md` per template.
+- [x] Tick all Verification + Task complete checkboxes in this file.
 
 ---
 
