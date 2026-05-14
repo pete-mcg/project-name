@@ -221,7 +221,21 @@ If you want to do something listed under "Out of scope", stop and check later ph
 
 ---
 
-## 10. When unsure
+## 10. Commits
+
+**Conventional Commit** messages.
+
+- Commit Prefixes: `feat:` | `fix:` | `chore:` | `refactor:` | `docs:` | `test:`
+- You **only** commit if given permission by the user.
+- Use the following commit message template:
+
+```
+[prefix]([optional scope]): task [id] | short description.
+```
+
+---
+
+## 11. When unsure
 
 - Ambiguous requirement: prefer the simpler interpretation and document the choice in a short comment near the code.
 - Two interpretations both defensible and cross-task impact: stop and ask.

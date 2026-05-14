@@ -9,8 +9,6 @@ Session notes are appended here after each agent session.
 ```markdown
 # YYYY-MM-DD — Step [id] - Agent Session [id]
 
-## Evaluator Verdict: [PASS|FAIL]
-
 ## What was done
 <!-- Bullet list. What changed and why — not a file list. -->
 - **{What changed}** — {Why}
