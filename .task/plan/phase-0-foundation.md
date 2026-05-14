@@ -146,9 +146,9 @@
   - Root `README.md` updated with the task-runner targets.
 - **TDD notes:** Not applicable.
 - **Verification:**
-  - [ ] `make test` (or `just test`) runs both suites locally and exits 0
+  - [ ] `task test` runs both suites locally and exits 0
   - [ ] CI workflow lints/yaml-validates cleanly
-  - [ ] `make compose-smoke` succeeds locally
+  - [ ] `task compose-smoke` succeeds locally
 - **Out of scope:** release automation, container publishing, coverage gating.
 - **Task complete:** [ ]
 
