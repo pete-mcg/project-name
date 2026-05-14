@@ -7,6 +7,7 @@
 **Phase exit:** User can have a multi-turn conversation, see tokens stream in, click a citation to expand its snippet, and stop generation mid-stream. Phase ends with a Playwright golden-path test.
 
 > You have access to the `shadcn` skill, which you should use for `shacn` tasks.
+> You have access to the `playwright-cli` skill, which you should use for `playwright` tasks. You must spawn a subagent if using this `playwright` tool, to avoid context pollution.
 
 ---
 
