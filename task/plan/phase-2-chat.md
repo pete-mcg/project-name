@@ -28,8 +28,11 @@
 - **TDD notes:**
   - Unit tests with fakes for embedding, vector-search, and LLM ports. Cover: relevant result produces grounded answer + citations; no-result-above-threshold produces refusal + no citations; same-file multiple snippets produce multiple citations.
   - Integration test against real Chroma (temp) with seeded vectors and a stub LLM port that echoes the assembled prompt — assert the prompt contains the expected snippets and citations are correctly attributed.
-- **Verification:** `uv run pytest` green; three ACs covered by named tests.
+- **Verification:**
+  - [ ] `uv run pytest` green
+  - [ ] Three ACs covered by named tests
 - **Out of scope:** HTTP streaming transport (T2.2), conversation persistence (Phase 3), context windowing (T2.6 — keep history handling minimal here).
+- **Task complete:** [ ]
 
 ---
 
@@ -52,8 +55,11 @@
   - History pass-through: when `history` is empty, no prior conversation context is included in the prompt (AC-002-004-003). Trimming policy for non-empty history is added in T2.6; this task passes history through to the use case verbatim.
 - **TDD notes:**
   - Integration tests covering: empty question → 400; happy path → ordered token + citation events then `done`; mid-stream LLM failure → token events then `error` with code `llm_stream_lost`; history=[] does not affect the prompt seen by the stub LLM.
-- **Verification:** `uv run pytest` green; manual `curl -N` streams tokens.
+- **Verification:**
+  - [ ] `uv run pytest` green
+  - [ ] Manual `curl -N` streams tokens
 - **Out of scope:** indexing-in-progress guardrail (T2.2b), stop endpoint (T2.3), persistence (Phase 3), context trimming (T2.6).
+- **Task complete:** [ ]
 
 ---
 
@@ -69,8 +75,10 @@
 - **TDD notes:**
   - Integration test: scheduler reports running + zero documents → `error` event, no tokens.
   - Integration test: scheduler reports running + non-zero documents → normal stream proceeds.
-- **Verification:** Tests green.
+- **Verification:**
+  - [ ] Tests green
 - **Out of scope:** UI handling of this error (T2.4 shows generic error inline).
+- **Task complete:** [ ]
 
 ---
 
@@ -87,8 +95,10 @@
 - **TDD notes:**
   - Integration test: start a generation against a stub LLM that yields tokens slowly, call stop after N tokens, assert the stream ends and no further tokens are produced.
   - Concurrency: stop for an unknown id returns 404; stop for an already-finished message returns 204/200 idempotently (implementer's choice — documented and tested).
-- **Verification:** Tests green.
+- **Verification:**
+  - [ ] Tests green
 - **Out of scope:** UI stop button (T2.4).
+- **Task complete:** [ ]
 
 ---
 
@@ -114,8 +124,11 @@
 - **TDD notes:**
   - Vitest tests using a mock SSE source covering: tokens stream into the bubble; stop button appears mid-stream; clicking stop calls the stop endpoint and freezes the bubble; mid-stream error retains partial bubble and shows error.
   - Test empty-input submission prevention.
-- **Verification:** `npm test` green; manual smoke shows streaming + stop behaviour.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual smoke shows streaming + stop behaviour
 - **Out of scope:** citations UI (T2.5), persistence (Phase 3).
+- **Task complete:** [ ]
 
 ---
 
@@ -137,8 +150,11 @@
   - Refusal responses ("cannot answer from available documents") render with no citations area at all (AC-002-003-004).
 - **TDD notes:**
   - Vitest tests for: rendering N citations; click-to-expand; same-source multiple-snippets stays as N items; refusal payload renders no citation block.
-- **Verification:** `npm test` green; visual check against compose.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Visual check against compose
 - **Out of scope:** persistence (Phase 3).
+- **Task complete:** [ ]
 
 ---
 
@@ -157,8 +173,11 @@
   - Unit tests: short history fits unchanged; long history drops oldest first; most recent user turn always retained; over-large lone turn produces a structured error.
   - Integration test for AC-002-004-001: follow-up referring to a previous turn produces an answer that addresses the prior topic (stub LLM echoes its assembled prompt; assertion checks prior content is present).
   - AC-002-004-003 already covered by T2.2's tests; do not duplicate.
-- **Verification:** Tests green; manual: ask "tell me more about that" after a first answer → reply addresses prior topic.
+- **Verification:**
+  - [ ] Tests green
+  - [ ] Manual: ask "tell me more about that" after a first answer → reply addresses prior topic
 - **Out of scope:** persistence of conversations (Phase 3).
+- **Task complete:** [ ]
 
 ---
 
@@ -173,8 +192,10 @@
 - **Outputs:**
   - Playwright spec seeds a tiny known document, runs indexing, asks a question whose answer is in the document, asserts tokens stream in, the final answer matches expectations (loose match), and at least one citation referencing the seeded file is visible and expandable.
 - **TDD notes:** Write the spec first.
-- **Verification:** `npx playwright test` green.
+- **Verification:**
+  - [ ] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
+- **Task complete:** [ ]
 
 ---
 

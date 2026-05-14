@@ -29,8 +29,11 @@
     - An opened conversation with zero messages persisted writes no row.
     - Stopped stream persists the partial assistant message with status=`stopped`.
     - Simulated write-failure (read-only DB file) produces the `saving_unavailable` warning event and the stream still completes from the model's side.
-- **Verification:** Tests green; manual: chat, restart compose, see the row in SQLite.
+- **Verification:**
+  - [ ] Tests green
+  - [ ] Manual: chat, restart compose, see the row in SQLite
 - **Out of scope:** UI (T3.3 onward).
+- **Task complete:** [ ]
 
 ---
 
@@ -52,8 +55,10 @@
   - `DELETE /conversations/{id}` removes the conversation and its messages/citations transactionally. On storage-layer failure, returns an error so the UI can show a banner (AC-003-004-003).
 - **TDD notes:**
   - Integration tests covering all five ACs above. For AC-003-002-004 and AC-003-004-003, simulate failures by corrupting a row pre-test or by injecting a failing repository fake at the route level.
-- **Verification:** Tests green.
+- **Verification:**
+  - [ ] Tests green
 - **Out of scope:** UI.
+- **Task complete:** [ ]
 
 ---
 
@@ -77,8 +82,11 @@
   - Top-level banner when the backend emits a `warning` event with code `saving_unavailable` so the user knows the session won't persist (AC-003-001-003).
 - **TDD notes:**
   - Vitest tests for: list renders, open-flow loads messages + citations into the chat panel, empty state renders, per-row load error renders without breaking the list, save-unavailable banner renders on receiving the warning event.
-- **Verification:** `npm test` green; manual against compose.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual against compose
 - **Out of scope:** new-chat action (T3.4), delete (T3.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -101,8 +109,10 @@
     - If the save-unavailable banner is up, the new chat opens as in-memory only and the banner remains (AC-003-003-004).
 - **TDD notes:**
   - Vitest tests covering each AC by driving the app with a mocked API client + SSE source.
-- **Verification:** `npm test` green.
+- **Verification:**
+  - [ ] `npm test` green
 - **Out of scope:** delete (T3.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -122,8 +132,11 @@
   - On failure → row stays + error banner shows the failure reason (AC-003-004-003).
 - **TDD notes:**
   - Vitest tests for confirm/cancel/failure paths driving the dialog.
-- **Verification:** `npm test` green; manual against compose.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual against compose
 - **Out of scope:** none beyond this task.
+- **Task complete:** [ ]
 
 ---
 
@@ -141,8 +154,10 @@
 - **Outputs:**
   - Playwright spec asks one question, starts a new chat, returns to the first conversation via the sidebar, confirms its messages render, deletes it, confirms it disappears.
 - **TDD notes:** Spec-first.
-- **Verification:** `npx playwright test` green.
+- **Verification:**
+  - [ ] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
+- **Task complete:** [ ]
 
 ---
 

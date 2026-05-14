@@ -23,8 +23,11 @@
   - Chat endpoint behaviour change: before starting generation, check reachability. If unreachable, emit an `error` event with code `ollama_unreachable` and the recommended start command. Mid-generation loss is already covered by Phase 2's mid-stream error path (AC-002-002-003) — verify the error payload here also carries enough info for the UI to show the same "Ollama not reachable" screen (AC-004-002-003).
 - **TDD notes:**
   - Integration tests with a stub Ollama client: reachable → status ok; unreachable → status error with command hint; chat against unreachable backend yields the new error event.
-- **Verification:** Tests green; `docker compose stop ollama && curl /llm/status` shows unreachable.
+- **Verification:**
+  - [ ] Tests green
+  - [ ] `docker compose stop ollama && curl /llm/status` shows unreachable
 - **Out of scope:** UI (T4.3).
+- **Task complete:** [ ]
 
 ---
 
@@ -46,8 +49,10 @@
   - Empty-list response when Ollama reports zero installed models supports the instructions empty state (AC-004-001-002 backend half).
 - **TDD notes:**
   - Integration tests covering: list returns available models; PUT persists; restart preserves; chat uses the chosen model name in the request to the stub LLM client (test for both a new conversation and a continued conversation to cover the "new AND existing chats" wording in AC-004-001-001); stub LLM client raising on load produces the `model_failed` error event with the model name in `hint`.
-- **Verification:** Tests green.
+- **Verification:**
+  - [ ] Tests green
 - **Out of scope:** UI (T4.3, T4.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -68,8 +73,12 @@
   - Clicking Retry re-calls `/llm/status`; on success, dismiss the surface and allow chatting to resume (AC-004-002-002).
 - **TDD notes:**
   - Vitest tests: unreachable status at load shows the screen; retry success dismisses it; mid-conversation unreachable event shows the surface without wiping the existing message list.
-- **Verification:** `npm test` green; manual: `docker compose stop ollama`, reload UI, see the screen with the start command, restart Ollama, click Retry, screen dismisses.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual: `docker compose stop ollama`, reload UI, see the screen with the start command
+  - [ ] Manual: restart Ollama, click Retry, screen dismisses
 - **Out of scope:** model picker (T4.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -88,8 +97,12 @@
 - **TDD notes:**
   - Vitest tests for both empty-state variants.
   - Backend corruption-signal coverage already lives in T1.1's tests; do not duplicate.
-- **Verification:** Tests green; manual: wipe folders → empty state appears; corrupt the DB row manually → notice appears.
+- **Verification:**
+  - [ ] Tests green
+  - [ ] Manual: wipe folders → empty state appears
+  - [ ] Manual: corrupt the DB row manually → notice appears
 - **Out of scope:** none.
+- **Task complete:** [ ]
 
 ---
 
@@ -108,8 +121,11 @@
   - When a chat returns an error identifying a failing model, the chat-side error surface includes a deep-link / CTA back to the model picker (AC-004-001-003).
 - **TDD notes:**
   - Vitest tests for: list renders + selection persists (via mocked API); empty-list renders instructions; failing-model error event renders a link to the picker.
-- **Verification:** `npm test` green; manual against compose with `phi3:mini` selected vs. a deliberately invalid model name.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual against compose with `phi3:mini` selected vs. a deliberately invalid model name
 - **Out of scope:** none.
+- **Task complete:** [ ]
 
 ---
 
@@ -128,8 +144,10 @@
     - Opens settings → picks the available model → returns to chat.
     - Simulates Ollama being unreachable. Supported mechanism: launch the backend with the Ollama base URL pointed at a closed local port (env override). For the "now reachable" half, restart the backend with the URL pointed at the real Ollama service, then click Retry. Avoids any docker-socket access from the test. → asserts the error screen with the start command → after the env switch, clicks Retry → confirms chat resumes.
 - **TDD notes:** Spec-first.
-- **Verification:** `npx playwright test` green.
+- **Verification:**
+  - [ ] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
+- **Task complete:** [ ]
 
 ---
 

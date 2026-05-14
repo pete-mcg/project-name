@@ -31,8 +31,12 @@
   - Ruff config (format + lint) in `pyproject.toml`.
   - `pytest` configured; one passing unit test plus one integration test hitting `/health` via `httpx.AsyncClient`.
 - **TDD notes:** Write the `/health` integration test first; it must fail before implementation.
-- **Verification:** From `backend/`: `uv sync && uv run pytest` green; `uv run ruff check . && uv run ruff format --check .` green; `uv run uvicorn local_rag.main:app --port 8000` serves `/health`.
+- **Verification:** From `backend/`:
+  - [ ] `uv sync && uv run pytest` green
+  - [ ] `uv run ruff check . && uv run ruff format --check .` green
+  - [ ] `uv run uvicorn local_rag.main:app --port 8000` serves `/health`
 - **Out of scope:** SQLite, ChromaDB, Ollama wiring, any domain code, Docker.
+- **Task complete:** [ ]
 
 ---
 
@@ -49,8 +53,13 @@
   - A home page that calls `GET /health` via a typed API client in `shared/api/` whose response is validated with **Zod**, and displays "Backend: ok" / "Backend: unreachable".
   - Vite dev server proxies API calls to the backend.
 - **TDD notes:** Vitest test asserts the home page renders "Backend: ok" when the API client returns success (mock the client). A second test asserts the "unreachable" state.
-- **Verification:** `npm install && npm run dev` serves the page; with backend running, page shows "Backend: ok". `npm test` green; `npx oxlint && npx oxfmt --check` green.
+- **Verification:**
+  - [ ] `npm install && npm run dev` serves the page
+  - [ ] With backend running, page shows "Backend: ok"
+  - [ ] `npm test` green
+  - [ ] `npx oxlint && npx oxfmt --check` green
 - **Out of scope:** Tailwind, shadcn, lucide, Playwright (next task), Docker (T0.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -65,8 +74,12 @@
   - `lucide-react` installed; one icon rendered.
   - Playwright configured with a smoke spec that loads the home page and asserts "Backend: ok" or "Backend: unreachable" is visible.
 - **TDD notes:** Write the Playwright smoke spec first; it must fail until the dev server is wired up.
-- **Verification:** `npm test` green (Vitest); `npx playwright test` green (against a backend or stubbed `/health`); `npx oxlint && npx oxfmt --check` green.
+- **Verification:**
+  - [ ] `npm test` green (Vitest)
+  - [ ] `npx playwright test` green (against a backend or stubbed `/health`)
+  - [ ] `npx oxlint && npx oxfmt --check` green
 - **Out of scope:** product UI, Docker.
+- **Task complete:** [ ]
 
 ---
 
@@ -83,8 +96,10 @@
   - App start-up logic runs pending SQLite migrations, connects to (or initialises) the Chroma persistence directory (default: `/data/chroma`), logs success / failure clearly.
   - Integration test boots the app against a temp directory, asserts the SQLite file is created, the migration tracking table exists, and a round-trip add/query against an isolated Chroma collection works.
 - **TDD notes:** Write the integration test first. Use a temp dir, not the default location.
-- **Verification:** `uv run pytest tests/integration` green.
+- **Verification:**
+  - [ ] `uv run pytest tests/integration` green
 - **Out of scope:** domain tables, embedding logic (Phase 1), Docker volume wiring (T0.5).
+- **Task complete:** [ ]
 
 ---
 
@@ -106,8 +121,14 @@
   - `.env.example` at root listing required env vars.
   - Root `README.md` updated with the one-liner: `docker compose -f docker/docker-compose.yml up`, plus a note that the first run pulls model weights (~GBs) and takes several minutes.
 - **TDD notes:** No code-level tests. Verification is the test.
-- **Verification:** `docker compose -f docker/docker-compose.yml up -d` on a fresh machine eventually reports all services healthy; `docker compose exec ollama ollama list` shows both models; the frontend URL renders the home page and shows "Backend: ok"; `docker compose ps` shows no restarting containers; SQLite + Chroma data survives `docker compose down && docker compose up`.
+- **Verification:**
+  - [ ] `docker compose -f docker/docker-compose.yml up -d` on a fresh machine eventually reports all services healthy
+  - [ ] `docker compose exec ollama ollama list` shows both models
+  - [ ] Frontend URL renders the home page and shows "Backend: ok"
+  - [ ] `docker compose ps` shows no restarting containers
+  - [ ] SQLite + Chroma data survives `docker compose down && docker compose up`
 - **Out of scope:** production-hardening, multi-stage frontend image optimisation.
+- **Task complete:** [ ]
 
 ---
 
@@ -121,8 +142,12 @@
   - CI workflow (GitHub Actions, single workflow) runs `lint` and `test` for both backend and frontend on push/PR. CI does NOT run `compose-smoke` (Docker-in-CI is out of scope); the target exists for local pre-commit use.
   - Root `README.md` updated with the task-runner targets.
 - **TDD notes:** Not applicable.
-- **Verification:** `make test` (or `just test`) runs both suites locally and exits 0. CI workflow lints/yaml-validates cleanly. `make compose-smoke` succeeds locally.
+- **Verification:**
+  - [ ] `make test` (or `just test`) runs both suites locally and exits 0
+  - [ ] CI workflow lints/yaml-validates cleanly
+  - [ ] `make compose-smoke` succeeds locally
 - **Out of scope:** release automation, container publishing, coverage gating.
+- **Task complete:** [ ]
 
 ---
 

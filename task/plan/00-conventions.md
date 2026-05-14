@@ -12,7 +12,6 @@ Engineering philosophies for this project. They take precedence over personal ha
 - **DRY (Don't Repeat Yourself)** — every piece of knowledge has one authoritative representation. Don't pre-extract on first occurrence; extract on the second or third when the shared shape is clear.
 - **YAGNI (You Aren't Gonna Need It)** — implement only what the current task's AC require. No speculative abstractions, no hooks for hypothetical futures.
 - **SOLID Principles** — SRP, OCP, LSP, ISP, DIP. **Dependency Inversion** is load-bearing here: it makes the Clean Architecture layering in §4 work — application code depends on ports it owns; infrastructure provides adapters.
-- **SLC (Simple, Loveable, Complete)** — each task delivers something simple (no incidental complexity), loveable (humane errors, clear empty states), complete (end-to-end, no half-edges). Backend without its frontend is not complete; raw stack trace in the UI is not loveable; three abstractions on first introduction is not simple.
 
 When DRY and YAGNI conflict, prefer YAGNI. Duplication is cheaper to fix later than the wrong abstraction.
 
@@ -23,11 +22,10 @@ When DRY and YAGNI conflict, prefer YAGNI. Duplication is cheaper to fix later t
 Before touching code, re-read:
 
 1. The task description in its phase file.
-2. The user stories and AC referenced (JSON under `task/USER_REQUIREMENTS/`).
-3. `task/USER_REQUIREMENTS/tech-stack.md`.
-4. Any prior task's "Outputs" section your task depends on.
+2. `task/USER_REQUIREMENTS/tech-stack.md`.
+3. Any prior task's "Outputs" section your task depends on.
 
-If the plan contradicts the source JSON or tech stack, JSON / tech stack wins. Flag the contradiction in your task notes.
+If the plan contradicts the user story, acceptance criteria or tech stack, the latter wins. Flag the contradiction in your task notes.
 
 ---
 
@@ -55,6 +53,8 @@ Per-task rigour:
 - **E2E (Playwright):** added once per epic in the final phase task. Golden path only; edge cases stay in unit/integration layers.
 
 AC of type `happy_path`, `edge_case`, `unhappy_path` each need at least one test. Test name references the AC id (e.g. `test_AC_001_002_003_corrupted_file_is_skipped`).
+
+TDD applies to behaviour-bearing code: domain logic, application services, repositories, API endpoints, UI components. It does not sensibly apply to pure scaffolding (creating directories, configuring tooling, writing a Dockerfile, wiring CI). Those tasks are governed entirely by their Verification block. The first scaffolding task that introduces a behaviour (e.g. T0.1's `/health` endpoint) MUST follow TDD for that behaviour.
 
 ### 3a. Testing strategy — Backend (Python / FastAPI / Clean Architecture)
 
@@ -137,10 +137,6 @@ A task is done only when all of the following hold:
 6. No regressions in prior tasks.
 7. The task's Verification steps pass.
 8. Inline comments only where the *why* is non-obvious. No leftover commented-out code. No TODOs without a tracked follow-up.
-
-### 7a. TDD applicability
-
-TDD applies to behaviour-bearing code: domain logic, application services, repositories, API endpoints, UI components. It does not sensibly apply to pure scaffolding (creating directories, configuring tooling, writing a Dockerfile, wiring CI). Those tasks are governed entirely by their Verification block. The first scaffolding task that introduces a behaviour (e.g. T0.1's `/health` endpoint) MUST follow TDD for that behaviour.
 
 ---
 

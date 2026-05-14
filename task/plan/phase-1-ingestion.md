@@ -31,8 +31,12 @@
   - Application unit tests for the three use cases with an in-memory repo fake.
   - Integration tests against real temp SQLite and real temp filesystem covering the three AC-001-001 cases.
   - Integration test for the corrupt-row case: seed a row that fails to deserialise, assert `GET /folders` returns remaining valid rows and `recoveryFailed: true`.
-- **Verification:** Four ACs covered by named tests; `curl POST /folders` against a running backend returns the new folder; restart preserves it.
+- **Verification:**
+  - [ ] Four ACs covered by named tests
+  - [ ] `curl POST /folders` against a running backend returns the new folder
+  - [ ] Restart preserves the folder
 - **Out of scope:** any UI, indexing.
+- **Task complete:** [ ]
 
 ---
 
@@ -55,8 +59,11 @@
 - **TDD notes:**
   - Vitest component tests: empty list → add valid → row appears; add invalid → error visible, list unchanged; two adds → two rows.
   - Mock the API client at the boundary; no real backend in component tests.
-- **Verification:** `npm test` green; manual smoke against running backend confirms round-trip.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual smoke against running backend confirms round-trip
 - **Out of scope:** indexing trigger UI (T1.7), model-selection UI (Phase 4).
+- **Task complete:** [ ]
 
 ---
 
@@ -76,8 +83,10 @@
 - **TDD notes:**
   - Unit tests per loader against small fixture files committed under `backend/tests/fixtures/`.
   - Integration test for the walker against a temp folder containing: one of each supported type, one unsupported (`.png`), one corrupted (`.pdf` truncated). Asserts the three ACs.
-- **Verification:** `uv run pytest` shows all three ACs covered.
+- **Verification:**
+  - [ ] `uv run pytest` shows all three ACs covered
 - **Out of scope:** embedding, vector storage, API exposure.
+- **Task complete:** [ ]
 
 ---
 
@@ -99,8 +108,10 @@
   - Unit tests for the chunker around ID stability (same content → same IDs; changed content → different IDs).
   - Integration test against real Chroma (temp) and a stub Embedder (deterministic fake vectors): ingest one fixture file → vectors queryable; re-ingest same file → no duplicates; modify file → vectors updated.
   - Do not call the real Ollama model in tests — too slow.
-- **Verification:** Integration tests green.
+- **Verification:**
+  - [ ] Integration tests green
 - **Out of scope:** orchestration over multiple folders, run-level status, failure-rollback semantics (T1.5), API surface, UI.
+- **Task complete:** [ ]
 
 ---
 
@@ -131,8 +142,11 @@
   - SQLite migration: `indexing_runs` table (run id, started-at, finished-at, status `running|succeeded|failed`, counts `total/processed/skipped/failed`) plus `indexing_run_items` (run id, file path, outcome, reason).
 - **TDD notes:**
   - Integration tests using real SQLite, real Chroma (temp), real loaders, stub Embedder. Cover each AC above with a named test.
-- **Verification:** All listed ACs covered; tests green.
+- **Verification:**
+  - [ ] All listed ACs covered
+  - [ ] Tests green
 - **Out of scope:** trigger lifecycle, lock, API endpoints (T1.6); UI (T1.7).
+- **Task complete:** [ ]
 
 ---
 
@@ -156,8 +170,12 @@
 - **TDD notes:**
   - Unit tests for the scheduler's lock behaviour.
   - Integration tests: startup-with-folder triggers a run; double-POST returns the 409-style response; status endpoint reports counts; document-count endpoint reflects ingested files after a successful run.
-- **Verification:** API tests green; manual smoke: start backend with a folder configured → status endpoint reports the run; document-count endpoint returns a non-zero value once it completes.
+- **Verification:**
+  - [ ] API tests green
+  - [ ] Manual smoke: start backend with a folder configured → status endpoint reports the run
+  - [ ] Document-count endpoint returns a non-zero value once the run completes
 - **Out of scope:** UI, progress visualisation.
+- **Task complete:** [ ]
 
 ---
 
@@ -183,8 +201,11 @@
 - **TDD notes:**
   - Vitest tests covering the four AC-001-004 cases by feeding the widget mocked status payloads.
   - Vitest tests for the re-index feature covering idle-click and in-progress-click behaviours.
-- **Verification:** `npm test` green; manual smoke against compose.
+- **Verification:**
+  - [ ] `npm test` green
+  - [ ] Manual smoke against compose
 - **Out of scope:** chat (Phase 2).
+- **Task complete:** [ ]
 
 ---
 
@@ -201,8 +222,10 @@
 - **Outputs:**
   - One Playwright spec that boots the stack (or runs against an already-up stack — implementer documents the choice), seeds a temp folder with two tiny test files, opens the app, configures the folder, triggers re-index, and asserts the final summary shows two indexed files and zero skipped.
 - **TDD notes:** Write the spec first; it must fail until the slice is wired end-to-end.
-- **Verification:** `npx playwright test` green.
+- **Verification:**
+  - [ ] `npx playwright test` green
 - **Out of scope:** edge-case E2E coverage; those stay in unit/integration layers.
+- **Task complete:** [ ]
 
 ---
 
