@@ -1,0 +1,80 @@
+version: '3'
+
+vars:
+  COMPOSE_FILE: docker/docker-compose.yml
+  BACKEND_DIR: backend
+  FRONTEND_DIR: frontend
+
+tasks:
+  install:
+    desc: Install backend and frontend dependencies.
+    cmds:
+      - task: install:backend
+      - task: install:frontend
+
+  install:backend:
+    desc: Sync backend Python deps via uv.
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv sync
+
+  install:frontend:
+    desc: Install frontend npm deps from lockfile.
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npm ci
+
+  lint:
+    desc: Lint and format-check backend and frontend.
+    cmds:
+      - task: lint:backend
+      - task: lint:frontend
+
+  lint:backend:
+    desc: Ruff check + format check.
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv run ruff check .
+      - uv run ruff format --check .
+
+  lint:frontend:
+    desc: Oxlint + Oxfmt check.
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npx oxlint
+      - npx oxfmt --check
+
+  test:
+    desc: Run backend and frontend test suites.
+    cmds:
+      - task: test:backend
+      - task: test:frontend
+
+  test:backend:
+    desc: Run pytest.
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv run pytest
+
+  test:frontend:
+    desc: Run Vitest (non-watch).
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npm test -- --run
+
+  up:
+    desc: Start the Docker Compose stack in the background.
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} up -d
+
+  down:
+    desc: Stop the Docker Compose stack (volumes preserved).
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} down
+
+  compose-smoke:
+    desc: Bring stack up, wait for health, hit /health via the frontend proxy, tear down. Local-only.
+    cmds:
+      - defer: docker compose -f {{.COMPOSE_FILE}} down
+      - docker compose -f {{.COMPOSE_FILE}} up -d --wait
+      - curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health

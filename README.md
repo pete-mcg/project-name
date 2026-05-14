@@ -23,3 +23,24 @@ Open <http://localhost:5173> — the home page should show "Backend: ok".
 ### User document folders
 
 The backend reads user document folders from a host bind-mount. Edit `DOCS_HOST_DIR` in `.env` to point at any folder on your machine; it appears inside the backend container at `/docs/sample` (read-only). Default points at `./sample-docs/`.
+
+## Development
+
+Common workflows run through [go-task](https://taskfile.dev). Install it once:
+
+- Windows: `winget install Task.Task`
+- macOS: `brew install go-task/tap/go-task`
+- Linux: see <https://taskfile.dev/installation/>
+
+Targets (run from repo root):
+
+| Target | Description |
+| --- | --- |
+| `task install` | Install backend (uv) and frontend (npm) dependencies. |
+| `task lint` | Run Ruff (backend) and Oxlint + Oxfmt (frontend) checks. |
+| `task test` | Run pytest (backend) and Vitest (frontend). |
+| `task up` | Start the Docker Compose stack in the background. |
+| `task down` | Stop the Docker Compose stack (volumes preserved). |
+| `task compose-smoke` | Bring the stack up, wait for health, hit `/health` via the frontend proxy, then tear down. Local-only — CI does not run this. |
+
+CI (GitHub Actions) runs `lint` and `test` for both backend and frontend on push and pull request.
