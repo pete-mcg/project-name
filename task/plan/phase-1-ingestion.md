@@ -9,8 +9,14 @@
 ---
 
 ### T1.1 — Folder configuration: domain, persistence, API (US-001-001)
-- **User stories covered:** US-001-001; supports AC-004-003-003
-- **Acceptance criteria covered:** AC-001-001-001, AC-001-001-002, AC-001-001-003; AC-004-003-003 (corrupt-config recovery signal — backend half)
+- **User stories covered:**
+  - US-001-001 — As a privacy-minded individual, I want to configure one or more local folders as my document sources, so that the chatbot knows where to read my documents from.
+  - Supports US-004-003 — As a privacy-minded individual, I want a clear empty state when no documents folders are configured, so that I know exactly what to do before I can start chatting.
+- **Acceptance criteria covered:**
+  - AC-001-001-001 (happy_path) — Given I am on the settings screen with no folders configured, when I add a valid local folder path, then the folder appears in my list of indexed sources.
+  - AC-001-001-002 (edge_case) — Given I have one folder already configured, when I add a second folder, then both folders are listed and both are included in the next index run.
+  - AC-001-001-003 (unhappy_path) — Given I try to add a folder path that does not exist or that I do not have permission to read, when I submit it, then the app shows an error explaining the folder cannot be used and does not add it to the list.
+  - AC-004-003-003 (unhappy_path, corrupt-config recovery signal — backend half) — Given the stored folder configuration file is corrupted or unreadable, when the app loads, then I see the empty state along with a notice that previous folder settings could not be recovered.
 - **Depends on:** T0.4
 - **Inputs:** working SQLite + migrations.
 - **Outputs:**
@@ -31,8 +37,12 @@
 ---
 
 ### T1.2 — Folder configuration UI (US-001-001 frontend half)
-- **User stories covered:** US-001-001
-- **Acceptance criteria covered:** AC-001-001-001, AC-001-001-002, AC-001-001-003 (UI surface)
+- **User stories covered:**
+  - US-001-001 — As a privacy-minded individual, I want to configure one or more local folders as my document sources, so that the chatbot knows where to read my documents from.
+- **Acceptance criteria covered (UI surface):**
+  - AC-001-001-001 (happy_path) — Given I am on the settings screen with no folders configured, when I add a valid local folder path, then the folder appears in my list of indexed sources.
+  - AC-001-001-002 (edge_case) — Given I have one folder already configured, when I add a second folder, then both folders are listed and both are included in the next index run.
+  - AC-001-001-003 (unhappy_path) — Given I try to add a folder path that does not exist or that I do not have permission to read, when I submit it, then the app shows an error explaining the folder cannot be used and does not add it to the list.
 - **Depends on:** T1.1
 - **Inputs:** working folder API.
 - **Outputs:**
@@ -51,8 +61,12 @@
 ---
 
 ### T1.3 — Document loaders for PDF, TXT, MD, DOCX (US-001-002)
-- **User stories covered:** US-001-002
-- **Acceptance criteria covered:** AC-001-002-001, AC-001-002-002, AC-001-002-003
+- **User stories covered:**
+  - US-001-002 — As a privacy-minded individual, I want my PDF, plain text, Markdown, and Word documents in the configured folders to be indexed, so that I can ask questions about their content.
+- **Acceptance criteria covered:**
+  - AC-001-002-001 (happy_path) — Given I have configured a folder containing PDF, .txt, .md and .docx files, when indexing runs, then all files of these types are read and their content becomes available for chat.
+  - AC-001-002-002 (edge_case) — Given a configured folder contains files of unsupported types (for example .png or .zip), when indexing runs, then unsupported files are skipped and the supported files are still indexed.
+  - AC-001-002-003 (unhappy_path) — Given a configured folder contains a corrupted or unreadable supported file, when indexing runs, then that single file is skipped, its filename and the reason are listed in the indexing summary, and the rest of the indexing completes successfully.
 - **Depends on:** T0.1
 - **Inputs:** backend scaffold (no DB dependency).
 - **Outputs:**
@@ -68,8 +82,11 @@
 ---
 
 ### T1.4 — Embedding & vector-store pipeline (chunk → embed → upsert)
-- **User stories covered:** supports US-001-002, US-001-003
-- **Acceptance criteria covered:** underpins AC-001-002-001
+- **User stories covered (supports):**
+  - US-001-002 — As a privacy-minded individual, I want my PDF, plain text, Markdown, and Word documents in the configured folders to be indexed, so that I can ask questions about their content.
+  - US-001-003 — As a privacy-minded individual, I want indexing to run automatically when the app starts and on demand via a re-index button, so that my chat answers reflect my latest documents without me having to restart the app every time.
+- **Acceptance criteria covered (underpins):**
+  - AC-001-002-001 (happy_path) — Given I have configured a folder containing PDF, .txt, .md and .docx files, when indexing runs, then all files of these types are read and their content becomes available for chat.
 - **Depends on:** T1.3, T0.4
 - **Inputs:** loaders/walker available; Chroma reachable; Ollama with `all-minilm:22m` available (from T0.5).
 - **Outputs:**
@@ -88,8 +105,17 @@
 ---
 
 ### T1.5 — Indexing orchestration: RunIndexing use case, run schema, failure semantics
-- **User stories covered:** US-001-003, US-001-004 (data layer)
-- **Acceptance criteria covered:** AC-001-002-002, AC-001-002-003, AC-001-003-004, AC-001-004-001 (totals), AC-001-004-002, AC-001-004-003, AC-001-004-004
+- **User stories covered (data layer):**
+  - US-001-003 — As a privacy-minded individual, I want indexing to run automatically when the app starts and on demand via a re-index button, so that my chat answers reflect my latest documents without me having to restart the app every time.
+  - US-001-004 — As a privacy-minded individual, I want to see progress and a summary of indexing, so that I know when my documents are ready to be queried.
+- **Acceptance criteria covered:**
+  - AC-001-002-002 (edge_case) — Given a configured folder contains files of unsupported types (for example .png or .zip), when indexing runs, then unsupported files are skipped and the supported files are still indexed.
+  - AC-001-002-003 (unhappy_path) — Given a configured folder contains a corrupted or unreadable supported file, when indexing runs, then that single file is skipped, its filename and the reason are listed in the indexing summary, and the rest of the indexing completes successfully.
+  - AC-001-003-004 (unhappy_path) — Given a configured folder has been deleted or moved since last launch, when indexing runs, then the app reports that the folder is missing and continues indexing any remaining valid folders.
+  - AC-001-004-001 (happy_path, totals) — Given indexing has started, when files are being processed, then I see a progress indicator showing the number of files processed so far and the total to process.
+  - AC-001-004-002 (happy_path) — Given indexing has completed, when I view the indexing status, then I see the number of files successfully indexed and the number skipped.
+  - AC-001-004-003 (edge_case) — Given a configured folder is empty, when indexing completes, then the status shows zero files indexed without reporting an error.
+  - AC-001-004-004 (unhappy_path) — Given indexing fails before completing (for example, the disk runs out of space), when the failure occurs, then the status shows an error explaining indexing did not finish and how to retry, and any partial progress is discarded so the next run starts cleanly.
 - **Depends on:** T1.1, T1.3, T1.4
 - **Inputs:** folder repo, walker, IngestOne façade.
 - **Outputs:**
@@ -111,8 +137,12 @@
 ---
 
 ### T1.6 — Indexing trigger lifecycle: startup, manual API, single-run lock, document-count endpoint
-- **User stories covered:** US-001-003
-- **Acceptance criteria covered:** AC-001-003-001 (count surface), AC-001-003-002, AC-001-003-003
+- **User stories covered:**
+  - US-001-003 — As a privacy-minded individual, I want indexing to run automatically when the app starts and on demand via a re-index button, so that my chat answers reflect my latest documents without me having to restart the app every time.
+- **Acceptance criteria covered:**
+  - AC-001-003-001 (happy_path, count surface) — Given I launch the app with at least one configured folder, when the app finishes starting up, then indexing runs and the indexed-document count is shown to me.
+  - AC-001-003-002 (happy_path) — Given I have added new files to a configured folder while the app was running, when I press the re-index button, then the new files become queryable and the document count updates to reflect them.
+  - AC-001-003-003 (edge_case) — Given indexing is already in progress, when I press the re-index button again, then the app prevents a second simultaneous run and tells me indexing is already underway.
 - **Depends on:** T1.5
 - **Inputs:** working `RunIndexing` use case.
 - **Outputs:**
@@ -132,8 +162,17 @@
 ---
 
 ### T1.7 — Indexing progress & summary UI; manual re-index button
-- **User stories covered:** US-001-004, US-001-003 (UI half)
-- **Acceptance criteria covered:** AC-001-003-001 (UI displays count), AC-001-003-002 (UI), AC-001-003-003 (UI), AC-001-004-001, AC-001-004-002, AC-001-004-003, AC-001-004-004
+- **User stories covered:**
+  - US-001-004 — As a privacy-minded individual, I want to see progress and a summary of indexing, so that I know when my documents are ready to be queried.
+  - US-001-003 (UI half) — As a privacy-minded individual, I want indexing to run automatically when the app starts and on demand via a re-index button, so that my chat answers reflect my latest documents without me having to restart the app every time.
+- **Acceptance criteria covered:**
+  - AC-001-003-001 (happy_path, UI displays count) — Given I launch the app with at least one configured folder, when the app finishes starting up, then indexing runs and the indexed-document count is shown to me.
+  - AC-001-003-002 (happy_path, UI) — Given I have added new files to a configured folder while the app was running, when I press the re-index button, then the new files become queryable and the document count updates to reflect them.
+  - AC-001-003-003 (edge_case, UI) — Given indexing is already in progress, when I press the re-index button again, then the app prevents a second simultaneous run and tells me indexing is already underway.
+  - AC-001-004-001 (happy_path) — Given indexing has started, when files are being processed, then I see a progress indicator showing the number of files processed so far and the total to process.
+  - AC-001-004-002 (happy_path) — Given indexing has completed, when I view the indexing status, then I see the number of files successfully indexed and the number skipped.
+  - AC-001-004-003 (edge_case) — Given a configured folder is empty, when indexing completes, then the status shows zero files indexed without reporting an error.
+  - AC-001-004-004 (unhappy_path) — Given indexing fails before completing (for example, the disk runs out of space), when the failure occurs, then the status shows an error explaining indexing did not finish and how to retry, and any partial progress is discarded so the next run starts cleanly.
 - **Depends on:** T1.6, T1.2
 - **Inputs:** indexing status + document-count endpoints, folder UI.
 - **Outputs:**
@@ -150,8 +189,13 @@
 ---
 
 ### T1.8 — E2E golden-path for ingestion (Playwright)
-- **User stories covered:** EPIC-001 as a whole
-- **Acceptance criteria covered:** integration of AC-001-001-001, AC-001-003-001/002, AC-001-004-001/002
+- **User stories covered:** EPIC-001 as a whole — As a privacy-minded individual, I want to point the app at folders of my personal documents so that their contents become searchable for chat.
+- **Acceptance criteria covered (integration of):**
+  - AC-001-001-001 (happy_path) — Given I am on the settings screen with no folders configured, when I add a valid local folder path, then the folder appears in my list of indexed sources.
+  - AC-001-003-001 (happy_path) — Given I launch the app with at least one configured folder, when the app finishes starting up, then indexing runs and the indexed-document count is shown to me.
+  - AC-001-003-002 (happy_path) — Given I have added new files to a configured folder while the app was running, when I press the re-index button, then the new files become queryable and the document count updates to reflect them.
+  - AC-001-004-001 (happy_path) — Given indexing has started, when files are being processed, then I see a progress indicator showing the number of files processed so far and the total to process.
+  - AC-001-004-002 (happy_path) — Given indexing has completed, when I view the indexing status, then I see the number of files successfully indexed and the number skipped.
 - **Depends on:** T1.1 – T1.7
 - **Inputs:** complete ingestion slice running under compose.
 - **Outputs:**

@@ -9,8 +9,15 @@
 ---
 
 ### T2.1 — Retrieval & answer-generation graph (LangGraph) (US-002-001, US-002-003 backend)
-- **User stories covered:** US-002-001, US-002-003 (citation construction)
-- **Acceptance criteria covered:** AC-002-001-001, AC-002-001-002, AC-002-003-001, AC-002-003-003, AC-002-003-004
+- **User stories covered:**
+  - US-002-001 — As a privacy-minded individual, I want to type a question and receive an answer drawn from my indexed documents, so that I can quickly find information without searching files manually.
+  - US-002-003 (citation construction) — As a privacy-minded individual, I want each answer to show inline citations with the source filename and the supporting text snippet, so that I can verify the answer against my own documents.
+- **Acceptance criteria covered:**
+  - AC-002-001-001 (happy_path) — Given my documents have been indexed, when I submit a question whose answer is contained in at least one document, then the chatbot returns an answer that reflects the content of those documents.
+  - AC-002-001-002 (unhappy_path) — Given I submit a question, when no indexed document is relevant to it, then the chatbot tells me it cannot answer from the available documents instead of inventing an answer.
+  - AC-002-003-001 (happy_path) — Given the chatbot has produced an answer grounded in my documents, when the answer is displayed, then it shows one or more citations, each containing the source filename and the snippet of text used.
+  - AC-002-003-003 (edge_case) — Given multiple citations come from the same source file, when the answer is displayed, then each distinct snippet is shown as its own citation rather than being merged into one.
+  - AC-002-003-004 (unhappy_path) — Given the chatbot has told me it cannot answer from the available documents, when the response is displayed, then no citations are shown.
 - **Depends on:** T1.4
 - **Inputs:** populated Chroma collection; Ollama reachable with `phi3:mini`.
 - **Outputs:**
@@ -27,8 +34,14 @@
 ---
 
 ### T2.2 — Chat endpoint with SSE streaming, history pass-through, basic guardrails
-- **User stories covered:** US-002-001, US-002-002
-- **Acceptance criteria covered:** AC-002-001-003 (empty input), AC-002-002-001, AC-002-002-003 (lost mid-stream), AC-002-004-003 (no history → no prior context)
+- **User stories covered:**
+  - US-002-001 — As a privacy-minded individual, I want to type a question and receive an answer drawn from my indexed documents, so that I can quickly find information without searching files manually.
+  - US-002-002 — As a privacy-minded individual, I want answers to stream in token by token, so that I see progress immediately on my local machine.
+- **Acceptance criteria covered:**
+  - AC-002-001-003 (edge_case, empty input) — Given the input field is empty, when I try to submit, then no question is sent and I am prompted to enter text first.
+  - AC-002-002-001 (happy_path) — Given I have submitted a question, when the model begins generating, then text appears progressively in the chat window before generation is complete.
+  - AC-002-002-003 (unhappy_path, lost mid-stream) — Given an answer is streaming, when the connection to the local model is lost mid-stream, then I see an error message and the partial answer is preserved in the conversation.
+  - AC-002-004-003 (unhappy_path, no history → no prior context) — Given I start a new chat session, when I ask my first question, then earlier conversations do not influence the answer.
 - **Depends on:** T2.1, T1.6
 - **Inputs:** answer use case, indexing scheduler.
 - **Outputs:**
@@ -45,8 +58,10 @@
 ---
 
 ### T2.2b — Chat guardrail: indexing-in-progress refusal
-- **User stories covered:** US-002-001
-- **Acceptance criteria covered:** AC-002-001-004
+- **User stories covered:**
+  - US-002-001 — As a privacy-minded individual, I want to type a question and receive an answer drawn from my indexed documents, so that I can quickly find information without searching files manually.
+- **Acceptance criteria covered:**
+  - AC-002-001-004 (edge_case) — Given indexing is still in progress and no documents are queryable yet, when I submit a question, then the chatbot tells me indexing is still running and asks me to retry once it completes, without attempting to answer.
 - **Depends on:** T2.2, T1.6
 - **Inputs:** chat endpoint, indexing scheduler, document-count endpoint.
 - **Outputs:**
@@ -60,8 +75,10 @@
 ---
 
 ### T2.3 — Stop-generation endpoint & cancellation plumbing (US-002-002)
-- **User stories covered:** US-002-002
-- **Acceptance criteria covered:** AC-002-002-002
+- **User stories covered:**
+  - US-002-002 — As a privacy-minded individual, I want answers to stream in token by token, so that I see progress immediately on my local machine.
+- **Acceptance criteria covered:**
+  - AC-002-002-002 (edge_case) — Given an answer is streaming, when I press a stop button, then generation halts and the partial answer remains visible in the conversation.
 - **Depends on:** T2.2
 - **Inputs:** working chat endpoint with `message_id`.
 - **Outputs:**
@@ -76,8 +93,15 @@
 ---
 
 ### T2.4 — Chat UI: input, message list, streaming display, stop button (US-002-001, US-002-002)
-- **User stories covered:** US-002-001, US-002-002
-- **Acceptance criteria covered:** AC-002-001-001 (UI), AC-002-001-003 (input disabled when empty), AC-002-002-001, AC-002-002-002, AC-002-002-003
+- **User stories covered:**
+  - US-002-001 — As a privacy-minded individual, I want to type a question and receive an answer drawn from my indexed documents, so that I can quickly find information without searching files manually.
+  - US-002-002 — As a privacy-minded individual, I want answers to stream in token by token, so that I see progress immediately on my local machine.
+- **Acceptance criteria covered:**
+  - AC-002-001-001 (happy_path, UI) — Given my documents have been indexed, when I submit a question whose answer is contained in at least one document, then the chatbot returns an answer that reflects the content of those documents.
+  - AC-002-001-003 (edge_case, input disabled when empty) — Given the input field is empty, when I try to submit, then no question is sent and I am prompted to enter text first.
+  - AC-002-002-001 (happy_path) — Given I have submitted a question, when the model begins generating, then text appears progressively in the chat window before generation is complete.
+  - AC-002-002-002 (edge_case) — Given an answer is streaming, when I press a stop button, then generation halts and the partial answer remains visible in the conversation.
+  - AC-002-002-003 (unhappy_path) — Given an answer is streaming, when the connection to the local model is lost mid-stream, then I see an error message and the partial answer is preserved in the conversation.
 - **Depends on:** T2.3, T1.2
 - **Inputs:** chat endpoint, stop endpoint.
 - **Outputs:**
@@ -96,8 +120,13 @@
 ---
 
 ### T2.5 — Citations UI: inline markers, expandable snippets, no-citation case (US-002-003)
-- **User stories covered:** US-002-003
-- **Acceptance criteria covered:** AC-002-003-001, AC-002-003-002, AC-002-003-003, AC-002-003-004
+- **User stories covered:**
+  - US-002-003 — As a privacy-minded individual, I want each answer to show inline citations with the source filename and the supporting text snippet, so that I can verify the answer against my own documents.
+- **Acceptance criteria covered:**
+  - AC-002-003-001 (happy_path) — Given the chatbot has produced an answer grounded in my documents, when the answer is displayed, then it shows one or more citations, each containing the source filename and the snippet of text used.
+  - AC-002-003-002 (happy_path) — Given a displayed answer has citations, when I click a citation, then the corresponding source snippet is expanded so I can read it in full.
+  - AC-002-003-003 (edge_case) — Given multiple citations come from the same source file, when the answer is displayed, then each distinct snippet is shown as its own citation rather than being merged into one.
+  - AC-002-003-004 (unhappy_path) — Given the chatbot has told me it cannot answer from the available documents, when the response is displayed, then no citations are shown.
 - **Depends on:** T2.4
 - **Inputs:** chat endpoint emits citation events.
 - **Outputs:**
@@ -114,8 +143,11 @@
 ---
 
 ### T2.6 — Multi-turn context handling with window-trimming
-- **User stories covered:** US-002-004
-- **Acceptance criteria covered:** AC-002-004-001, AC-002-004-002
+- **User stories covered:**
+  - US-002-004 — As a privacy-minded individual, I want follow-up questions to take previous turns into account, so that I can have a natural multi-turn conversation about my documents.
+- **Acceptance criteria covered:**
+  - AC-002-004-001 (happy_path) — Given I have asked a question and received an answer, when I ask a follow-up that refers to the prior answer (for example, "tell me more about that"), then the next answer addresses the prior topic.
+  - AC-002-004-002 (edge_case) — Given a long ongoing conversation that would otherwise exceed the model's input limit, when I ask a new question, then the chatbot drops the oldest turns until the request fits and still returns an answer to my latest question.
 - **Depends on:** T2.2, T2.4
 - **Inputs:** chat endpoint already accepts history (from T2.2); UI already sends in-memory history (from T2.4).
 - **Outputs:**
@@ -131,8 +163,11 @@
 ---
 
 ### T2.7 — E2E golden-path for chat (Playwright)
-- **User stories covered:** EPIC-002 as a whole
-- **Acceptance criteria covered:** integration of AC-002-001-001, AC-002-002-001, AC-002-003-001
+- **User stories covered:** EPIC-002 as a whole — As a privacy-minded individual, I want to chat with my indexed documents and see where each answer came from, so that I can get trustworthy answers grounded in my own files.
+- **Acceptance criteria covered (integration of):**
+  - AC-002-001-001 (happy_path) — Given my documents have been indexed, when I submit a question whose answer is contained in at least one document, then the chatbot returns an answer that reflects the content of those documents.
+  - AC-002-002-001 (happy_path) — Given I have submitted a question, when the model begins generating, then text appears progressively in the chat window before generation is complete.
+  - AC-002-003-001 (happy_path) — Given the chatbot has produced an answer grounded in my documents, when the answer is displayed, then it shows one or more citations, each containing the source filename and the snippet of text used.
 - **Depends on:** T2.1 – T2.6, T1.8
 - **Inputs:** complete chat slice + ingestion slice running.
 - **Outputs:**

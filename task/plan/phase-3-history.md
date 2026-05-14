@@ -9,8 +9,12 @@
 ---
 
 ### T3.1 — Conversation persistence schema, repository, auto-save (US-003-001)
-- **User stories covered:** US-003-001
-- **Acceptance criteria covered:** AC-003-001-001, AC-003-001-002, AC-003-001-003
+- **User stories covered:**
+  - US-003-001 — As a privacy-minded individual, I want my conversations to be saved automatically as I chat, so that I do not lose them when I close the app.
+- **Acceptance criteria covered:**
+  - AC-003-001-001 (happy_path) — Given I have exchanged at least one question and answer, when I close and reopen the app, then that conversation is still available to view.
+  - AC-003-001-002 (edge_case) — Given a chat session has no messages in it, when I close the app, then no empty session is saved to my history.
+  - AC-003-001-003 (unhappy_path) — Given the app cannot write to the local storage location, when I send a message, then the chat still functions for the current session and I am told that saving is unavailable.
 - **Depends on:** T0.4, T2.2
 - **Inputs:** chat endpoint emits structured assistant messages + citations.
 - **Outputs:**
@@ -31,8 +35,15 @@
 ---
 
 ### T3.2 — Conversation list, open, delete API (US-003-002, US-003-004)
-- **User stories covered:** US-003-002, US-003-004
-- **Acceptance criteria covered:** AC-003-002-001, AC-003-002-002, AC-003-002-004 (unreadable conversation), AC-003-004-001, AC-003-004-003 (deletion failure)
+- **User stories covered:**
+  - US-003-002 — As a privacy-minded individual, I want to browse a list of my past conversations, so that I can find and reopen a previous chat.
+  - US-003-004 — As a privacy-minded individual, I want to delete past conversations, so that I can remove ones I no longer want to keep.
+- **Acceptance criteria covered:**
+  - AC-003-002-001 (happy_path) — Given I have multiple saved conversations, when I open the conversations list, then each conversation is shown with the text of its first user question and the timestamp of its most recent message.
+  - AC-003-002-002 (happy_path) — Given I select a past conversation, when I open it, then all prior messages and their citations are displayed in order.
+  - AC-003-002-004 (unhappy_path, unreadable conversation) — Given a saved conversation's stored file is missing or unreadable, when I try to open it from the list, then I see an error message explaining the conversation cannot be loaded and the rest of my history remains usable.
+  - AC-003-004-001 (happy_path) — Given I am viewing a past conversation in the history list, when I choose to delete it and confirm in the dialog, then the conversation is removed from the list and its stored file is deleted.
+  - AC-003-004-003 (unhappy_path, deletion failure) — Given I confirm deletion of a conversation, when the underlying file cannot be removed (for example due to a permission error), then the conversation remains in the list and I see an error banner stating the deletion failed.
 - **Depends on:** T3.1
 - **Inputs:** populated SQLite schema.
 - **Outputs:**
@@ -47,8 +58,15 @@
 ---
 
 ### T3.3 — History sidebar, open-conversation flow, empty state, save-unavailable banner (US-003-002, US-003-001 UI)
-- **User stories covered:** US-003-002, US-003-001 (UI half)
-- **Acceptance criteria covered:** AC-003-002-001 (UI), AC-003-002-002 (UI), AC-003-002-003 (empty state), AC-003-002-004 (UI error), AC-003-001-003 (UI banner)
+- **User stories covered:**
+  - US-003-002 — As a privacy-minded individual, I want to browse a list of my past conversations, so that I can find and reopen a previous chat.
+  - US-003-001 (UI half) — As a privacy-minded individual, I want my conversations to be saved automatically as I chat, so that I do not lose them when I close the app.
+- **Acceptance criteria covered:**
+  - AC-003-002-001 (happy_path, UI) — Given I have multiple saved conversations, when I open the conversations list, then each conversation is shown with the text of its first user question and the timestamp of its most recent message.
+  - AC-003-002-002 (happy_path, UI) — Given I select a past conversation, when I open it, then all prior messages and their citations are displayed in order.
+  - AC-003-002-003 (edge_case, empty state) — Given I have no saved conversations, when I open the conversations list, then I see an empty state telling me how to start a new chat.
+  - AC-003-002-004 (unhappy_path, UI error) — Given a saved conversation's stored file is missing or unreadable, when I try to open it from the list, then I see an error message explaining the conversation cannot be loaded and the rest of my history remains usable.
+  - AC-003-001-003 (unhappy_path, UI banner) — Given the app cannot write to the local storage location, when I send a message, then the chat still functions for the current session and I am told that saving is unavailable.
 - **Depends on:** T3.2
 - **Inputs:** conversation list + detail endpoints.
 - **Outputs:**
@@ -65,8 +83,13 @@
 ---
 
 ### T3.4 — New-chat action (US-003-003)
-- **User stories covered:** US-003-003
-- **Acceptance criteria covered:** AC-003-003-001, AC-003-003-002, AC-003-003-003, AC-003-003-004
+- **User stories covered:**
+  - US-003-003 — As a privacy-minded individual, I want to start a new chat at any time, so that I can ask an unrelated question without my prior conversation influencing the answer.
+- **Acceptance criteria covered:**
+  - AC-003-003-001 (happy_path) — Given I am viewing the app, when I select "New chat", then a fresh empty conversation opens with no prior context.
+  - AC-003-003-002 (edge_case) — Given I have an in-progress conversation with at least one message, when I select "New chat", then the prior conversation is preserved in my history and a new empty conversation is opened.
+  - AC-003-003-003 (edge_case) — Given an answer is currently streaming, when I select "New chat", then streaming for the previous chat stops, the partial answer is preserved in that prior conversation, and a new empty conversation is opened.
+  - AC-003-003-004 (unhappy_path) — Given local storage is unavailable, when I select "New chat", then a new in-memory conversation opens and I am shown a banner stating that the new chat will not be saved.
 - **Depends on:** T3.1, T3.3, T2.3
 - **Inputs:** chat panel, stop endpoint, save-unavailable signal.
 - **Outputs:**
@@ -84,8 +107,12 @@
 ---
 
 ### T3.5 — Delete conversation with confirm dialog & error banner (US-003-004)
-- **User stories covered:** US-003-004
-- **Acceptance criteria covered:** AC-003-004-001 (UI), AC-003-004-002 (cancel), AC-003-004-003 (failure)
+- **User stories covered:**
+  - US-003-004 — As a privacy-minded individual, I want to delete past conversations, so that I can remove ones I no longer want to keep.
+- **Acceptance criteria covered:**
+  - AC-003-004-001 (happy_path, UI) — Given I am viewing a past conversation in the history list, when I choose to delete it and confirm in the dialog, then the conversation is removed from the list and its stored file is deleted.
+  - AC-003-004-002 (edge_case, cancel) — Given I have triggered the delete action, when I cancel the confirmation dialog, then the conversation remains in my history unchanged.
+  - AC-003-004-003 (unhappy_path, failure) — Given I confirm deletion of a conversation, when the underlying file cannot be removed (for example due to a permission error), then the conversation remains in the list and I see an error banner stating the deletion failed.
 - **Depends on:** T3.3, T3.2
 - **Inputs:** delete endpoint.
 - **Outputs:**
@@ -101,8 +128,14 @@
 ---
 
 ### T3.6 — E2E golden-path for history (Playwright)
-- **User stories covered:** EPIC-003 as a whole
-- **Acceptance criteria covered:** integration of AC-003-001-001, AC-003-002-001/002, AC-003-003-001/002, AC-003-004-001
+- **User stories covered:** EPIC-003 as a whole — As a privacy-minded individual, I want my chat conversations saved locally so that I can revisit and continue them later.
+- **Acceptance criteria covered (integration of):**
+  - AC-003-001-001 (happy_path) — Given I have exchanged at least one question and answer, when I close and reopen the app, then that conversation is still available to view.
+  - AC-003-002-001 (happy_path) — Given I have multiple saved conversations, when I open the conversations list, then each conversation is shown with the text of its first user question and the timestamp of its most recent message.
+  - AC-003-002-002 (happy_path) — Given I select a past conversation, when I open it, then all prior messages and their citations are displayed in order.
+  - AC-003-003-001 (happy_path) — Given I am viewing the app, when I select "New chat", then a fresh empty conversation opens with no prior context.
+  - AC-003-003-002 (edge_case) — Given I have an in-progress conversation with at least one message, when I select "New chat", then the prior conversation is preserved in my history and a new empty conversation is opened.
+  - AC-003-004-001 (happy_path) — Given I am viewing a past conversation in the history list, when I choose to delete it and confirm in the dialog, then the conversation is removed from the list and its stored file is deleted.
 - **Depends on:** T3.1 – T3.5
 - **Inputs:** complete history slice on top of Phase 2.
 - **Outputs:**

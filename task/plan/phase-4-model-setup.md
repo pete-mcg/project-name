@@ -9,8 +9,12 @@
 ---
 
 ### T4.1 — Ollama reachability & health endpoint (US-004-002)
-- **User stories covered:** US-004-002
-- **Acceptance criteria covered:** AC-004-002-001 (backend half), AC-004-002-002, AC-004-002-003 (backend half)
+- **User stories covered:**
+  - US-004-002 — As a privacy-minded individual, I want the app to tell me clearly when my local model is not running, so that I can fix it without confusion.
+- **Acceptance criteria covered:**
+  - AC-004-002-001 (unhappy_path, backend half) — Given the local model service is not reachable, when I open the app or send a question, then I see a message stating that Ollama is not reachable, the command needed to start it, and a Retry button.
+  - AC-004-002-002 (happy_path) — Given the local model service was unreachable and I have now started it, when I retry from the error screen, then the connection is re-established and chatting works normally.
+  - AC-004-002-003 (edge_case, backend half) — Given the local model becomes unreachable mid-conversation, when I send my next message, then I see the same clear error and my conversation history is preserved.
 - **Depends on:** T0.5
 - **Inputs:** Ollama service running in compose.
 - **Outputs:**
@@ -25,8 +29,12 @@
 ---
 
 ### T4.2 — Model selection: list, pick, persist (US-004-001)
-- **User stories covered:** US-004-001
-- **Acceptance criteria covered:** AC-004-001-001, AC-004-001-002 (backend half), AC-004-001-003 (backend half)
+- **User stories covered:**
+  - US-004-001 — As a privacy-minded individual, I want to choose which local model the chatbot uses, so that I can match it to my hardware and preferences.
+- **Acceptance criteria covered:**
+  - AC-004-001-001 (happy_path) — Given I open the settings screen, when I select a model from the list of available local models, then that model is used for all subsequent answers in new and existing chats.
+  - AC-004-001-002 (edge_case, backend half) — Given no local models are detected, when I open the settings screen, then I see clear instructions on how to install and start a model before continuing.
+  - AC-004-001-003 (unhappy_path, backend half) — Given I select a model that fails to load or respond, when I send a question, then I see an error message identifying the failing model and a prompt to choose a different one.
 - **Depends on:** T4.1, T0.4
 - **Inputs:** Ollama status endpoint exposes installed models.
 - **Outputs:**
@@ -44,8 +52,12 @@
 ---
 
 ### T4.3 — Ollama-unreachable error screen + retry (US-004-002 UI)
-- **User stories covered:** US-004-002
-- **Acceptance criteria covered:** AC-004-002-001, AC-004-002-002, AC-004-002-003 (UI)
+- **User stories covered:**
+  - US-004-002 — As a privacy-minded individual, I want the app to tell me clearly when my local model is not running, so that I can fix it without confusion.
+- **Acceptance criteria covered:**
+  - AC-004-002-001 (unhappy_path) — Given the local model service is not reachable, when I open the app or send a question, then I see a message stating that Ollama is not reachable, the command needed to start it, and a Retry button.
+  - AC-004-002-002 (happy_path) — Given the local model service was unreachable and I have now started it, when I retry from the error screen, then the connection is re-established and chatting works normally.
+  - AC-004-002-003 (edge_case, UI) — Given the local model becomes unreachable mid-conversation, when I send my next message, then I see the same clear error and my conversation history is preserved.
 - **Depends on:** T4.1
 - **Inputs:** status endpoint, structured chat error events.
 - **Outputs:**
@@ -62,8 +74,12 @@
 ---
 
 ### T4.4 — No-folders empty state + corrupt-folder-config recovery (US-004-003)
-- **User stories covered:** US-004-003
-- **Acceptance criteria covered:** AC-004-003-001, AC-004-003-002, AC-004-003-003
+- **User stories covered:**
+  - US-004-003 — As a privacy-minded individual, I want a clear empty state when no documents folders are configured, so that I know exactly what to do before I can start chatting.
+- **Acceptance criteria covered:**
+  - AC-004-003-001 (happy_path) — Given I launch the app for the first time with no folders configured, when the chat screen loads, then I see an empty state with a single primary button that opens the "Add folder" dialog.
+  - AC-004-003-002 (edge_case) — Given I have removed the last remaining configured folder, when I return to the chat screen, then the same empty state reappears prompting me to add a folder before chatting.
+  - AC-004-003-003 (unhappy_path) — Given the stored folder configuration file is corrupted or unreadable, when the app loads, then I see the empty state along with a notice that previous folder settings could not be recovered.
 - **Depends on:** T1.2 (folder UI), T1.1 (folder API + `recoveryFailed` signal)
 - **Inputs:** working folder list endpoint.
 - **Outputs:**
@@ -78,8 +94,12 @@
 ---
 
 ### T4.5 — Model picker in settings (US-004-001 UI)
-- **User stories covered:** US-004-001
-- **Acceptance criteria covered:** AC-004-001-001 (UI), AC-004-001-002 (UI), AC-004-001-003 (UI)
+- **User stories covered:**
+  - US-004-001 — As a privacy-minded individual, I want to choose which local model the chatbot uses, so that I can match it to my hardware and preferences.
+- **Acceptance criteria covered:**
+  - AC-004-001-001 (happy_path, UI) — Given I open the settings screen, when I select a model from the list of available local models, then that model is used for all subsequent answers in new and existing chats.
+  - AC-004-001-002 (edge_case, UI) — Given no local models are detected, when I open the settings screen, then I see clear instructions on how to install and start a model before continuing.
+  - AC-004-001-003 (unhappy_path, UI) — Given I select a model that fails to load or respond, when I send a question, then I see an error message identifying the failing model and a prompt to choose a different one.
 - **Depends on:** T4.2, T1.2
 - **Inputs:** settings page from Phase 1, model endpoints from T4.2.
 - **Outputs:**
@@ -94,8 +114,12 @@
 ---
 
 ### T4.6 — E2E golden-path for setup & error states (Playwright)
-- **User stories covered:** EPIC-004 as a whole
-- **Acceptance criteria covered:** integration of AC-004-003-001, AC-004-001-001, AC-004-002-001/002
+- **User stories covered:** EPIC-004 as a whole — As a privacy-minded individual, I want to configure and verify the local model connection so that the chatbot can run entirely on my machine.
+- **Acceptance criteria covered (integration of):**
+  - AC-004-003-001 (happy_path) — Given I launch the app for the first time with no folders configured, when the chat screen loads, then I see an empty state with a single primary button that opens the "Add folder" dialog.
+  - AC-004-001-001 (happy_path) — Given I open the settings screen, when I select a model from the list of available local models, then that model is used for all subsequent answers in new and existing chats.
+  - AC-004-002-001 (unhappy_path) — Given the local model service is not reachable, when I open the app or send a question, then I see a message stating that Ollama is not reachable, the command needed to start it, and a Retry button.
+  - AC-004-002-002 (happy_path) — Given the local model service was unreachable and I have now started it, when I retry from the error screen, then the connection is re-established and chatting works normally.
 - **Depends on:** T4.1 – T4.5
 - **Inputs:** complete EPIC-004 slice.
 - **Outputs:**

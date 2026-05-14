@@ -90,7 +90,9 @@
 
 ### T0.5 — Docker Compose stack + Ollama model bootstrap
 - **User stories covered:** enables EPIC-004 (Ollama as a service)
-- **Acceptance criteria covered:** none directly; supports AC-004-002-001 by making Ollama reachable in dev; supports Phases 1 & 2 by making `phi3:mini` and `all-minilm:22m` available
+- **Acceptance criteria covered:** none directly; supports the following by making Ollama reachable in dev and the models available for Phases 1 & 2:
+  - AC-004-002-001 (unhappy_path) — Given the local model service is not reachable, when I open the app or send a question, then I see a message stating that Ollama is not reachable, the command needed to start it, and a Retry button.
+  - (also makes `phi3:mini` and `all-minilm:22m` available for downstream phases.)
 - **Depends on:** T0.3, T0.4
 - **Inputs:** working backend (with DB infra) and frontend scaffolds.
 - **Outputs:**
