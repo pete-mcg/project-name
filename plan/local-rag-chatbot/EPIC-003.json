@@ -1,0 +1,104 @@
+{
+  "epics": [
+    {
+      "id": "EPIC-003",
+      "description": "As a privacy-minded individual, I want my chat conversations saved locally so that I can revisit and continue them later.",
+      "userStories": [
+        {
+          "id": "US-003-001",
+          "story": "As a privacy-minded individual, I want my conversations to be saved automatically as I chat, so that I do not lose them when I close the app.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-003-001-001",
+              "criteria": "Given I have exchanged at least one question and answer, when I close and reopen the app, then that conversation is still available to view.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-003-001-002",
+              "criteria": "Given a chat session has no messages in it, when I close the app, then no empty session is saved to my history.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-003-001-003",
+              "criteria": "Given the app cannot write to the local storage location, when I send a message, then the chat still functions for the current session and I am told that saving is unavailable.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-003-002",
+          "story": "As a privacy-minded individual, I want to browse a list of my past conversations, so that I can find and reopen a previous chat.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-003-002-001",
+              "criteria": "Given I have multiple saved conversations, when I open the conversations list, then each conversation is shown with the text of its first user question and the timestamp of its most recent message.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-003-002-002",
+              "criteria": "Given I select a past conversation, when I open it, then all prior messages and their citations are displayed in order.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-003-002-003",
+              "criteria": "Given I have no saved conversations, when I open the conversations list, then I see an empty state telling me how to start a new chat.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-003-002-004",
+              "criteria": "Given a saved conversation's stored file is missing or unreadable, when I try to open it from the list, then I see an error message explaining the conversation cannot be loaded and the rest of my history remains usable.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-003-003",
+          "story": "As a privacy-minded individual, I want to start a new chat at any time, so that I can ask an unrelated question without my prior conversation influencing the answer.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-003-003-001",
+              "criteria": "Given I am viewing the app, when I select \"New chat\", then a fresh empty conversation opens with no prior context.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-003-003-002",
+              "criteria": "Given I have an in-progress conversation with at least one message, when I select \"New chat\", then the prior conversation is preserved in my history and a new empty conversation is opened.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-003-003-003",
+              "criteria": "Given an answer is currently streaming, when I select \"New chat\", then streaming for the previous chat stops, the partial answer is preserved in that prior conversation, and a new empty conversation is opened.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-003-003-004",
+              "criteria": "Given local storage is unavailable, when I select \"New chat\", then a new in-memory conversation opens and I am shown a banner stating that the new chat will not be saved.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-003-004",
+          "story": "As a privacy-minded individual, I want to delete past conversations, so that I can remove ones I no longer want to keep.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-003-004-001",
+              "criteria": "Given I am viewing a past conversation in the history list, when I choose to delete it and confirm in the dialog, then the conversation is removed from the list and its stored file is deleted.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-003-004-002",
+              "criteria": "Given I have triggered the delete action, when I cancel the confirmation dialog, then the conversation remains in my history unchanged.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-003-004-003",
+              "criteria": "Given I confirm deletion of a conversation, when the underlying file cannot be removed (for example due to a permission error), then the conversation remains in the list and I see an error banner stating the deletion failed.",
+              "type": "unhappy_path"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "interview": [
+    {
+      "question": "Who is the primary user for V1?",
+      "options": {
+        "A": "Privacy-minded individual (Recommended)",
+        "B": "Developer / power user",
+        "C": "Knowledge worker (researcher/student)",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "What interface should V1 ship with?",
+      "options": {
+        "A": "Local web UI (browser-based chat) (Recommended)",
+        "B": "CLI / terminal chat",
+        "C": "Desktop app window",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "Which document formats must V1 support?",
+      "options": {
+        "A": "PDF (Recommended)",
+        "B": "Plain text / Markdown",
+        "C": "Word (.docx)",
+        "D": "HTML / web pages saved locally"
+      },
+      "answer": "A, B, C"
+    },
+    {
+      "question": "How are documents added to the chatbot's knowledge?",
+      "options": {
+        "A": "Point at a folder; auto-index on startup/refresh (Recommended)",
+        "B": "Drag-and-drop / upload via UI",
+        "C": "Both folder-watch and manual add",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "How should the chatbot show where its answer came from?",
+      "options": {
+        "A": "Inline citations with source snippets (Recommended)",
+        "B": "Just list source filenames after the answer",
+        "C": "No citations in V1",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "Should chat sessions persist across app restarts?",
+      "options": {
+        "A": "Yes — save conversations locally, browsable later (Recommended)",
+        "B": "No — ephemeral, fresh chat each launch",
+        "C": "Single rolling session that persists",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "Which model/runtime approach for V1?",
+      "options": {
+        "A": "Use Ollama (user installs separately) (Recommended)",
+        "B": "Bundle a runtime (e.g. llama.cpp) with the app",
+        "C": "Let user choose any OpenAI-compatible local endpoint",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "What error/empty states must V1 handle gracefully?",
+      "options": {
+        "A": "No documents indexed yet (Recommended)",
+        "B": "Local LLM unreachable / not running",
+        "C": "Unsupported / corrupted file in folder",
+        "D": "Question has no relevant docs (low retrieval score)"
+      },
+      "answer": "A, B, C, D"
+    },
+    {
+      "question": "How should re-indexing work when documents change?",
+      "options": {
+        "A": "Manual 'Re-index' button + on startup (Recommended)",
+        "B": "Automatic background watching",
+        "C": "Only on startup",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "Should the user be able to configure which Ollama model is used?",
+      "options": {
+        "A": "Yes — settings screen lets user pick model name (Recommended)",
+        "B": "Hardcoded default model, no UI to change",
+        "C": "Auto-detect installed Ollama models and let user pick",
+        "D": "Other"
+      },
+      "answer": "A"
+    },
+    {
+      "question": "Streaming responses?",
+      "options": {
+        "A": "Yes — stream tokens as they're generated (Recommended)",
+        "B": "No — wait for full answer, then display",
+        "C": "",
+        "D": "Other"
+      },
+      "answer": "A"
+    }
+  ]
+}

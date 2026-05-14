@@ -1,0 +1,73 @@
+{
+  "epics": [
+    {
+      "id": "EPIC-004",
+      "description": "As a privacy-minded individual, I want to configure and verify the local model connection so that the chatbot can run entirely on my machine.",
+      "userStories": [
+        {
+          "id": "US-004-001",
+          "story": "As a privacy-minded individual, I want to choose which local model the chatbot uses, so that I can match it to my hardware and preferences.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-004-001-001",
+              "criteria": "Given I open the settings screen, when I select a model from the list of available local models, then that model is used for all subsequent answers in new and existing chats.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-004-001-002",
+              "criteria": "Given no local models are detected, when I open the settings screen, then I see clear instructions on how to install and start a model before continuing.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-004-001-003",
+              "criteria": "Given I select a model that fails to load or respond, when I send a question, then I see an error message identifying the failing model and a prompt to choose a different one.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-004-002",
+          "story": "As a privacy-minded individual, I want the app to tell me clearly when my local model is not running, so that I can fix it without confusion.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-004-002-001",
+              "criteria": "Given the local model service is not reachable, when I open the app or send a question, then I see a message stating that Ollama is not reachable, the command needed to start it, and a Retry button.",
+              "type": "unhappy_path"
+            },
+            {
+              "id": "AC-004-002-002",
+              "criteria": "Given the local model service was unreachable and I have now started it, when I retry from the error screen, then the connection is re-established and chatting works normally.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-004-002-003",
+              "criteria": "Given the local model becomes unreachable mid-conversation, when I send my next message, then I see the same clear error and my conversation history is preserved.",
+              "type": "edge_case"
+            }
+          ]
+        },
+        {
+          "id": "US-004-003",
+          "story": "As a privacy-minded individual, I want a clear empty state when no documents folders are configured, so that I know exactly what to do before I can start chatting.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-004-003-001",
+              "criteria": "Given I launch the app for the first time with no folders configured, when the chat screen loads, then I see an empty state with a single primary button that opens the \"Add folder\" dialog.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-004-003-002",
+              "criteria": "Given I have removed the last remaining configured folder, when I return to the chat screen, then the same empty state reappears prompting me to add a folder before chatting.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-004-003-003",
+              "criteria": "Given the stored folder configuration file is corrupted or unreadable, when the app loads, then I see the empty state along with a notice that previous folder settings could not be recovered.",
+              "type": "unhappy_path"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

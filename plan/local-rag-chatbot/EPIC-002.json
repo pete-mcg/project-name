@@ -1,0 +1,104 @@
+{
+  "epics": [
+    {
+      "id": "EPIC-002",
+      "description": "As a privacy-minded individual, I want to chat with my indexed documents and see where each answer came from, so that I can get trustworthy answers grounded in my own files.",
+      "userStories": [
+        {
+          "id": "US-002-001",
+          "story": "As a privacy-minded individual, I want to type a question and receive an answer drawn from my indexed documents, so that I can quickly find information without searching files manually.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-002-001-001",
+              "criteria": "Given my documents have been indexed, when I submit a question whose answer is contained in at least one document, then the chatbot returns an answer that reflects the content of those documents.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-002-001-002",
+              "criteria": "Given I submit a question, when no indexed document is relevant to it, then the chatbot tells me it cannot answer from the available documents instead of inventing an answer.",
+              "type": "unhappy_path"
+            },
+            {
+              "id": "AC-002-001-003",
+              "criteria": "Given the input field is empty, when I try to submit, then no question is sent and I am prompted to enter text first.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-002-001-004",
+              "criteria": "Given indexing is still in progress and no documents are queryable yet, when I submit a question, then the chatbot tells me indexing is still running and asks me to retry once it completes, without attempting to answer.",
+              "type": "edge_case"
+            }
+          ]
+        },
+        {
+          "id": "US-002-002",
+          "story": "As a privacy-minded individual, I want answers to stream in token by token, so that I see progress immediately on my local machine.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-002-002-001",
+              "criteria": "Given I have submitted a question, when the model begins generating, then text appears progressively in the chat window before generation is complete.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-002-002-002",
+              "criteria": "Given an answer is streaming, when I press a stop button, then generation halts and the partial answer remains visible in the conversation.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-002-002-003",
+              "criteria": "Given an answer is streaming, when the connection to the local model is lost mid-stream, then I see an error message and the partial answer is preserved in the conversation.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-002-003",
+          "story": "As a privacy-minded individual, I want each answer to show inline citations with the source filename and the supporting text snippet, so that I can verify the answer against my own documents.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-002-003-001",
+              "criteria": "Given the chatbot has produced an answer grounded in my documents, when the answer is displayed, then it shows one or more citations, each containing the source filename and the snippet of text used.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-002-003-002",
+              "criteria": "Given a displayed answer has citations, when I click a citation, then the corresponding source snippet is expanded so I can read it in full.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-002-003-003",
+              "criteria": "Given multiple citations come from the same source file, when the answer is displayed, then each distinct snippet is shown as its own citation rather than being merged into one.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-002-003-004",
+              "criteria": "Given the chatbot has told me it cannot answer from the available documents, when the response is displayed, then no citations are shown.",
+              "type": "unhappy_path"
+            }
+          ]
+        },
+        {
+          "id": "US-002-004",
+          "story": "As a privacy-minded individual, I want follow-up questions to take previous turns into account, so that I can have a natural multi-turn conversation about my documents.",
+          "acceptanceCriteria": [
+            {
+              "id": "AC-002-004-001",
+              "criteria": "Given I have asked a question and received an answer, when I ask a follow-up that refers to the prior answer (for example, \"tell me more about that\"), then the next answer addresses the prior topic.",
+              "type": "happy_path"
+            },
+            {
+              "id": "AC-002-004-002",
+              "criteria": "Given a long ongoing conversation that would otherwise exceed the model's input limit, when I ask a new question, then the chatbot drops the oldest turns until the request fits and still returns an answer to my latest question.",
+              "type": "edge_case"
+            },
+            {
+              "id": "AC-002-004-003",
+              "criteria": "Given I start a new chat session, when I ask my first question, then earlier conversations do not influence the answer.",
+              "type": "unhappy_path"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
