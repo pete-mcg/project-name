@@ -133,6 +133,234 @@
 - **Out of scope:** production-hardening, multi-stage frontend image optimisation.
 - **Task complete:** [ ]
 
+#### T0.5 — Detailed Plan
+
+> Scaffolding task. No TDD (conventions §3). Verification block = bar. Follow steps in order; check each box as done.
+
+##### 1. Pre-flight
+- [ ] Confirm cwd = repo root `C:\Users\petemcg\Downloads\repos\local-rag`.
+- [ ] `docker --version` + `docker compose version` → both present. If not → STOP, surface to user.
+- [ ] Re-read T0.4 handover (PROGRESS): `LOCAL_RAG_DATA_DIR` env var, defaults `/data`, lifespan creates `app.db` + `chroma/` on start.
+- [ ] No new tech-stack additions. Only Docker + official `ollama/ollama` image + `python:3.12-slim` + `node:20-alpine` base images.
+
+##### 2. Repo layout additions (create empty placeholders first)
+- [ ] `docker/backend.Dockerfile`
+- [ ] `docker/frontend.Dockerfile`
+- [ ] `docker/docker-compose.yml`
+- [ ] `docker/.dockerignore.backend` (optional but recommended; or per-context `.dockerignore`)
+- [ ] `docker/.dockerignore.frontend`
+- [ ] `.env.example` (repo root)
+- [ ] `sample-docs/hello.txt` (one-liner: `Sample document — replace with your folders.`)
+- [ ] Update root `.gitignore` to ignore `.env` (NOT `.env.example`).
+
+##### 3. `.env.example` (repo root)
+Required vars (downstream consumers may add more in later phases):
+
+```dotenv
+# Host path mounted into backend at /data (SQLite + Chroma persistence).
+# Use a docker named volume by default; override if you want host-visible files.
+LOCAL_RAG_DATA_DIR=/data
+
+# Backend → Ollama base URL inside the compose network.
+LOCAL_RAG_OLLAMA_BASE_URL=http://ollama:11434
+
+# Models that ollama-bootstrap pulls before backend starts.
+OLLAMA_CHAT_MODEL=phi3:mini
+OLLAMA_EMBED_MODEL=all-minilm:22m
+
+# Host-side bind mount root for user document folders (read-only into backend).
+DOCS_HOST_DIR=./sample-docs
+
+# Vite dev server inside frontend container proxies /api → backend.
+VITE_PROXY_TARGET=http://backend:8000
+```
+
+##### 4. Frontend `vite.config.ts` — make proxy + host container-aware
+Edit `frontend/vite.config.ts`:
+- [ ] Read `process.env.VITE_PROXY_TARGET ?? "http://localhost:8000"` for proxy `target`.
+- [ ] Add `server.host: true` (bind 0.0.0.0 so port is reachable from outside container).
+- [ ] Keep `server.port: 5173` and existing `/api` rewrite intact.
+- [ ] Verify `npm run dev` still works locally (default target unchanged).
+- [ ] Re-run oxlint + oxfmt --check.
+
+##### 5. Backend Dockerfile (`docker/backend.Dockerfile`)
+- [ ] Base: `python:3.12-slim` (project pins `>=3.12`; slim is small + glibc, fine for chromadb wheels).
+- [ ] Install `curl` (HEALTHCHECK) + `ca-certificates`; clean apt lists.
+- [ ] Install `uv`: `pip install --no-cache-dir uv` (simplest; avoids curl install script).
+- [ ] `WORKDIR /app`.
+- [ ] Copy `backend/pyproject.toml backend/uv.lock` first → `uv sync --frozen --no-dev` (cache layer).
+- [ ] Copy `backend/src ./src`, `backend/README.md` if present.
+- [ ] `ENV PYTHONUNBUFFERED=1 LOCAL_RAG_DATA_DIR=/data PATH="/app/.venv/bin:$PATH"`.
+- [ ] `EXPOSE 8000`.
+- [ ] `HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=10 CMD curl -fsS http://localhost:8000/health || exit 1`.
+- [ ] `CMD ["uvicorn", "local_rag.main:app", "--host", "0.0.0.0", "--port", "8000"]` (or `uv run …` — pick one consistently).
+- [ ] Build context will be repo root; copy paths must be prefixed `backend/…`.
+
+##### 6. Frontend Dockerfile (`docker/frontend.Dockerfile`)
+Dev-mode image (out-of-scope: multi-stage build optimisation).
+- [ ] Base: `node:20-alpine`.
+- [ ] `WORKDIR /app`.
+- [ ] Copy `frontend/package.json frontend/package-lock.json` → `npm ci`.
+- [ ] Copy `frontend/.` to `.`.
+- [ ] `ENV VITE_PROXY_TARGET=http://backend:8000`.
+- [ ] `EXPOSE 5173`.
+- [ ] `CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]`.
+
+##### 7. `.dockerignore` files
+Per-context dockerignore. Compose builds use repo root context, so place at repo root **per-Dockerfile** via Compose's `additional_contexts` OR a single repo-root `.dockerignore`. Simplest: single root `.dockerignore` excluding things both builds skip.
+
+Root `.dockerignore`:
+```
+.git
+.task
+.claude
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+backend/.venv
+backend/.devdata
+backend/data
+backend/.chroma
+sample-docs
+.env
+```
+(`sample-docs` excluded from build context — it's mounted at runtime, not baked.)
+
+##### 8. `docker/docker-compose.yml`
+Place at `docker/docker-compose.yml`. Build contexts use `..` (repo root) so Dockerfiles can `COPY backend/...` / `COPY frontend/...`.
+
+```yaml
+name: local-rag
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: local-rag-ollama
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+
+  ollama-bootstrap:
+    image: ollama/ollama:latest
+    container_name: local-rag-ollama-bootstrap
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-phi3:mini}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-all-minilm:22m}
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "ollama pull $${OLLAMA_CHAT_MODEL} &&
+       ollama pull $${OLLAMA_EMBED_MODEL} &&
+       echo 'models ready'"
+    restart: "no"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    container_name: local-rag-backend
+    env_file:
+      - ../.env
+    environment:
+      LOCAL_RAG_DATA_DIR: /data
+      LOCAL_RAG_OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - app-data:/data
+      - ${DOCS_HOST_DIR:-../sample-docs}:/docs/sample:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      ollama-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    container_name: local-rag-frontend
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ollama-models:
+  app-data:
+```
+
+Notes:
+- `$${VAR}` escapes compose interpolation so the shell inside `ollama-bootstrap` resolves it.
+- `service_completed_successfully` on `ollama-bootstrap` enforces "backend healthy ⇒ models present" (AC for the task).
+- `app-data` named volume → SQLite + Chroma survive `down`/`up`. Don't use `down -v` in verify.
+- `../.env` is relative to `docker/`; `.env.example` user copies to `.env` at repo root.
+- Backend's `env_file` requires `.env` to exist; if missing, compose errors. Either (a) document the user must `cp .env.example .env`, or (b) make `env_file` optional via `required: false`. Pick (a) — explicit is better; document in README step 10.
+
+##### 9. `sample-docs/` placeholder
+- [ ] Create dir.
+- [ ] `sample-docs/hello.txt` with one line: `Sample document — replace with your own files.`
+- [ ] Confirm root `.gitignore` does NOT exclude `sample-docs/` (it must commit).
+
+##### 10. README update (repo root)
+Append a "Quickstart" section (or extend existing) with:
+- [ ] `cp .env.example .env`
+- [ ] `docker compose -f docker/docker-compose.yml up -d`
+- [ ] Note: **first run pulls model weights (~2–3 GB) and takes several minutes; subsequent runs are fast.**
+- [ ] Open `http://localhost:5173` → should show "Backend: ok".
+- [ ] Document bind-mount pattern: edit `DOCS_HOST_DIR` in `.env` to point to a host folder (defaults to `./sample-docs`); backend sees it at `/docs/sample`.
+
+##### 11. Local build smoke (before declaring done)
+- [ ] `docker compose -f docker/docker-compose.yml build` → all four contexts build without error.
+- [ ] `docker compose -f docker/docker-compose.yml up -d`
+- [ ] `docker compose -f docker/docker-compose.yml ps` → no `restarting` states (after first ~2 min while models pull).
+- [ ] `docker compose -f docker/docker-compose.yml logs ollama-bootstrap` → both `pulling manifest` lines + `models ready`.
+- [ ] `docker compose -f docker/docker-compose.yml exec ollama ollama list` → rows for `phi3:mini` and `all-minilm:22m`.
+- [ ] `curl http://localhost:8000/health` → `{"status":"ok"}`.
+- [ ] Browser `http://localhost:5173` → renders "Backend: ok".
+- [ ] Persistence: `docker compose -f docker/docker-compose.yml down` (NOT `-v`) → `docker compose … up -d` → `docker compose exec backend ls /data` shows `app.db` + `chroma/`.
+
+##### 12. DoD sweep (conventions §7)
+- [ ] Backend `uv run pytest` still green (no source change should affect it, but confirm).
+- [ ] Frontend `npm test` still green (vite.config edit may impact vitest — re-run).
+- [ ] Backend `uv run ruff check . && uv run ruff format --check .` clean.
+- [ ] Frontend `npx oxlint && npx oxfmt --check` clean.
+- [ ] `docker compose … up` healthy (now applicable per §7.5).
+- [ ] Tick every box in T0.5 Verification block + this Detailed Plan + `**Task complete:** [x]`.
+
+##### 13. Progress note
+- [ ] Append T0.5 session entry to `.task/progress/PROGRESS.md` in full caveman per template at top of that file.
+
+##### Out-of-scope reminders (do NOT do here)
+- No Ollama client code in `backend/` (EPIC-004, later phase).
+- No production multi-stage frontend build.
+- No Taskfile / CI — that's T0.6.
+- No new domain tables / migrations.
+
 ---
 
 ### T0.6 — Task runner + CI baseline
