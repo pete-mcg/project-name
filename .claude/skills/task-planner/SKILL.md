@@ -21,6 +21,7 @@ Read ALL the following in full:
 - Provided task {TASK_FILEPATH}.
 - Plan conventions (`.task\plan\00-conventions.md`).
 - Notes left by previous agents in `.task\progress\PROGRESS.md`, to see if any useful hints were left.
+- Explore relevant parts of the codebase, to orient yourself.
 
 ## Step 2.
 The given task is deliberately written to be non-prescriptive in the approach. That is your task.
