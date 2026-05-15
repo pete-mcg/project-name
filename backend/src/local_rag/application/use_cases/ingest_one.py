@@ -41,7 +41,7 @@ class IngestOne:
         self._vector_store = vector_store
         self._collection_name = collection_name
 
-    def __call__(self, *, path: str) -> IngestResult:
+    def __call__(self, *, path: str, run_id: str | None = None) -> IngestResult:
         suffix = Path(path).suffix.lower()
         loader = self._loaders.get(suffix)
         if loader is None:
@@ -80,6 +80,13 @@ class IngestOne:
             ids=[c.id for c in chunks],
             embeddings=embeddings,
             documents=[c.text for c in chunks],
-            metadatas=[{"source_path": c.source_path, "ordinal": str(c.ordinal)} for c in chunks],
+            metadatas=[
+                {
+                    "source_path": c.source_path,
+                    "ordinal": str(c.ordinal),
+                    **({"run_id": run_id} if run_id else {}),
+                }
+                for c in chunks
+            ],
         )
         return IngestResult(path=path, status=IngestStatus.SUCCESS, chunks_written=len(chunks))

@@ -9,6 +9,14 @@ class QueryResult:
     distances: list[list[float]]
 
 
+@dataclass(frozen=True)
+class SourceSnapshot:
+    ids: list[str]
+    embeddings: list[list[float]]
+    documents: list[str]
+    metadatas: list[dict[str, str]]
+
+
 class VectorStorePort(Protocol):
     def get_or_create_collection(self, name: str) -> Any: ...
 
@@ -33,6 +41,12 @@ class VectorStorePort(Protocol):
     ) -> None: ...
 
     def delete_by_source_path(self, collection: Any, *, source_path: str) -> None: ...
+
+    def delete_by_run_id(self, collection: Any, *, run_id: str) -> None: ...
+
+    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot: ...
+
+    def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None: ...
 
     def query(
         self,

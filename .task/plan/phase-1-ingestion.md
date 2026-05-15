@@ -123,10 +123,10 @@
 - **TDD notes:**
   - Integration tests using real SQLite, real Chroma (temp), real loaders, stub Embedder. Cover each AC above with a named test.
 - **Verification:**
-  - [ ] All listed ACs covered
-  - [ ] Tests green
+  - [x] All listed ACs covered
+  - [x] Tests green
 - **Out of scope:** trigger lifecycle, lock, API endpoints (T1.6); UI (T1.7).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.5 — Detailed Plan
 

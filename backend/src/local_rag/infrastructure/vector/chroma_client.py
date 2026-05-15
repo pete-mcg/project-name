@@ -4,7 +4,7 @@ from typing import Any
 
 import chromadb
 
-from local_rag.application.ports.vector_store import QueryResult
+from local_rag.application.ports.vector_store import QueryResult, SourceSnapshot
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +52,30 @@ class ChromaVectorStore:
 
     def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
         collection.delete(where={"source_path": source_path})
+
+    def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
+        collection.delete(where={"run_id": run_id})
+
+    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+        raw = collection.get(
+            where={"source_path": source_path}, include=["embeddings", "metadatas", "documents"]
+        )
+        return SourceSnapshot(
+            ids=list(raw.get("ids", [])),
+            embeddings=list(raw.get("embeddings", [])),
+            documents=list(raw.get("documents", [])),
+            metadatas=list(raw.get("metadatas", [])),
+        )
+
+    def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None:
+        if not snapshot.ids:
+            return
+        collection.upsert(
+            ids=snapshot.ids,
+            embeddings=snapshot.embeddings,
+            documents=snapshot.documents,
+            metadatas=snapshot.metadatas,
+        )
 
     def query(
         self,
