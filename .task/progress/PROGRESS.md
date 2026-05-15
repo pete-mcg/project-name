@@ -176,7 +176,8 @@ Session notes are appended here after each agent session.
 
 ## Handover notes
 - Verify: `uv run pytest` 141/141 green, `uv run ruff check src tests` clean, `uv run ruff format --check src tests` clean. No frontend changes.
-- **Manual smoke NOT run** - Next agent or user should run `task up` -> POST `/api/chat/messages` -> `task down && task up` -> `docker compose -f docker/docker-compose.yml exec backend sqlite3 /data/app.db "SELECT id, role, status, content FROM messages;"` to close that bullet.
+- **Manual smoke passed** - Rebuilt stale backend image first with `docker compose -f docker/docker-compose.yml up -d --build` because plain `task up` reused old image without T3.1 tables. Existing `/docs/sample` folder + 2 indexed docs used. POST `/api/chat/messages` via frontend proxy with `"What does alpha mean in finance?"` streamed tokens, citation for `alpha.txt`, and `done complete`. Then `task down` -> `task up` -> DB query showed persisted rows: `(0, user, complete, question)` + `(1, assistant, complete, answer)` and citation row `(1, alpha.txt, snippet)`.
+- **DB query gotcha** - backend image has no `sqlite3` CLI. Use Python stdlib inside container instead: `docker compose -f docker/docker-compose.yml exec backend python -c "... sqlite3.connect('/data/app.db') ..."`.
 - **Frontend contract** - `frontend/src/shared/api/chat.ts` already parses `warning` events from T2.4. No code change in T3.1. T3.3 owns the banner UI.
 - **T3.2 next** - extend port with `list` / `get_detail` / `delete`. New tables already FK-cascade. `citation_index` provides stable ordering for the detail endpoint.
 - **Existing-conversation append test gotcha** - route does not return `conversation_id` yet; test had to read it from SQLite. T3.2 should add it to the response shape so frontend can chain turns.

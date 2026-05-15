@@ -414,7 +414,7 @@ Verify `frontend/src/shared/api/chat.ts` already parses `warning` events from Ph
 - [x] `uv run pytest` green (new unit + integration tests pass; existing 126 still pass).
 - [x] `uv run ruff check src tests` clean.
 - [x] `uv run ruff format --check src tests` clean.
-- [ ] Manual: `task up`, ask a question, `task down`, `task up`, then `sqlite3 /data/app.db 'SELECT id, role, status, content FROM messages;'` shows the persisted Q+A; `task down`.
+- [x] Manual: `task up`, ask a question, `task down`, `task up`, then `sqlite3 /data/app.db 'SELECT id, role, status, content FROM messages;'` shows the persisted Q+A; `task down`.
 - [x] `npm test` not required (no frontend changes).
 - [x] Tick the two boxes under "Verification" in T3.1 + "Task complete".
 - [x] Append a caveman PROGRESS note per the template.
