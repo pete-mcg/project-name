@@ -509,3 +509,22 @@
 - Verify passed: `uv run pytest` 106/106, `uv run ruff check src tests`, `uv run ruff format --check src tests`, `npm test` 42/42, `npm run lint`, `npm run format:check`, compose manual `curl -N`.
 
 ---
+
+# 2026-05-15 - T2.2b - Agent Session 17
+
+## What was done
+- **Chat guardrail** - `/chat/messages` now checks scheduler running + zero queryable docs before message id. Emits terminal `indexing_in_progress` SSE error. No answer call, no registry entry.
+- **Tests** - Added AC test for running + zero docs -> one error event, no tokens. Added pass-through test for running + existing docs -> normal token/done stream.
+- **Count helper** - Shared queryable doc count helper moved to API deps. Indexing count endpoint and chat guard use same Chroma source-path count.
+- **Plan boxes** - T2.2b verification + task complete ticked.
+
+## Key decisions
+- **No message id on refusal** - Refusal happens before stream generation starts. Matches task: no in-flight generation to stop.
+- **Existing docs unblock chat** - Running scheduler only blocks when Chroma has zero distinct `source_path` values.
+- **UI untouched** - T2.4 owns generic inline error handling.
+
+## Handover notes
+- Verify passed: `uv run pytest` 108/108, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
+- Ruff first hit uv cache permission in sandbox; escalated rerun clean after line-length patch.
+
+---
