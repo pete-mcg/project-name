@@ -6,6 +6,12 @@ import { fileURLToPath } from "node:url";
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 
+async function readCount(page: import("@playwright/test").Page, label: string): Promise<number> {
+  const text = await page.getByText(new RegExp(`^${label}:\\s*\\d+$`)).textContent();
+  const match = text?.match(/(\d+)/);
+  return match ? Number.parseInt(match[1], 10) : 0;
+}
+
 test("AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path", async ({
   page,
 }, testInfo) => {
@@ -28,6 +34,8 @@ test("AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path", async ({
     );
 
     await page.goto("/settings");
+    const baselineQueryable = await readCount(page, "Queryable documents").catch(() => 0);
+
     await page.getByRole("button", { name: "Add folder" }).click();
     await page.getByLabel("Folder path").fill(containerFolder);
     await page.getByRole("button", { name: "Add" }).click();
@@ -37,7 +45,7 @@ test("AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path", async ({
     await page.getByRole("button", { name: "Re-index" }).click();
     await expect(page.getByText("Indexing in progress")).toBeVisible();
     await expect(page.getByText("Indexed files: 1")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Queryable documents: 1")).toBeVisible();
+    await expect(page.getByText(`Queryable documents: ${baselineQueryable + 1}`)).toBeVisible();
 
     await page.getByRole("button", { name: "Chat", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Chat", level: 1 })).toBeVisible();

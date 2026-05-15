@@ -180,3 +180,27 @@ Session notes are appended here after each agent session.
 - Manual compose pass: `/api/settings/chat-model/available` shows `all-minilm:22m`,`phi3:mini`; PUT persists; seeded `/docs/sample`, indexed 2 docs; invalid `no-such-model` chat emits `model_failed` with `hint:"no-such-model"`; reset selected model to `phi3:mini`.
 - Build sandbox fail expected: Vite/esbuild `Access is denied`; escalation passed.
 - `oxfmt` touched line endings/status noise in unrelated FE files, but actual diff limited to T4.5 files plus `.gitignore` build-artifact ignore change.
+
+---
+
+# 2026-05-15 - T4.6 - Agent Session 34
+
+## What was done
+- **Setup/error E2E** - `00-setup-and-errors.spec.ts` add. Flow: no folders -> Add folder dialog -> index -> pick `phi3:mini` -> backend unreachable -> Retry -> chat resumes.
+- **Ollama-down fixture** - compose override points backend `LOCAL_RAG_OLLAMA_BASE_URL` at `http://127.0.0.1:1`.
+- **Backend restart helper** - recreate backend only, with/without override, then poll `/api/health`.
+- **Suite-state fix** - `chat.spec.ts` queryable count now baseline+deltas. T4.6 runs first and leaves indexed doc, so old exact `1` broke full sweep.
+- **Plan boxes** - T4.6 verify + task complete ticked.
+
+## Key decisions
+- **`00-` prefix** - spec runs before older E2E specs so first-run no-folder AC valid.
+- **No docker socket in test** - env override + backend recreate only. Matches plan, avoids stopping Ollama container.
+- **Unique T4.6 doc topic** - used Orin/brass compass, not Zog, to reduce retrieval collision with later chat spec.
+- **Best-effort restore** - `finally` calls reachable backend recreate, then deletes host fixture folder.
+
+## Handover notes
+- Verify pass: `npx playwright test --list`, isolated `npx playwright test 00-setup-and-errors.spec.ts`, full `npx playwright test` 4/4, `npm test` 139/139, `npm run lint`, `npm run format:check`.
+- First E2E run sandbox fail: Docker pipe access denied. Escalated run needed.
+- First escalated run hit fixed container-name conflict with regular compose stack. Ran `task down`, then E2E worked.
+- Full sweep initially failed in `chat.spec.ts`: expected `Queryable documents: 1`, saw `2` because T4.6 indexed prior doc. Fixed via baseline count.
+- `PROGRESS.md` update done only after user request, per task-execute rule.

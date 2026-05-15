@@ -148,9 +148,9 @@
     - Simulates Ollama being unreachable. Supported mechanism: launch the backend with the Ollama base URL pointed at a closed local port (env override). For the "now reachable" half, restart the backend with the URL pointed at the real Ollama service, then click Retry. Avoids any docker-socket access from the test. → asserts the error screen with the start command → after the env switch, clicks Retry → confirms chat resumes.
 - **TDD notes:** Spec-first.
 - **Verification:**
-  - [ ] `npx playwright test` green
+  - [x] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.6 — Detailed Plan
 
