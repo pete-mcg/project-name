@@ -205,3 +205,42 @@ Session notes are appended here after each agent session.
 - **Plan boxes** — T1.2 Verification + `**Task complete:** [x]` all tick. T1.3+ untouched.
 
 ---
+
+# 2026-05-15 — T1.3 — Agent Session 9
+
+## What was done
+- **Deps** — `pypdf>=4.0` + `python-docx>=1.1` runtime. `uv sync` → 4 pkg (lxml pulled by docx).
+- **Fixtures** — `backend/tests/fixtures/loaders/`: `sample.txt`, `sample.md` hand. `sample.pdf`+`sample.docx` gen via committed `_gen_pdf.py`/`_gen_docx.py`. `corrupted.pdf` = `%PDF-1.4\n%garbage` + null bytes (pypdf raise `PdfStreamError`). `unsupported.png` = minimal 1x1 hex. `README.md` doc origin.
+- **Domain** — `domain/document.py` `LoadedDocument` frozen+slots dc (`source_path`, `text`). 2 unit (round-trip + `FrozenInstanceError`).
+- **App ports** — `application/ports/document_loader.py` `DocumentLoaderPort` Protocol + `DocumentLoadError(reason=...)`. `application/ports/filesystem_walker.py` `SkippedFile` + `WalkResult` (tuple) + `FilesystemWalkerPort` Protocol.
+- **Loaders** — `infrastructure/loaders/{txt,markdown,pdf,docx}_loader.py`. Txt+MD = `Path.read_text(utf-8, strict)`. MD verbatim (no syntax strip). PDF = `PdfReader` + `page.extract_text() or ""` `"\n".join`. DOCX = `docx.Document` + `p.text` `"\n".join`. All catch + reraise `DocumentLoadError(reason=...)`. 5 unit AC-tag (`AC_001_002_001` x4, `AC_001_002_003_pdf_corrupted`).
+- **Walker** — `infrastructure/fs/filesystem_walker.py` `FilesystemWalker(loaders={ext: loader})` + `default_walker()` factory. `rglob("*")` recurse, `is_file()` filter, `os.access(R_OK)` check, `suffix.lower()` lookup → unsupported skip OR loader probe → parse_error skip. `Path.resolve()` for abs paths. 4 integ AC-tag (`AC_001_002_001/002/003` + recursion smoke).
+- **Tests** — `uv run pytest` 34/34 pass (3 prior + 9 unit/integ pre + 11 new for T1.3 minus init test reuse). Ruff check + format clean.
+- **Plan box** — T1.3 Verification + Task complete + all 10-step Detailed Plan boxes tick.
+
+## Key decisions
+- **`pypdf` (MIT) + `python-docx` (MIT)** — both FOSS offline actively maintained. Picked over pdfminer.six (heavier) + docx2txt (less maintained).
+- **PDF fixture gen via pypdf** — hand-craft PDF reliable + small + reproducible. `_gen_pdf.py` uses `PdfWriter.add_blank_page` + raw `BT/Tj/ET` content stream → `extract_text() == "hello from pdf"`. Verified.
+- **Corrupted PDF = header + garbage** — pypdf raise `PdfStreamError("EOF marker not found")` → triggers walker `parse_error` path.
+- **Markdown verbatim** — keep source as-is, no strip. Reason: preserve heading/bullet semantics for chunker downstream. YAGNI on a parser.
+- **Walker invokes loader during walk** — explicit decision (plan §Step 6). Cost: re-load at T1.4 IngestOne. Benefit: corrupt files surface in walk summary immediately for AC-001-002-003. Documented in walker docstring.
+- **Walker `supported_files` excludes parse-error files** — they appear ONLY in `skipped` w/ `reason="parse_error: ..."`. Matches AC text "that single file is skipped".
+- **Broad `except Exception` in pdf/docx loaders** — pypdf/python-docx can raise non-`PyPdfError` types under malformed input. Catch + wrap as `DocumentLoadError`. Specific exc types caught first for clarity.
+- **Loader return = `LoadedDocument(source_path, text)` only** — no per-chunk metadata yet. Plan said "per-chunk-metadata-friendly fields" but YAGNI till T1.4 chunker exists. Text + path enough for chunker to attribute snippets later.
+- **No domain validation on `LoadedDocument`** — empty text/path allowed (PDFs w/ empty pages render `""`). Walker decides skip; VO stays pure.
+- **`kw-only` loader signatures (`*, path`)** — match port Protocol style + existing repo idiom.
+
+## Handover notes
+- **T1.4 next** — Embedding + vector pipeline. `Embedder` port + Ollama adapter calling `all-minilm:22m`. Chunker (deterministic chunk IDs req). `IngestOne(file) -> IngestResult` façade `load → chunk → embed → upsert`.
+- **Walker re-loads at T1.4** — T1.3 contract is paths-only (walker probes via loader for validation but discards text). T1.4 `IngestOne` re-reads file. If perf issue surfaces in profiling, refactor to pass text forward — but contract is explicit now.
+- **Loader instances reusable** — stateless, no init args. `default_walker()` builds one per type, shared. Fine.
+- **`DocumentLoaderPort` Protocol method `load(*, path: str)`** — fakes/stubs in future tests must mirror.
+- **`DocumentLoadError.reason` always set** — walker reads `err.reason` for skip msg. Loader impls must pass non-empty `reason=`.
+- **Fixture regen** — `uv run python tests/fixtures/loaders/_gen_pdf.py` + `_gen_docx.py`. Generators committed but optional to run. Outputs committed binary.
+- **`backend/tests/unit/infrastructure/loaders/__init__.py`** — new dir, needs `__init__.py` (added) for pytest discovery under pkg layout.
+- **Ruff fixed 2 things auto** — unused `TextStringObject` import in `_gen_pdf.py`, import order in walker. Both `--fix`-able, applied.
+- **3 deprec warnings in test output** — yoyo sqlite3 datetime adapter (Py 3.12+), chromadb `asyncio.iscoroutinefunction` (Py 3.16), pypdf gen page. All internal, harmless, leave.
+- **No FE / compose / DB / API change** — T1.3 pure BE app + infra. `/health`, `/folders/*` contracts intact. No new migrations.
+- **Plan boxes** — T1.3 Verification + `**Task complete:** [x]` + all Step 1–10 boxes tick.
+
+---

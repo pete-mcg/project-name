@@ -87,9 +87,9 @@
   - Unit tests per loader against small fixture files committed under `backend/tests/fixtures/`.
   - Integration test for the walker against a temp folder containing: one of each supported type, one unsupported (`.png`), one corrupted (`.pdf` truncated). Asserts the three ACs.
 - **Verification:**
-  - [ ] `uv run pytest` shows all three ACs covered
+  - [x] `uv run pytest` shows all three ACs covered
 - **Out of scope:** embedding, vector storage, API exposure.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.3 — Detailed Plan
 
@@ -102,52 +102,52 @@ Backend-only task. No frontend, no DB, no API. Clean Architecture: define ports 
 - Ruff clean before declaring done. `uv run pytest` from `backend/` (mirrors prior sessions).
 
 ##### Step 1 — Dependencies (add to `backend/pyproject.toml`)
-- [ ] Add runtime deps: `pypdf>=4.0` (PDF), `python-docx>=1.1` (DOCX). TXT and MD use stdlib (`pathlib.Path.read_text` + minimal Markdown handling — see Step 5). No new dev deps.
-- [ ] `uv sync` from `backend/` to refresh lock.
-- [ ] Verify all three FOSS, offline, actively maintained (pypdf MIT, python-docx MIT).
+- [x] Add runtime deps: `pypdf>=4.0` (PDF), `python-docx>=1.1` (DOCX). TXT and MD use stdlib (`pathlib.Path.read_text` + minimal Markdown handling — see Step 5). No new dev deps.
+- [x] `uv sync` from `backend/` to refresh lock.
+- [x] Verify all three FOSS, offline, actively maintained (pypdf MIT, python-docx MIT).
 
 ##### Step 2 — Fixtures
-- [ ] Create `backend/tests/fixtures/loaders/` (committed) containing:
+- [x] Create `backend/tests/fixtures/loaders/` (committed) containing:
   - `sample.txt` — 2–3 lines plain text, UTF-8, no BOM.
   - `sample.md` — small Markdown with a heading + paragraph + bullet list. Will assert text content survives, formatting may or may not.
   - `sample.pdf` — single-page PDF generated **once** via a tiny helper script committed under `backend/tests/fixtures/loaders/_gen_pdf.py` (uses pypdf to construct, OR commit a hand-made minimal PDF). Pick whichever is smallest/most stable. Content must contain a known phrase (e.g. `"hello from pdf"`) for assertion.
   - `sample.docx` — generated once via a `_gen_docx.py` helper using `python-docx`, containing a known phrase (e.g. `"hello from docx"`).
   - `corrupted.pdf` — a truncated/garbled PDF (e.g. first 50 bytes of `sample.pdf` plus random tail, or a file beginning with `%PDF-` followed by garbage). Goal: pypdf raises on parse.
   - `unsupported.png` — tiny 1×1 PNG (committed binary, ~70 bytes).
-- [ ] Generator scripts are committed but optional to run; outputs committed. Note in a fixture-level `README.md` (single short paragraph) which files are generated and how to regenerate.
+- [x] Generator scripts are committed but optional to run; outputs committed. Note in a fixture-level `README.md` (single short paragraph) which files are generated and how to regenerate.
 
 ##### Step 3 — Domain (optional, minimal)
-- [ ] Add `domain/document.py` defining a frozen `LoadedDocument` value object: `source_path: str` (absolute), `text: str`. No I/O, no validation beyond non-None types. Justification: keeps the loader return type in the inward layer; ports return a domain VO.
-- [ ] Unit test in `tests/unit/domain/test_document.py`: round-trip construct + immutability (`dataclasses.FrozenInstanceError` on mutation). RED → GREEN.
+- [x] Add `domain/document.py` defining a frozen `LoadedDocument` value object: `source_path: str` (absolute), `text: str`. No I/O, no validation beyond non-None types. Justification: keeps the loader return type in the inward layer; ports return a domain VO.
+- [x] Unit test in `tests/unit/domain/test_document.py`: round-trip construct + immutability (`dataclasses.FrozenInstanceError` on mutation). RED → GREEN.
 
 ##### Step 4 — Application ports
-- [ ] `application/ports/document_loader.py`:
+- [x] `application/ports/document_loader.py`:
   - `DocumentLoaderPort` Protocol with `load(*, path: str) -> LoadedDocument`. Raises `DocumentLoadError` (defined alongside, NOT in `application/errors.py` unless it cleanly groups with existing ones — keep it co-located here for cohesion).
   - `class DocumentLoadError(Exception)` with `reason: str` attribute (set in `__init__`).
-- [ ] `application/ports/filesystem_walker.py`:
+- [x] `application/ports/filesystem_walker.py`:
   - `SkippedFile` frozen dc: `path: str`, `reason: str` (free-form short string e.g. `"unsupported_type"`, `"unreadable"`, `"parse_error: ..."`).
   - `WalkResult` frozen dc: `supported_files: tuple[str, ...]` (absolute paths), `skipped: tuple[SkippedFile, ...]`.
   - `FilesystemWalkerPort` Protocol with `walk(*, folder_path: str) -> WalkResult`.
-- [ ] Unit tests under `tests/unit/application/test_ports_document.py` if non-trivial behaviour exists on the dataclasses (frozen/equality). Otherwise skip — pure type defs do not need tests.
+- [x] Unit tests under `tests/unit/application/test_ports_document.py` if non-trivial behaviour exists on the dataclasses (frozen/equality). Otherwise skip — pure type defs do not need tests.
 
 ##### Step 5 — Infrastructure: per-type loaders
 Create `infrastructure/loaders/` with one module per loader. Each loader implements `DocumentLoaderPort.load`. On any parse/IO failure, raise `DocumentLoadError(reason=...)` — the walker (Step 6) catches it.
 
-- [ ] `infrastructure/loaders/__init__.py` — empty.
-- [ ] `infrastructure/loaders/txt_loader.py` — `TxtLoader`. Read with `Path(path).read_text(encoding="utf-8", errors="strict")`. On `UnicodeDecodeError` / `OSError` → `DocumentLoadError`.
-- [ ] `infrastructure/loaders/markdown_loader.py` — `MarkdownLoader`. Read as UTF-8 same as txt. **Decision:** keep markdown source as-is (do NOT strip syntax). Reason: retains heading/bullet semantics for later chunking; YAGNI on parser. Document this with a one-line comment.
-- [ ] `infrastructure/loaders/pdf_loader.py` — `PdfLoader`. Use `pypdf.PdfReader(path)`, iterate `reader.pages`, concatenate `page.extract_text() or ""` with `"\n"` separator. Catch `pypdf.errors.PyPdfError` and broad `Exception` (with a specific log) → `DocumentLoadError`. Empty-page output tolerated.
-- [ ] `infrastructure/loaders/docx_loader.py` — `DocxLoader`. Use `docx.Document(path)`, join `p.text` over `doc.paragraphs` with `"\n"`. Catch `docx.opc.exceptions.PackageNotFoundError` and `Exception` → `DocumentLoadError`.
+- [x] `infrastructure/loaders/__init__.py` — empty.
+- [x] `infrastructure/loaders/txt_loader.py` — `TxtLoader`. Read with `Path(path).read_text(encoding="utf-8", errors="strict")`. On `UnicodeDecodeError` / `OSError` → `DocumentLoadError`.
+- [x] `infrastructure/loaders/markdown_loader.py` — `MarkdownLoader`. Read as UTF-8 same as txt. **Decision:** keep markdown source as-is (do NOT strip syntax). Reason: retains heading/bullet semantics for later chunking; YAGNI on parser. Document this with a one-line comment.
+- [x] `infrastructure/loaders/pdf_loader.py` — `PdfLoader`. Use `pypdf.PdfReader(path)`, iterate `reader.pages`, concatenate `page.extract_text() or ""` with `"\n"` separator. Catch `pypdf.errors.PyPdfError` and broad `Exception` (with a specific log) → `DocumentLoadError`. Empty-page output tolerated.
+- [x] `infrastructure/loaders/docx_loader.py` — `DocxLoader`. Use `docx.Document(path)`, join `p.text` over `doc.paragraphs` with `"\n"`. Catch `docx.opc.exceptions.PackageNotFoundError` and `Exception` → `DocumentLoadError`.
 
 **Per-loader unit tests** in `tests/unit/infrastructure/loaders/`:
-- [ ] `test_txt_loader.py` — loads `sample.txt`, asserts `text` contains known phrase, `source_path` is absolute. AC-tag where it covers happy path of AC-001-002-001 for txt.
-- [ ] `test_markdown_loader.py` — same pattern for `sample.md`.
-- [ ] `test_pdf_loader.py` — loads `sample.pdf`, asserts text contains `"hello from pdf"`. Separate test: `corrupted.pdf` → raises `DocumentLoadError` with non-empty `reason`.
-- [ ] `test_docx_loader.py` — loads `sample.docx`, asserts text contains `"hello from docx"`.
-- [ ] Each loader test names follow AC tag where applicable: e.g. `test_AC_001_002_001_pdf_loader_extracts_text`, `test_AC_001_002_003_pdf_loader_raises_on_corrupted_file`.
+- [x] `test_txt_loader.py` — loads `sample.txt`, asserts `text` contains known phrase, `source_path` is absolute. AC-tag where it covers happy path of AC-001-002-001 for txt.
+- [x] `test_markdown_loader.py` — same pattern for `sample.md`.
+- [x] `test_pdf_loader.py` — loads `sample.pdf`, asserts text contains `"hello from pdf"`. Separate test: `corrupted.pdf` → raises `DocumentLoadError` with non-empty `reason`.
+- [x] `test_docx_loader.py` — loads `sample.docx`, asserts text contains `"hello from docx"`.
+- [x] Each loader test names follow AC tag where applicable: e.g. `test_AC_001_002_001_pdf_loader_extracts_text`, `test_AC_001_002_003_pdf_loader_raises_on_corrupted_file`.
 
 ##### Step 6 — Infrastructure: filesystem walker
-- [ ] `infrastructure/fs/filesystem_walker.py` — `FilesystemWalker` implementing `FilesystemWalkerPort`.
+- [x] `infrastructure/fs/filesystem_walker.py` — `FilesystemWalker` implementing `FilesystemWalkerPort`.
   - Constructor takes a mapping of extensions to loaders, e.g. `{".txt": TxtLoader(), ".md": MarkdownLoader(), ".pdf": PdfLoader(), ".docx": DocxLoader()}`. Module-level factory `default_walker()` wires the defaults.
   - `walk(folder_path)` uses `Path(folder_path).rglob("*")` (recursive). For each entry:
     - Skip directories silently.
@@ -156,10 +156,10 @@ Create `infrastructure/loaders/` with one module per loader. Each loader impleme
     - Else attempt `loader.load(path=str(p))`. On `DocumentLoadError` → `SkippedFile(reason=f"parse_error: {err.reason}")`. **Important:** walker does NOT return loaded text — it only validates and returns paths. Re-loading at ingest time (T1.4) is intentional; alternative would be eager-load + memoise but YAGNI given file sizes.
   - **Decision to document inline:** the walker invokes loaders during the walk solely to detect parse errors up-front (so corrupt files are reported in the indexing summary). T1.4's `IngestOne` will re-load when chunking. If this proves wasteful, T1.4 may carry the loaded text forward — but for T1.3 the contract is: walk returns paths + skip reasons.
   - Returns `WalkResult(supported_files=tuple(absolute_paths), skipped=tuple(skipped))` — supported list excludes the failed-to-parse ones (they appear in `skipped` instead). This matches AC-001-002-003 ("that single file is skipped, its filename and the reason are listed").
-- [ ] Returned paths are absolute resolved (`Path(...).resolve()`) for downstream stability.
+- [x] Returned paths are absolute resolved (`Path(...).resolve()`) for downstream stability.
 
 ##### Step 7 — Walker integration test
-- [ ] `tests/integration/test_filesystem_walker.py`:
+- [x] `tests/integration/test_filesystem_walker.py`:
   - Build a temp folder (pytest `tmp_path`) by copying every fixture under `tests/fixtures/loaders/` (use `shutil.copy`) including the corrupted PDF and the PNG.
   - Call `default_walker().walk(folder_path=str(tmp_path))`.
   - **`test_AC_001_002_001_walker_returns_all_supported_files`** — assert 4 supported files (txt, md, pdf, docx) all by suffix.
@@ -168,20 +168,20 @@ Create `infrastructure/loaders/` with one module per loader. Each loader impleme
   - Subdirectory smoke (light): add one nested folder containing one extra `sample.txt` copy; assert walker recurses (count of supported `.txt` = 2).
 
 ##### Step 8 — Wire-up sanity
-- [ ] No changes to `main.py`, `api/`, or any FastAPI router — T1.3 outputs are purely application + infrastructure. The walker/loaders will be wired into the indexing use case in T1.5.
-- [ ] No new migrations (no DB tables for this task).
+- [x] No changes to `main.py`, `api/`, or any FastAPI router — T1.3 outputs are purely application + infrastructure. The walker/loaders will be wired into the indexing use case in T1.5.
+- [x] No new migrations (no DB tables for this task).
 
 ##### Step 9 — Quality gates
-- [ ] `uv run pytest` from `backend/` — all prior tests still green (23) plus new tests pass.
-- [ ] `uv run ruff check src tests` clean.
-- [ ] `uv run ruff format --check src tests` clean.
-- [ ] No frontend or compose changes — frontend/Playwright suites untouched (no need to re-run unless paranoia).
+- [x] `uv run pytest` from `backend/` — all prior tests still green (23) plus new tests pass.
+- [x] `uv run ruff check src tests` clean.
+- [x] `uv run ruff format --check src tests` clean.
+- [x] No frontend or compose changes — frontend/Playwright suites untouched (no need to re-run unless paranoia).
 
 ##### Step 10 — Plan bookkeeping
-- [ ] Tick each `[ ]` checkbox in this Detailed Plan as completed.
-- [ ] Tick the Verification box (`uv run pytest shows all three ACs covered`).
-- [ ] Tick **Task complete:** `[x]`.
-- [ ] Append a Progress Notes entry per the template in `.task/progress/PROGRESS.md` (caveman style), recording key decisions: lib choices (pypdf, python-docx), walker-invokes-loader-for-validation decision, fixture-generation approach, markdown-kept-as-source decision.
+- [x] Tick each `[ ]` checkbox in this Detailed Plan as completed.
+- [x] Tick the Verification box (`uv run pytest shows all three ACs covered`).
+- [x] Tick **Task complete:** `[x]`.
+- [x] Append a Progress Notes entry per the template in `.task/progress/PROGRESS.md` (caveman style), recording key decisions: lib choices (pypdf, python-docx), walker-invokes-loader-for-validation decision, fixture-generation approach, markdown-kept-as-source decision.
 
 ---
 
