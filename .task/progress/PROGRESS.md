@@ -24,41 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 — T0.6 — Agent Session 6
-
-## What was done
-- **`Taskfile.yml` root** — go-task v3. Targets: `install`/`install:backend`/`install:frontend`, `lint`/`lint:backend`/`lint:frontend`, `test`/`test:backend`/`test:frontend`, `up`, `down`, `compose-smoke`. `vars`: COMPOSE_FILE, BACKEND_DIR, FRONTEND_DIR. Per-target `dir:`.
-- **`compose-smoke`** — `defer:` down, `compose up -d --wait`, host `curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health`. Defer = tear-down always.
-- **`.github/workflows/ci.yml`** — 1 workflow, 2 parallel jobs. Trig push@main + PR. backend: `setup-uv@v3` cache → `uv sync` → ruff check + fmt --check → pytest. frontend: `setup-node@v4` (node 20, npm cache `frontend/package-lock.json`) → `npm ci` → oxlint → oxfmt --check → vitest `--run`. No compose, no Playwright.
-- **README `## Development`** — go-task install one-liners (winget/brew/linux), target table, compose-smoke local-only note.
-- **Verify** — `task --list` ✓. `task lint` exit 0 (4 pre-existing unicorn warn on `export {}` placeholders). `task test` → BE 3/3, FE 3/3. `task compose-smoke` end-to-end ✓ → `{"status":"ok"}` → tore down. `yaml.safe_load` both files OK.
-- **Plan boxes** — all T0.6 Verification + Task complete ticked.
-
-## Key decisions
-- **go-task v3** — plan mandate. `winget install Task.Task` → v3.50.0. README documents install. No version pin.
-- **Host curl > in-container** — plan §4 first pick `docker compose run --rm backend curl http://frontend:5173/api/health`. Vite 7 host check → 403 on Host=`frontend`. Swap host `curl localhost:5173` via port-map. curl ship Win10/mac/linux → cross-platform fine.
-- **`--retry-all-errors`** — cold `up --wait` race: FE healthcheck pass but vite proxy 1st req → `Empty reply` (52). Healthcheck hit vite root, not proxy → proxy not warm. Retries fix, no sleep fudge.
-- **`defer:` over trailing cmd** — go-task `defer:` fire on fail → tear-down survive smoke fail. No hand trap.
-- **2 parallel CI jobs** — no `needs:`. BE/FE independent → fast. Both `ubuntu-latest`.
-- **`actions/setup-uv@v3` + `enable-cache: true`** — astral-sh official, hash `uv.lock`. No manual cache action.
-- **No Docker / Playwright in CI** — plan explicit ("CI does NOT run `compose-smoke`"; E2E = per-epic final task).
-- **Action ver major (`@v4`/`@v3`)** — OSS, avoid SHA churn. Plan §5 endorse.
-
-## Handover notes
-- **Phase 0 done** — 6/6 tick. Repo ready for Phase 1.
-- **go-task install** — Win: `winget install Task.Task`. New shell PATH refresh needed. README doc.
-- **`compose-smoke` cost** — warm vol ~10s. Cold = T0.5 ~3-5 min ollama pull. Plan accept.
-- **Cold proxy race** — `--retry-all-errors` swallow. Phase 1 touch vite proxy cfg → re-validate smoke.
-- **CI gotcha lurk** —
-  - uv.lock `>=3.12` resolve 3.14 local (T0.1). `setup-uv@v3` pick uv-managed Py default. If CI pin diff Py later → check chromadb wheel (onnxruntime native).
-  - FE `npm ci` strict on lockfile drift. Vitest 3.x pin (T0.2); plan still say `^2` → flag open.
-  - oxlint exit 0 despite 4 unicorn warn on `export {}` placeholder. CI fine. Stricter `--deny-warnings` later → fill placeholders.
-- **No BE/FE src touched** — `/health` contract intact, FSD intact, no schema change.
-- **Commit msg** — `feat(infra): task T0.6 | taskfile + CI baseline.` (plan §10). Commit on user req only.
-- **Plan boxes** — T0.6 Verification + `**Task complete:** [x]` tick.
-
----
-
 # 2026-05-15 — T1.1 — Agent Session 7
 
 ## What was done
