@@ -32,10 +32,10 @@
   - Unit tests with fakes for embedding, vector-search, and LLM ports. Cover: relevant result produces grounded answer + citations; no-result-above-threshold produces refusal + no citations; same-file multiple snippets produce multiple citations.
   - Integration test against real Chroma (temp) with seeded vectors and a stub LLM port that echoes the assembled prompt — assert the prompt contains the expected snippets and citations are correctly attributed.
 - **Verification:**
-  - [ ] `uv run pytest` green
-  - [ ] Three ACs covered by named tests
+  - [x] `uv run pytest` green
+  - [x] Three ACs covered by named tests
 - **Out of scope:** HTTP streaming transport (T2.2), conversation persistence (Phase 3), context windowing (T2.6 — keep history handling minimal here).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.1 — Detailed Plan
 1. **Confirm existing retrieval shape before editing.**

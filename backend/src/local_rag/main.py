@@ -9,6 +9,7 @@ from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
+from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.ingest_one import IngestOne
 from local_rag.application.use_cases.run_indexing import RunIndexing
 from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
@@ -19,6 +20,7 @@ from local_rag.infrastructure.db.sqlite import connect
 from local_rag.infrastructure.embedding.ollama_embedder import OllamaEmbedder
 from local_rag.infrastructure.fs.filesystem_probe import FilesystemProbe
 from local_rag.infrastructure.fs.filesystem_walker import default_walker
+from local_rag.infrastructure.llm.ollama_chat_model import OllamaChatModel
 from local_rag.infrastructure.loaders.docx_loader import DocxLoader
 from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader
 from local_rag.infrastructure.loaders.pdf_loader import PdfLoader
@@ -54,6 +56,18 @@ def create_app(
             embedder = embedder_override or OllamaEmbedder(
                 base_url=settings.ollama_base_url,
                 model=settings.ollama_embed_model,
+            )
+            chat_model = OllamaChatModel(
+                base_url=settings.ollama_base_url,
+                model=settings.ollama_chat_model,
+            )
+            app.state.answer_question = AnswerQuestion(
+                embedder=embedder,
+                vector_store=vector_store,
+                chat_model=chat_model,
+                collection_name=settings.chroma_collection,
+                top_k=settings.retrieval_top_k,
+                min_similarity=settings.retrieval_min_similarity,
             )
             ingest_one = IngestOne(
                 loaders={

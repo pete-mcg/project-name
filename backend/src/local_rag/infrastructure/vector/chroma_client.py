@@ -95,9 +95,14 @@ class ChromaVectorStore:
         query_embeddings: list[list[float]],
         n_results: int,
     ) -> QueryResult:
-        raw = collection.query(query_embeddings=query_embeddings, n_results=n_results)
+        raw = collection.query(
+            query_embeddings=query_embeddings,
+            n_results=n_results,
+            include=["documents", "distances", "metadatas"],
+        )
         return QueryResult(
             ids=raw.get("ids", []),
             documents=raw.get("documents", []),
             distances=raw.get("distances", []),
+            metadatas=raw.get("metadatas", []),
         )

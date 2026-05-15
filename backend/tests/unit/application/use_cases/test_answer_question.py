@@ -1,0 +1,146 @@
+from dataclasses import dataclass, field
+from typing import Any
+
+from local_rag.application.ports.vector_store import QueryResult
+from local_rag.application.use_cases.answer_question import AnswerQuestion
+
+
+class FakeEmbedder:
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+
+    def embed(self, *, texts: list[str]) -> list[list[float]]:
+        self.calls.append(texts)
+        return [[0.1, 0.2, 0.3]]
+
+
+@dataclass
+class FakeVectorStore:
+    result: QueryResult
+    calls: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+
+    def get_or_create_collection(self, name: str) -> Any:
+        self.calls.append(("get_or_create_collection", {"name": name}))
+        return {"name": name}
+
+    def query(
+        self,
+        collection: Any,
+        *,
+        query_embeddings: list[list[float]],
+        n_results: int,
+    ) -> QueryResult:
+        self.calls.append(
+            (
+                "query",
+                {
+                    "collection": collection,
+                    "query_embeddings": query_embeddings,
+                    "n_results": n_results,
+                },
+            )
+        )
+        return self.result
+
+
+class FakeChatModel:
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    def stream(self, *, prompt: str):
+        self.prompts.append(prompt)
+        return iter(["grounded ", "answer"])
+
+
+def _use_case(
+    result: QueryResult,
+) -> tuple[AnswerQuestion, FakeEmbedder, FakeVectorStore, FakeChatModel]:
+    embedder = FakeEmbedder()
+    vector_store = FakeVectorStore(result=result)
+    chat_model = FakeChatModel()
+    return (
+        AnswerQuestion(
+            embedder=embedder,
+            vector_store=vector_store,
+            chat_model=chat_model,
+            collection_name="documents",
+            top_k=3,
+            min_similarity=0.7,
+        ),
+        embedder,
+        vector_store,
+        chat_model,
+    )
+
+
+def test_AC_002_001_001_relevant_result_returns_grounded_answer_and_citations() -> None:
+    uc, embedder, vector_store, chat_model = _use_case(
+        QueryResult(
+            ids=[["chunk-1"]],
+            documents=[["Alice keeps the backup key in the blue binder."]],
+            distances=[[0.2]],
+            metadatas=[
+                [{"source_path": "/docs/home-notes.txt", "ordinal": "4", "topic": "backup"}]
+            ],
+        )
+    )
+
+    result = uc(question="Where is the backup key?")
+
+    assert list(result.answer_tokens_stream) == ["grounded ", "answer"]
+    assert embedder.calls == [["Where is the backup key?"]]
+    assert vector_store.calls[1][1]["n_results"] == 3
+    assert vector_store.calls[1][1]["query_embeddings"] == [[0.1, 0.2, 0.3]]
+    assert "Alice keeps the backup key in the blue binder." in chat_model.prompts[0]
+    assert "Where is the backup key?" in chat_model.prompts[0]
+    assert result.citations[0].source_filename == "home-notes.txt"
+    assert result.citations[0].snippet == "Alice keeps the backup key in the blue binder."
+    assert result.citations[0].source_path == "/docs/home-notes.txt"
+    assert result.citations[0].chunk_id == "chunk-1"
+    assert result.citations[0].ordinal == 4
+
+
+def test_AC_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> None:
+    uc, _, _, chat_model = _use_case(
+        QueryResult(
+            ids=[["chunk-1"]],
+            documents=[["Unrelated content."]],
+            distances=[[0.5]],
+            metadatas=[[{"source_path": "/docs/other.txt", "ordinal": "0"}]],
+        )
+    )
+
+    result = uc(question="Where is the backup key?")
+
+    assert list(result.answer_tokens_stream) == ["I cannot answer from the available documents."]
+    assert result.citations == []
+    assert chat_model.prompts == []
+
+
+def test_AC_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> None:
+    uc, _, _, chat_model = _use_case(
+        QueryResult(
+            ids=[["chunk-1", "chunk-2"]],
+            documents=[["Blue binder is in the office.", "Spare key is in page 12."]],
+            distances=[[0.1, 0.2]],
+            metadatas=[
+                [
+                    {"source_path": "/docs/home-notes.txt", "ordinal": "1"},
+                    {"source_path": "/docs/home-notes.txt", "ordinal": "2"},
+                ]
+            ],
+        )
+    )
+
+    result = uc(question="Where is the spare key?")
+
+    assert [citation.source_filename for citation in result.citations] == [
+        "home-notes.txt",
+        "home-notes.txt",
+    ]
+    assert [citation.snippet for citation in result.citations] == [
+        "Blue binder is in the office.",
+        "Spare key is in page 12.",
+    ]
+    assert "Citation 1" in chat_model.prompts[0]
+    assert "Citation 2" in chat_model.prompts[0]

@@ -7,6 +7,7 @@ class QueryResult:
     ids: list[list[str]]
     documents: list[list[str]]
     distances: list[list[float]]
+    metadatas: list[list[dict[str, str]]]
 
 
 @dataclass(frozen=True)
