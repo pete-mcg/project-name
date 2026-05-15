@@ -125,10 +125,10 @@
 - **TDD notes:**
   - Vitest tests for: list renders + selection persists (via mocked API); empty-list renders instructions; failing-model error event renders a link to the picker.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Manual against compose with `phi3:mini` selected vs. a deliberately invalid model name
+  - [x] `npm test` green
+  - [x] Manual against compose with `phi3:mini` selected vs. a deliberately invalid model name
 - **Out of scope:** none.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.5 — Detailed Plan
 

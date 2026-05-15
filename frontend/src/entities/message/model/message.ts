@@ -10,5 +10,7 @@ export type ChatMessage = {
   content: string;
   status: ChatMessageStatus;
   error?: string;
+  errorCode?: string;
+  errorHint?: string | null;
   citations?: Citation[];
 };

@@ -155,3 +155,28 @@ Session notes are appended here after each agent session.
 - Backend checks skipped per user after abort. `uv run ruff check .` and `uv run ruff format --check .` already passed before skip; `uv run pytest` was aborted.
 - Compose left up. DB folders table cleaned empty after manual corrupt check.
 - T4.5 trap: ChatPage/App tests need default `listFolders` mock with >=1 folder when asserting chat panel.
+
+---
+
+# 2026-05-15 - T4.5 - Agent Session 33
+
+## What was done
+- **Chat model API client** - `shared/api/chatModel.ts` add. Zod schemas + GET/PUT/available fns. Structured `ChatModelApiError` pulls `detail.code`.
+- **Picker feature** - `features/select-chat-model` add. Hook loads available+selected. UI handles loading/ready/no-models/unreachable/error.
+- **Settings mount** - picker section add at `#chat-model-picker`. Select calls PUT, selected value updates. Hash scroll on ready.
+- **Chat error metadata** - `ChatMessage` gains `errorCode`/`errorHint`. Reducer copies SSE `error.code` + `hint`.
+- **Model-failed CTA** - assistant error bubble gets "Choose a different model" button for `model_failed`. Pushes `/settings#chat-model-picker` + dispatches `popstate`.
+- **Tests** - API client, hook, picker UI, settings AC, reducer metadata, chat CTA.
+- **Plan boxes** - T4.5 verify + task complete ticked.
+
+## Key decisions
+- **Native `<select>`** - kept plan/YAGNI. shadcn `Label`, `Alert`, `Button` only. No new component dep.
+- **Deep-link nav** - no router lib. `pushState` + manual `popstate` matches app route listener.
+- **Empty instructions source** - picker uses `/settings/chat-model/available.start_command`; no extra `/llm/status` call.
+- **No upfront model validity check** - backend allows invalid name, chat stream emits `model_failed`; UI CTA handles recovery.
+
+## Handover notes
+- Verify pass: `npm test` 139/139, `npm run lint`, `npm run format:check`, escalated `npm run build`.
+- Manual compose pass: `/api/settings/chat-model/available` shows `all-minilm:22m`,`phi3:mini`; PUT persists; seeded `/docs/sample`, indexed 2 docs; invalid `no-such-model` chat emits `model_failed` with `hint:"no-such-model"`; reset selected model to `phi3:mini`.
+- Build sandbox fail expected: Vite/esbuild `Access is denied`; escalation passed.
+- `oxfmt` touched line endings/status noise in unrelated FE files, but actual diff limited to T4.5 files plus `.gitignore` build-artifact ignore change.

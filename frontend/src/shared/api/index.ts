@@ -45,6 +45,16 @@ export type {
 export { fetchLlmStatus, LlmStatusApiError, LlmStatusResponseSchema } from "./llmStatus";
 export type { LlmStatusResponse } from "./llmStatus";
 export {
+  getChatModel,
+  updateChatModel,
+  getAvailableChatModels,
+  ChatModelApiError,
+  ChatModelResponseSchema,
+  ChatModelUpdateRequestSchema,
+  AvailableChatModelsResponseSchema,
+} from "./chatModel";
+export type { ChatModelResponse, AvailableChatModelsResponse } from "./chatModel";
+export {
   conversationSummarySchema,
   conversationCitationSchema,
   conversationMessageSchema,

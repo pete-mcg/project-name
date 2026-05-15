@@ -198,5 +198,35 @@ describe("ChatPanel", () => {
 
     await waitFor(() => expect(screen.getByText("Partial")).toBeInTheDocument());
     expect(screen.getByRole("alert")).toHaveTextContent(/local model stream was interrupted/i);
+    expect(
+      screen.queryByRole("button", { name: /choose a different model/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("AC-004-001-003: model_failed error renders picker CTA and navigates", async () => {
+    const pushSpy = vi.spyOn(window.history, "pushState");
+    const popStateSpy = vi.fn();
+    window.addEventListener("popstate", popStateSpy);
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "error",
+        payload: {
+          code: "model_failed",
+          message: "Model 'phi3:mini' is not available.",
+          recoverable: true,
+          hint: "phi3:mini",
+        },
+      });
+    });
+    render(<ChatPanel />);
+
+    await userEvent.type(screen.getByLabelText(/question/i), "Where?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    expect(await screen.findByText(/Model 'phi3:mini' is not available/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /choose a different model/i }));
+    expect(pushSpy).toHaveBeenCalledWith(null, "", "/settings#chat-model-picker");
+    expect(popStateSpy).toHaveBeenCalledOnce();
+    window.removeEventListener("popstate", popStateSpy);
   });
 });

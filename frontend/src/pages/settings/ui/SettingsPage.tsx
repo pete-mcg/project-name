@@ -5,6 +5,7 @@ import type { Folder } from "@entities/folder";
 import { AddFolderDialog } from "@features/add-folder";
 import { FolderList } from "@features/list-folders";
 import { ReindexButton } from "@features/reindex";
+import { ChatModelPicker, useChatModel } from "@features/select-chat-model";
 import { IndexingStatus } from "@widgets/indexing-status";
 
 export function SettingsPage() {
@@ -13,6 +14,8 @@ export function SettingsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [indexingRefreshKey, setIndexingRefreshKey] = useState(0);
+  const [selectError, setSelectError] = useState<string | null>(null);
+  const chatModel = useChatModel();
 
   useEffect(() => {
     let cancelled = false;
@@ -30,6 +33,18 @@ export function SettingsPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (chatModel.state.status !== "ready") return;
+    if (window.location.hash !== "#chat-model-picker") return;
+    document.getElementById("chat-model-picker")?.scrollIntoView();
+  }, [chatModel.state.status]);
+
+  async function handleSelectModel(name: string) {
+    setSelectError(null);
+    const error = await chatModel.select(name);
+    setSelectError(error?.message ?? null);
+  }
 
   return (
     <main className="flex flex-col gap-4 p-6">
@@ -68,6 +83,18 @@ export function SettingsPage() {
           />
         </div>
         <IndexingStatus refreshKey={indexingRefreshKey} />
+      </section>
+
+      <section id="chat-model-picker" className="flex flex-col gap-3">
+        <ChatModelPicker
+          state={chatModel.state}
+          onSelect={(name) => void handleSelectModel(name)}
+          onRefresh={() => {
+            setSelectError(null);
+            void chatModel.refresh();
+          }}
+          selectError={selectError}
+        />
       </section>
 
       <AddFolderDialog

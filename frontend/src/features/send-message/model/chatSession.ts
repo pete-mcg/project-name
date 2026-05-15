@@ -139,7 +139,13 @@ export function chatSessionReducer(
       activeMessageId: null,
       messages: state.messages.map((message) =>
         message.role === "assistant" && message.status === "streaming"
-          ? { ...message, status: "error", error: event.payload.message }
+          ? {
+              ...message,
+              status: "error",
+              error: event.payload.message,
+              errorCode: event.payload.code,
+              errorHint: event.payload.hint ?? null,
+            }
           : message,
       ),
     };

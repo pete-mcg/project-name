@@ -57,6 +57,35 @@ describe("useChatSession", () => {
       content: "Partial",
       status: "error",
       error: "Local model stream was interrupted.",
+      errorCode: "llm_stream_lost",
+      errorHint: null,
+    });
+  });
+
+  it("AC-004-001-003: model_failed error lands on assistant message with model hint", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "error",
+        payload: {
+          code: "model_failed",
+          message: "Model 'phi3:mini' is not available.",
+          recoverable: true,
+          hint: "phi3:mini",
+        },
+      });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      status: "error",
+      error: "Model 'phi3:mini' is not available.",
+      errorCode: "model_failed",
+      errorHint: "phi3:mini",
     });
   });
 

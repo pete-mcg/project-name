@@ -57,6 +57,11 @@ function CitationsRegion({ citations }: { citations: Citation[] }) {
   );
 }
 
+function navigateToPicker() {
+  window.history.pushState(null, "", "/settings#chat-model-picker");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
   const hasCitations = message.role === "assistant" && (message.citations?.length ?? 0) > 0;
@@ -77,6 +82,18 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         <Alert variant="destructive" className="mt-2">
           <AlertDescription>{message.error}</AlertDescription>
         </Alert>
+      ) : null}
+      {message.status === "error" && message.errorCode === "model_failed" ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label="Choose a different model"
+          className="mt-2"
+          onClick={navigateToPicker}
+        >
+          Choose a different model
+        </Button>
       ) : null}
       {message.status === "stopped" ? (
         <p className="mt-2 text-xs text-muted-foreground">Stopped</p>

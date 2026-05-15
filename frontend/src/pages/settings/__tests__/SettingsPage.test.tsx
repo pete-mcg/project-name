@@ -15,6 +15,12 @@ describe("SettingsPage", () => {
     vi.restoreAllMocks();
     vi.spyOn(api, "getCurrentIndexingRun").mockResolvedValue(null);
     vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
+    vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
+      reachable: true,
+      models: ["phi3:mini"],
+      start_command: "ollama serve",
+    });
+    vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
   });
 
   it("initial load empty → empty copy + Add folder button", async () => {
@@ -136,5 +142,44 @@ describe("SettingsPage", () => {
     await userEvent.click(screen.getByRole("button", { name: /re-index/i }));
     await screen.findByText("0 / 0");
     expect(api.getCurrentIndexingRun).toHaveBeenCalledTimes(2);
+  });
+
+  it("AC-004-001-001: model picker selection persists and reflects selected model", async () => {
+    vi.spyOn(api, "listFolders").mockResolvedValueOnce({
+      folders: [f("a", "/docs")],
+      recoveryFailed: false,
+    });
+    vi.mocked(api.getAvailableChatModels).mockResolvedValueOnce({
+      reachable: true,
+      models: ["phi3:mini", "llama3:8b"],
+      start_command: "ollama serve",
+    });
+    vi.mocked(api.getChatModel).mockResolvedValueOnce({ name: "phi3:mini" });
+    const updateSpy = vi.spyOn(api, "updateChatModel").mockResolvedValueOnce({ name: "llama3:8b" });
+
+    render(<SettingsPage />);
+
+    const select = await screen.findByLabelText(/^Chat model$/);
+    await userEvent.selectOptions(select, "llama3:8b");
+    expect(updateSpy).toHaveBeenCalledWith("llama3:8b");
+    expect(await screen.findByDisplayValue("llama3:8b")).toBeInTheDocument();
+  });
+
+  it("AC-004-001-002: empty available model list renders install instructions", async () => {
+    vi.spyOn(api, "listFolders").mockResolvedValueOnce({
+      folders: [f("a", "/docs")],
+      recoveryFailed: false,
+    });
+    vi.mocked(api.getAvailableChatModels).mockResolvedValueOnce({
+      reachable: true,
+      models: [],
+      start_command: "ollama serve",
+    });
+
+    render(<SettingsPage />);
+
+    expect(await screen.findByText(/No local models detected/i)).toBeInTheDocument();
+    expect(screen.getByText("ollama serve")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /refresh/i })).toBeInTheDocument();
   });
 });
