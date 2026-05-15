@@ -481,3 +481,31 @@
 - Verify passed: `uv run pytest` 93/93, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
 
 ---
+
+# 2026-05-15 - T2.2 - Agent Session 16
+
+## What was done
+- **Chat SSE endpoint** - `/chat/messages` added. Empty/blank `question` returns 400 `empty_input`; valid req streams `token`, `citation`, `done`.
+- **Stream failure path** - `ChatModelError` mid-stream maps to terminal `error` event code `llm_stream_lost`; prior tokens stay emitted.
+- **History pass-through** - API converts req history to `ChatMessage` list, passes verbatim; empty history stays empty.
+- **Message ids** - Server UUID hex `message_id` emitted in first empty `token` event; same id used for all token/citation/done events.
+- **Cancel registry** - Thread-safe `ChatCancellationRegistry` added + app state wiring; route registers before stream, unregisters on complete/error. No stop endpoint yet.
+- **Contracts** - Backend Pydantic chat schemas + compact SSE formatter added. Frontend Zod mirror added under `shared/api/chat.ts`.
+- **Tests** - Backend integration covers AC empty input, happy stream order, mid-stream fail, empty/non-empty history, registry cleanup. Unit tests cover registry dup/unregister/concurrent registration. Contract tests cover SSE format. Frontend tests cover Zod chat payloads.
+- **Plan boxes** - T2.2 verification + detailed checklist ticked.
+
+## Key decisions
+- **First event = empty `token`** - Avoid new `start` event; matches plan + conventions while giving T2.3 `message_id`.
+- **No question mutation** - Schema preserves valid whitespace; only route uses `.strip()` for empty-input guard.
+- **No indexing guardrail** - T2.2b owns `indexing_in_progress`; chat route does not check scheduler/docs count.
+- **No cancellation semantics yet** - Registry exists for T2.3; stream does not stop on registry event in this task.
+- **SSE JSON compact** - `json.dumps(..., separators=(",", ":"))`; Pydantic uses `model_dump(mode="json")`.
+
+## Handover notes
+- T2.3 can use `app.state.chat_cancellation_registry` and `message_id` emitted by first token event.
+- Manual smoke used compose stack and `curl.exe -N` with stdin body because PowerShell quoting mangled inline JSON:
+  `@{ question = 'What documents are indexed?'; history = @() } | ConvertTo-Json -Compress | curl.exe -N -X POST http://localhost:8000/chat/messages -H 'Content-Type: application/json' --data-binary '@-'`
+- Smoke output showed `event: token` empty id event, refusal token, then `event: done`. No citations because no relevant docs available.
+- Verify passed: `uv run pytest` 106/106, `uv run ruff check src tests`, `uv run ruff format --check src tests`, `npm test` 42/42, `npm run lint`, `npm run format:check`, compose manual `curl -N`.
+
+---
