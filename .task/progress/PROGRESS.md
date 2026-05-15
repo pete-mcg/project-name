@@ -24,43 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-14 — T0.4 — Agent Session 4
-
-## What was done
-- **Deps** — runtime: `chromadb>=0.5`, `yoyo-migrations>=8.2`, `pydantic-settings>=2.5`. dev: `asgi-lifespan>=2.1`. `uv sync` → lock regen, 56 new pkgs (onnxruntime/numpy/tokenizers pulled by chroma).
-- **TDD RED→GREEN** — `tests/integration/test_infrastructure_bootstrap.py` first → fail (sqlite missing, lifespan no fire). Impl → 3/3 pass.
-- **Port (clean arch)** — `application/ports/vector_store.py`: `QueryResult` frozen dc + `VectorStorePort` Protocol. Zero infra import.
-- **Settings** — `infrastructure/config.py`: pydantic-settings `BaseSettings`, env prefix `LOCAL_RAG_`, `data_dir: Path = /data` + computed `sqlite_path` / `chroma_path`.
-- **SQLite helper** — `infrastructure/db/sqlite.py`: stdlib `connect(path)`, FK on, `Row` factory, `check_same_thread=False`. Not wired startup yet (yoyo own conn).
-- **Migrations** — `infrastructure/db/migrator.py`: yoyo `get_backend("sqlite:///...")` + `read_migrations` + `backend.lock()` + `apply_migrations(to_apply(...))`. First mig `0001_create_schema_bootstrap.sql` = single-row sentinel.
-- **Chroma adapter** — `infrastructure/vector/chroma_client.py`: `ChromaVectorStore(persist_dir)` wrap `chromadb.PersistentClient`, return port `QueryResult` from `query`.
-- **Lifespan wire** — `main.py`: `asynccontextmanager` → load `Settings()` → run migrations → instantiate vector store → attach `app.state`. Log init.
-- **Lint/fmt** — `ruff check` + `ruff format` clean (21 files).
-- **gitignore** — `/data/`, `backend/data/`, `backend/.devdata/`, `backend/.chroma/`.
-
-## Key decisions
-- **`asgi-lifespan` dev dep** — `httpx.ASGITransport` no fire FastAPI lifespan → test fail until wrap `LifespanManager(app)`. Cheap dep, dev only. Alt = manual lifespan call (uglier).
-- **`yoyo-migrations` over Alembic** — Alembic drag SQLAlchemy in, project stdlib `sqlite3` only. Plan permit choice → yoyo lighter. v9.0.0 (>=8.2 req).
-- **Settings via `@computed_field`** — `sqlite_path` / `chroma_path` always derive `data_dir`. Tests only set `LOCAL_RAG_DATA_DIR` → both paths follow.
-- **`Settings()` inside lifespan, NOT module import** — test `monkeypatch.setenv` run before settings load. Module-level instantiate = freeze first env, break test isolation.
-- **Port `Any` for collection** — chromadb types no leak into `application/`. DIP intact (§4).
-- **Kw-only port methods** — `add`/`query` use `*,`. Match test call style + safer evolution.
-- **Sentinel table `schema_bootstrap`** — single-row table = proof migrator ran. AC text "Initial mig creates only migrations-tracking table"; yoyo `_yoyo_*` tables are separate bookkeeping. Domain tables later tasks.
-- **No `lru_cache` on Settings** — plan explicit; per-test env reads need fresh inst.
-- **No `Depends(Settings)` yet** — `app.state.settings` set, no `Depends(...)` wired. YAGNI; first consumer arrives later.
-
-## Handover notes
-- **T0.5 next** — Docker Compose + Ollama. Lifespan now creates SQLite + Chroma at startup → compose MUST mount host vol at `/data`. Defaults already point `/data`.
-- **Dev smoke** — `LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn local_rag.main:app --port 8000` → `./.devdata/app.db` + `./.devdata/chroma/` appear. `.devdata/` gitignored.
-- **First `uv sync` slow** — chroma pull onnxruntime/hnswlib native (~50 MB). One-time.
-- **yoyo deprecation warn** — Py 3.14 + yoyo emit sqlite3 datetime adapter `DeprecationWarning`. Harmless, internal. Leave.
-- **chromadb deprecation warn** — `asyncio.iscoroutinefunction` deprecated 3.16. Internal. Leave.
-- **Test pattern** — later tests need app → mirror `LifespanManager(app)` wrap. Bare `ASGITransport` WILL NOT fire lifespan.
-- **`/health` contract intact** — endpoint unchanged, FE round-trip still work.
-- **Plan checkboxes** — T0.4 Verification + Task complete ticked.
-
----
-
 # 2026-05-14 — T0.5 — Agent Session 5
 
 ## What was done
@@ -216,7 +179,7 @@ Session notes are appended here after each agent session.
 - **Loaders** — `infrastructure/loaders/{txt,markdown,pdf,docx}_loader.py`. Txt+MD = `Path.read_text(utf-8, strict)`. MD verbatim (no syntax strip). PDF = `PdfReader` + `page.extract_text() or ""` `"\n".join`. DOCX = `docx.Document` + `p.text` `"\n".join`. All catch + reraise `DocumentLoadError(reason=...)`. 5 unit AC-tag (`AC_001_002_001` x4, `AC_001_002_003_pdf_corrupted`).
 - **Walker** — `infrastructure/fs/filesystem_walker.py` `FilesystemWalker(loaders={ext: loader})` + `default_walker()` factory. `rglob("*")` recurse, `is_file()` filter, `os.access(R_OK)` check, `suffix.lower()` lookup → unsupported skip OR loader probe → parse_error skip. `Path.resolve()` for abs paths. 4 integ AC-tag (`AC_001_002_001/002/003` + recursion smoke).
 - **Tests** — `uv run pytest` 34/34 pass (3 prior + 9 unit/integ pre + 11 new for T1.3 minus init test reuse). Ruff check + format clean.
-- **Plan box** — T1.3 Verification + Task complete + all 10-step Detailed Plan boxes tick.
+- **Plan box** — T1.3 Verification + Task complete.
 
 ## Key decisions
 - **`pypdf` (MIT) + `python-docx` (MIT)** — both FOSS offline actively maintained. Picked over pdfminer.six (heavier) + docx2txt (less maintained).
@@ -241,6 +204,6 @@ Session notes are appended here after each agent session.
 - **Ruff fixed 2 things auto** — unused `TextStringObject` import in `_gen_pdf.py`, import order in walker. Both `--fix`-able, applied.
 - **3 deprec warnings in test output** — yoyo sqlite3 datetime adapter (Py 3.12+), chromadb `asyncio.iscoroutinefunction` (Py 3.16), pypdf gen page. All internal, harmless, leave.
 - **No FE / compose / DB / API change** — T1.3 pure BE app + infra. `/health`, `/folders/*` contracts intact. No new migrations.
-- **Plan boxes** — T1.3 Verification + `**Task complete:** [x]` + all Step 1–10 boxes tick.
+- **Plan boxes** — T1.3 Verification + `**Task complete:** [x]`.
 
 ---
