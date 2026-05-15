@@ -2,7 +2,54 @@
   "permissions": {
     "allow": [
       "Bash(python *)",
-      "Skill(planner)"
+      "Skill(planner)",
+      "Bash(uv sync *)",
+      "Bash(uv run *)",
+      "Bash(curl -fsS http://localhost:8000/health)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "Bash(npm --version)",
+      "Bash(npm i *)",
+      "Bash(npm test *)",
+      "Bash(npx tsc *)",
+      "Bash(npx oxlint *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(npx oxfmt *)",
+      "Bash(echo \"BACKEND_PID=$!\")",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(npm run *)",
+      "Bash(echo \"VITE_PID=$!\")",
+      "Bash(curl -s -o /dev/null -w \"root=%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(curl -s -w \"\\\\nproxy_code=%{http_code}\\\\n\" http://localhost:5173/api/health)",
+      "Bash(kill 4287 4574)",
+      "Bash(npm install *)",
+      "Bash(npx playwright *)",
+      "Skill(shadcn)",
+      "Bash(powershell -Command \"\\(Get-Content .task\\\\plan\\\\phase-0-foundation.md\\) -replace '^- \\\\[ \\\\]', '- [x]' | Set-Content .task\\\\plan\\\\phase-0-foundation.md -Encoding utf8\")",
+      "Bash(git checkout *)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :5173)",
+      "Bash(tasklist *)",
+      "PowerShell(Get-Process *)",
+      "Bash(curl *)",
+      "PowerShell(docker compose *)",
+      "Bash(task --list)",
+      "PowerShell(task *)",
+      "PowerShell(Get-Command *)",
+      "PowerShell(task compose-smoke *)",
+      "Bash(LOCAL_RAG_DATA_DIR=./.devdata uv run python -c \"from local_rag.infrastructure.config import Settings; from local_rag.infrastructure.db.migrator import run_migrations; s=Settings\\(\\); run_migrations\\(s.sqlite_path\\); print\\('migrated:', s.sqlite_path\\)\")",
+      "Bash(sqlite3 .devdata/app.db)",
+      "Bash(LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn local_rag.main:app --port 8765)",
+      "Bash(mkdir -p /tmp/smoke)",
+      "Bash(pkill -f \"uvicorn local_rag.main\")",
+      "PowerShell(Stop-Process *)",
+      "Bash(npx shadcn@latest add dialog input label alert --yes)",
+      "Bash(npx vitest *)"
     ]
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "shadcn"
+  ]
 }
