@@ -133,6 +133,155 @@
 - **Out of scope:** citations UI (T2.5), persistence (Phase 3).
 - **Task complete:** [ ]
 
+#### T2.4 — Detailed Plan
+1. Re-read the dependencies before editing:
+   - T2.2 and T2.3 outputs in this file.
+   - `00-conventions.md` sections 3b, 5, 6, and 8.
+   - Existing frontend API/client patterns in `frontend/src/shared/api/`.
+   - Existing route composition in `frontend/src/app/App.tsx`.
+
+2. Add chat stream API helpers in `frontend/src/shared/api/chat.ts`:
+   - Keep the existing Zod request and SSE payload schemas.
+   - Add an exported discriminated union for parsed stream events:
+     ```ts
+     type ChatStreamEvent =
+       | { type: "token"; payload: ChatTokenEventPayload }
+       | { type: "citation"; payload: ChatCitationEventPayload }
+       | { type: "warning"; payload: ChatWarningEventPayload }
+       | { type: "error"; payload: ChatErrorEventPayload }
+       | { type: "done"; payload: ChatDoneEventPayload };
+     ```
+   - Add `ChatWarningEventPayloadSchema` if missing, matching conventions section 8: `{ code, message }`.
+   - Add `ChatApiError extends Error` for non-stream HTTP failures, carrying `status`, `code?`, and `detail`.
+   - Add `sendChatMessage(request, handlers, options?)`, implemented with `fetch("/api/chat/messages", { method: "POST", headers, body })`.
+   - Do not use `EventSource`; the endpoint requires POST JSON. Parse `Response.body` with `ReadableStreamDefaultReader`, `TextDecoder`, and an SSE frame parser that handles frames split across chunks.
+   - Parse only protocol events from `event:` and `data:` lines. Ignore comment/blank lines. For each complete frame, validate `data` through the matching Zod schema, then call `handlers.onEvent(event)`.
+   - For HTTP 400 empty input, parse the FastAPI body when possible and throw `ChatApiError(400, "empty_input", detail)`.
+   - Add `stopChatMessage(messageId)` that calls `POST /api/chat/messages/{message_id}/stop`; treat 204 as success and throw `ChatApiError` for non-OK statuses.
+
+3. Write tests first for the shared chat API parser/client:
+   - Add/extend `frontend/src/shared/api/__tests__/chatContract.test.ts`.
+   - Mock `globalThis.fetch`.
+   - Test AC-002-002-001 support: split SSE chunks containing two `token` events are parsed in order.
+   - Test `citation`, `error`, and `done` payload validation with current schemas, but do not build citation UI in this task.
+   - Test empty input HTTP 400 becomes `ChatApiError` with `code === "empty_input"`.
+   - Test `stopChatMessage("m1")` calls `/api/chat/messages/m1/stop` with POST.
+
+4. Add message domain types under `frontend/src/entities/message/`:
+   - Create `model/message.ts` with:
+     ```ts
+     export type ChatRole = "user" | "assistant";
+     export type ChatMessageStatus = "complete" | "streaming" | "stopped" | "error";
+     export type ChatMessage = {
+       id: string;
+       role: ChatRole;
+       content: string;
+       status: ChatMessageStatus;
+       error?: string;
+     };
+     ```
+   - Export through `frontend/src/entities/message/index.ts` and `frontend/src/entities/index.ts`.
+   - Keep citations out of this entity until T2.5, except preserving ignored `citation` events in the stream parser.
+
+5. Add the send-message feature in `frontend/src/features/send-message/`:
+   - Create a pure reducer or small state machine (for testability) that handles:
+     - user submitted question -> append user message + empty assistant message with `streaming`.
+     - first empty token -> set assistant `id` to backend `message_id`.
+     - token event -> append token to assistant content.
+     - done complete -> set assistant status `complete`.
+     - done stopped -> set assistant status `stopped`.
+     - error event -> keep existing assistant content, set status `error`, and store inline error text.
+   - Create `useChatSession()` hook that owns:
+     - `messages: ChatMessage[]`.
+     - `input`, `setInput`.
+     - `isStreaming`.
+     - `activeMessageId`.
+     - `submit(question)` using `sendChatMessage`.
+     - `stop()` using `stopChatMessage(activeMessageId)`.
+   - Build `history` from completed/stopped/error user and assistant messages already in memory, excluding the assistant placeholder currently streaming.
+   - Guard against concurrent sends while streaming.
+   - If `sendChatMessage` throws before any stream starts, keep the user message visible and append an assistant error message.
+
+6. Add tests first for the send-message feature:
+   - Use Vitest + React Testing Library hook/component style as fits the codebase.
+   - Mock `@shared/api` chat helpers at the API boundary.
+   - Cover AC-002-002-001: token events update the assistant bubble progressively.
+   - Cover AC-002-002-003: mid-stream `error` retains partial content and exposes inline error text.
+   - Cover history pass-through from in-memory messages on a second submit, without testing T2.6 trimming.
+   - Cover no second submit while `isStreaming === true`.
+
+7. Add the stop-generation feature in `frontend/src/features/stop-generation/`:
+   - Create `StopGenerationButton.tsx` using shadcn `Button` and lucide `Square` or `CircleStop`.
+   - Props: `{ visible: boolean; disabled?: boolean; onStop: () => void }`.
+   - Render nothing when not streaming.
+   - On click, call `onStop`; do not clear or mutate the partial assistant text in the button component.
+   - Export from `frontend/src/features/stop-generation/index.ts`.
+
+8. Add tests first for stop-generation:
+   - Button absent when `visible=false`.
+   - Button visible while streaming.
+   - Click calls `onStop`.
+   - Integrated with `useChatSession` or chat panel: clicking stop calls `stopChatMessage(activeMessageId)` and final `done: stopped` leaves partial text visible.
+
+9. Add chat panel widget in `frontend/src/widgets/chat-panel/`:
+   - Create `ui/ChatPanel.tsx` composed from:
+     - `MessageList` local component.
+     - `ChatInputBar` local component.
+     - `StopGenerationButton`.
+     - `useChatSession`.
+   - Message list requirements:
+     - User and assistant messages visually distinct.
+     - Assistant streaming message updates in place.
+     - Error status shows an inline error notice adjacent to the partial assistant answer.
+     - No citation markers or citation panels yet; T2.5 owns that.
+   - Input bar requirements:
+     - `textarea` or single-line input with accessible label.
+     - Send button disabled when `input.trim().length === 0` or streaming.
+     - Press Enter submits if using single-line input; if using textarea, submit via button only unless existing project pattern supports keyboard shortcuts.
+     - Show a small validation prompt only after a blocked empty submit attempt, e.g. "Enter a question first."
+   - Keep styling minimalist and work-focused: full-width layout, readable message column, compact controls, no marketing hero.
+   - Export through `frontend/src/widgets/chat-panel/index.ts` and `frontend/src/widgets/index.ts`.
+
+10. Add widget/page tests first:
+    - `frontend/src/widgets/chat-panel/ui/ChatPanel.test.tsx`:
+      - AC-002-001-003: empty/whitespace input cannot send; user sees enter-text prompt.
+      - AC-002-002-001: streamed tokens appear progressively in the assistant message.
+      - AC-002-002-002: stop button appears only while streaming; click calls stop endpoint; partial text remains.
+      - AC-002-002-003: stream error keeps partial answer and renders inline error.
+    - Use controllable promises/callbacks for mocked `sendChatMessage` so assertions can happen mid-stream.
+
+11. Add `pages/chat/` and make it the default route:
+    - Create `frontend/src/pages/chat/ui/ChatPage.tsx` rendering `ChatPanel`.
+    - Export through `frontend/src/pages/chat/index.ts` and `frontend/src/pages/index.ts`.
+    - Update `frontend/src/app/App.tsx`:
+      - Route `/` and `/chat` to ChatPage.
+      - Keep `/settings` route working.
+      - Update nav button text to `Chat` and `Settings`.
+      - Preserve `popstate` support.
+    - Existing `pages/home/` can remain unused unless deleting it is necessary for lint; avoid broad cleanup.
+
+12. Add/adjust page/app tests:
+    - Update `frontend/src/pages/home/__tests__/HomePage.test.tsx` only if imports break; otherwise leave old tests alone.
+    - Add `frontend/src/pages/chat/__tests__/ChatPage.test.tsx` asserting the chat input and message list render.
+    - Update App tests or add one if absent: default `/` renders Chat, `/settings` renders Settings.
+
+13. Run verification locally:
+    - `npm test`
+    - `npm run lint`
+    - `npm run format:check`
+    - `npm run build`
+    - Start the app with backend available, then manual smoke:
+      - open default route.
+      - empty input does not send and shows prompt.
+      - valid question streams tokens into one assistant bubble.
+      - stop button appears during streaming and freezes partial text after click.
+      - simulated/real stream failure leaves partial text plus inline error.
+
+14. Update task/progress metadata after implementation:
+    - Tick T2.4 verification boxes only after successful checks.
+    - Tick `Task complete` only when all AC tests and manual smoke pass.
+    - Append `.task/progress/PROGRESS.md` with concise notes: files changed by feature slice, key stream parser decisions, verification results, and any caveats.
+
 ---
 
 ### T2.5 — Citations UI: inline markers, expandable snippets, no-citation case (US-002-003)
