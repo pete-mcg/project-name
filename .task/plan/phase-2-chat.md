@@ -129,9 +129,9 @@
   - Test empty-input submission prevention.
 - **Verification:**
   - [x] `npm test` green
-  - [ ] Manual smoke shows streaming + stop behaviour
+  - [x] Manual smoke shows streaming + stop behaviour
 - **Out of scope:** citations UI (T2.5), persistence (Phase 3).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.4 — Detailed Plan
 1. Re-read the dependencies before editing:

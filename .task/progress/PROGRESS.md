@@ -161,8 +161,9 @@ Session notes are appended here after each agent session.
 
 ## Handover notes
 - Verify passed: `npm test` 60/60, `npm run lint`, `npm run format:check`, escalated `npm run build`, `uv run pytest` 116/116, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
-- T2.4 plan ticked only `npm test`; manual smoke + task complete still unchecked.
-- Build needed escalation because sandbox blocked Vite config read, same known issue from prior sessions.
+- Manual smoke passed against Vite dev server on `127.0.0.1:4173` with Playwright browser + mocked POST SSE stream: empty send disabled, token `Alpha` rendered, Stop visible, stop endpoint called, partial text preserved, `Stopped` rendered.
+- T2.4 plan manual smoke + task complete now ticked.
+- Build/dev server needed escalation because sandbox blocked Vite config read, same known issue from prior sessions.
 - `git status` still blocked by dubious ownership. Configure safe.directory before commit if needed.
 
 ---

@@ -35,6 +35,7 @@ Thumbs.db
 frontend/test-results/
 frontend/playwright-report/
 frontend/.playwright/
+frontend/.playwright-cli/
 
 # Local data dirs
 /data/
