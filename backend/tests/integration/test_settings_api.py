@@ -1,0 +1,118 @@
+from pathlib import Path
+
+from asgi_lifespan import LifespanManager
+from httpx import ASGITransport, AsyncClient
+
+from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
+from local_rag.infrastructure.config import Settings
+
+
+class StubProbe:
+    def __init__(self, status: LlmRuntimeStatus) -> None:
+        self._status = status
+
+    def check(self) -> LlmRuntimeStatus:
+        return self._status
+
+
+def _settings(tmp_path: Path) -> Settings:
+    return Settings(data_dir=tmp_path / "data")
+
+
+async def _client(tmp_path: Path, probe: StubProbe):
+    from local_rag.main import create_app
+
+    app = create_app(
+        settings_override=_settings(tmp_path),
+        embedder_override=object(),
+        scheduler_override=object(),
+        llm_runtime_status_probe_override=probe,
+    )
+    async with LifespanManager(app):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            yield client, app
+
+
+def _reachable_probe(models: tuple[str, ...] = ("phi3:mini",)) -> StubProbe:
+    return StubProbe(LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=models))
+
+
+async def test_AC_004_001_001_get_returns_default_when_nothing_persisted(
+    tmp_path: Path,
+) -> None:
+    async for client, app in _client(tmp_path, _reachable_probe()):
+        response = await client.get("/settings/chat-model")
+        default = app.state.settings.ollama_chat_model
+
+    assert response.status_code == 200
+    assert response.json() == {"name": default}
+
+
+async def test_AC_004_001_001_put_then_get_returns_new_value(tmp_path: Path) -> None:
+    async for client, _app in _client(tmp_path, _reachable_probe()):
+        put = await client.put("/settings/chat-model", json={"name": "llama3:8b"})
+        get = await client.get("/settings/chat-model")
+
+    assert put.status_code == 200
+    assert put.json() == {"name": "llama3:8b"}
+    assert get.json() == {"name": "llama3:8b"}
+
+
+async def test_AC_004_001_001_persistence_survives_restart(tmp_path: Path) -> None:
+    async for client, _app in _client(tmp_path, _reachable_probe()):
+        await client.put("/settings/chat-model", json={"name": "llama3:8b"})
+
+    async for client, _app in _client(tmp_path, _reachable_probe()):
+        get = await client.get("/settings/chat-model")
+
+    assert get.json() == {"name": "llama3:8b"}
+
+
+async def test_AC_004_001_002_available_returns_empty_models_list(
+    tmp_path: Path,
+) -> None:
+    probe = _reachable_probe(models=())
+    async for client, _app in _client(tmp_path, probe):
+        response = await client.get("/settings/chat-model/available")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "reachable": True,
+        "models": [],
+        "start_command": "ollama serve",
+    }
+
+
+async def test_AC_004_001_002_available_returns_unreachable_with_empty_models(
+    tmp_path: Path,
+) -> None:
+    probe = StubProbe(
+        LlmRuntimeStatus(reachable=False, start_command="ollama serve", error_detail="down")
+    )
+    async for client, _app in _client(tmp_path, probe):
+        response = await client.get("/settings/chat-model/available")
+
+    assert response.json() == {
+        "reachable": False,
+        "models": [],
+        "start_command": "ollama serve",
+    }
+
+
+async def test_put_empty_name_returns_400_invalid_model_name(tmp_path: Path) -> None:
+    async for client, _app in _client(tmp_path, _reachable_probe()):
+        response = await client.put("/settings/chat-model", json={"name": ""})
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "invalid_model_name"
+
+
+async def test_put_whitespace_name_returns_400_invalid_model_name(
+    tmp_path: Path,
+) -> None:
+    async for client, _app in _client(tmp_path, _reachable_probe()):
+        response = await client.put("/settings/chat-model", json={"name": "   "})
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "invalid_model_name"

@@ -11,6 +11,7 @@ from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
 from local_rag.api.llm import router as llm_router
+from local_rag.api.settings import router as settings_router
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion
@@ -77,6 +78,7 @@ def create_app(
             chat_model = OllamaChatModel(
                 base_url=settings.ollama_base_url,
                 model=settings.ollama_chat_model,
+                timeout_s=settings.chat_model_timeout_s,
             )
             app.state.answer_question = AnswerQuestion(
                 embedder=embedder,
@@ -138,6 +140,7 @@ def create_app(
     app.include_router(indexing_router)
     app.include_router(chat_router)
     app.include_router(llm_router)
+    app.include_router(settings_router)
     app.include_router(conversations_router)
     return app
 

@@ -74,6 +74,7 @@ class AnswerQuestion:
         question: str,
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event: threading.Event | None = None,
+        model_name: str | None = None,
     ) -> AnswerQuestionResult:
         from local_rag.application.services.prompt_window import estimate_tokens
 
@@ -101,6 +102,7 @@ class AnswerQuestion:
             answer_tokens_stream=self._chat_model.stream(
                 prompt=final["prompt"],
                 cancellation_event=cancellation_event,
+                model=model_name,
             ),
             citations=citations,
         )

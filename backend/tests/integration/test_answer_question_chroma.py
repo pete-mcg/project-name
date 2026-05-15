@@ -16,6 +16,7 @@ class EchoChatModel:
         *,
         prompt: str,
         cancellation_event: threading.Event | None = None,
+        model: str | None = None,
     ):
         return iter([prompt])
 

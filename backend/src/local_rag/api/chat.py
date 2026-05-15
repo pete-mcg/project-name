@@ -10,6 +10,7 @@ from local_rag.api.deps import (
     get_answer_question,
     get_chat_cancellation_registry,
     get_chat_persistence_factory,
+    get_get_selected_chat_model,
     get_indexing_scheduler,
     get_llm_runtime_status_probe,
     get_queryable_document_count,
@@ -24,12 +25,18 @@ from local_rag.api.schemas.chat import (
 )
 from local_rag.api.sse import format_sse
 from local_rag.application.errors import QuestionTooLargeError
-from local_rag.application.ports.chat_model import ChatModelError
+from local_rag.application.ports.chat_model import (
+    ChatModelError,
+    ModelNotAvailableError,
+)
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.chat_persistence import ChatPersistenceSession
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion, ChatMessage
+from local_rag.application.use_cases.get_selected_chat_model import (
+    GetSelectedChatModel,
+)
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -48,6 +55,10 @@ LlmRuntimeStatusProbeDep = Annotated[
     LlmRuntimeStatusPort,
     Depends(get_llm_runtime_status_probe),
 ]
+GetSelectedChatModelDep = Annotated[
+    GetSelectedChatModel,
+    Depends(get_get_selected_chat_model),
+]
 
 
 @router.post("/messages")
@@ -59,6 +70,7 @@ def create_chat_message(
     queryable_document_count: QueryableDocumentCountDep,
     persistence_factory: ChatPersistenceFactoryDep,
     runtime_status_probe: LlmRuntimeStatusProbeDep,
+    get_selected_chat_model: GetSelectedChatModelDep,
 ) -> StreamingResponse:
     if not payload.question.strip():
         raise HTTPException(
@@ -109,6 +121,7 @@ def create_chat_message(
     conversation_history = [
         ChatMessage(role=item.role, content=item.content) for item in payload.history
     ]
+    model_name = get_selected_chat_model()
 
     session = persistence_factory(payload.conversation_id)
     session.save_user_message(message_id=user_message_id, content=payload.question)
@@ -122,6 +135,7 @@ def create_chat_message(
             registry=registry,
             session=session,
             runtime_status_probe=runtime_status_probe,
+            model_name=model_name,
         ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache"},
@@ -154,6 +168,7 @@ def _stream_chat(
     registry: ChatCancellationRegistry,
     session: ChatPersistenceSession | None = None,
     runtime_status_probe: LlmRuntimeStatusPort | None = None,
+    model_name: str | None = None,
 ) -> Iterator[str]:
     handle = registry.register(message_id)
     partial_answer: list[str] = []
@@ -190,6 +205,7 @@ def _stream_chat(
                 question=question,
                 conversation_history=conversation_history,
                 cancellation_event=handle.cancelled,
+                model_name=model_name,
             )
         except QuestionTooLargeError as exc:
             yield format_sse(
@@ -236,6 +252,18 @@ def _stream_chat(
             ChatDoneEventPayload(message_id=message_id, status="complete"),
         )
         _persist_assistant(session, message_id, partial_answer, "complete", list(result.citations))
+    except ModelNotAvailableError as exc:
+        yield format_sse(
+            "error",
+            ChatErrorEventPayload(
+                code="model_failed",
+                message=f"Model '{exc.model_name}' failed to load or respond.",
+                recoverable=True,
+                hint=exc.model_name,
+            ),
+        )
+        _persist_assistant(session, message_id, partial_answer, "errored", [])
+        return
     except ChatModelError:
         if handle.cancelled.is_set():
             yield format_sse(

@@ -139,3 +139,35 @@ Session notes are appended here after each agent session.
 - T4.3 (UI) wires to `/api/llm/status` for load + reads `ollama_unreachable` SSE event for mid-stream. Hint field carries start command.
 
 ---
+
+# 2026-05-15 - T4.2 - Agent Session 30
+
+## What was done
+- **`app_settings` migration** - `0005_create_app_settings.sql`. Key/value table.
+- **Repo port + SQLite adapter** - `AppSettingsRepositoryPort` + `SqliteAppSettingsRepository`. Upsert via `INSERT ... ON CONFLICT(key) DO UPDATE`.
+- **Use cases** - `GetSelectedChatModel` (default fallback), `SelectChatModel` (strip + reject empty/whitespace), `ListAvailableChatModels` (delegates to `LlmRuntimeStatusPort`).
+- **`ChatModelPort.stream` accepts `model: str | None`** - `OllamaChatModel` uses override or `self._model`. Effective model name in request JSON.
+- **`ModelNotAvailableError(ChatModelError)`** - carries `model_name`. `OllamaChatModel` maps `httpx.TimeoutException` and 404/body-contains-"model"+"not found" → `ModelNotAvailableError`. Other non-200/HTTPError/JSONDecodeError keep raising plain `ChatModelError` (preserves `llm_stream_lost`).
+- **`chat_model_timeout_s=120.0`** Settings field. Wired in `create_app`.
+- **`AnswerQuestion` accepts `model_name`** - passes to `chat_model.stream`.
+- **API** - `/settings/chat-model` GET/PUT, `/settings/chat-model/available` GET. Schemas `ChatModelResponse`/`ChatModelUpdateRequest`/`AvailableChatModelsResponse`. Router registered in `main.py`.
+- **DI** - `_app_settings_repo`, `get_get_selected_chat_model`, `get_select_chat_model`, `get_list_available_chat_models` in `deps.py`. Default = `settings.ollama_chat_model`.
+- **Chat endpoint** - reads `get_selected_chat_model()` per-req (new + continuation), passes `model_name=` to `answer_question`. New `except ModelNotAvailableError` branch in `_stream_chat` -> emit `error` `model_failed` w/ `hint=model_name`, persist assistant `errored`.
+- **Tests** - repo integration (3), use case unit (7), `OllamaChatModel` unit (6: default/override model, timeout, 404, body-contains, other-500), settings API integration (7: get default, put+get, restart persist, available empty/unreachable, 400 empty/whitespace), chat API integration (4: new conv selected model, continuation, default fallback, `model_failed` event + persisted errored).
+- **Test stub fix** - `EchoChatModel`/`FakeChatModel`/`FakeAnswerQuestion`/`StopAwareAnswerQuestion`/`QuestionTooLargeAnswerQuestion` accept new kwargs.
+
+## Key decisions
+- **`PUT` returns body via `GetSelectedChatModel()`** - re-read after persist. Single source of truth.
+- **`SelectChatModel` rejects empty/whitespace at app layer** - API maps `ValueError` -> 400 `invalid_model_name`. Pydantic schema stays lax (don't double-validate).
+- **No pre-flight model existence check** - probe `models` list informational only. Trust Ollama at request time -> freshly pulled model works without refresh. `ModelNotAvailableError` surfaces at stream time, single branch covers pre-token + mid-stream.
+- **`_stream_chat` `model_name` kwarg optional** - existing direct-call stop test omits it.
+- **Body-content check uses `lowered`** - `"model" in lowered and "not found" in lowered`. Cheap, covers Ollama's "model 'x' not found" both 404 and 500.
+- **No embed-model selection** - single-key `app_settings` for now (per out-of-scope reminder).
+
+## Handover notes
+- Verify pass: `uv run pytest` 196/196, `uv run ruff check`, `uv run ruff format`, `task compose-smoke`.
+- compose-smoke: same flake as T3.5 - first curl `{"status":"ok"}` then second `Empty reply 52`. Task exit 0. Pre-existing.
+- Manual curl smoke (`PUT phi3:mini`, `PUT no-such-model`, POST /chat/messages) NOT run - sandbox compose teardown done. T4.5 UI agent can verify end-to-end live.
+- Default chat model still `settings.ollama_chat_model` ("phi3:mini"). Persisted selection overrides per-req.
+- T4.3 (UI Ollama-down) + T4.5 (model picker UI) next. T4.5 wires `/api/settings/chat-model*` + handles `model_failed` SSE w/ `hint`=model name -> CTA back to picker.
+- Frontend Zod schemas for settings endpoints NOT added (no UI task assigned this slice). T4.5 owns Zod + client.

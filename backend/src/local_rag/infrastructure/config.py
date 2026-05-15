@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     chat_input_budget_tokens: int = 4096
     # Why: reserve for retrieved snippets, system prompt scaffold, and answer headroom.
     chat_context_reserve_tokens: int = 1500
+    # Why: bound Ollama generate calls so a wedged model surfaces as ModelNotAvailableError
+    # rather than holding the SSE stream open indefinitely.
+    chat_model_timeout_s: float = 120.0
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -55,9 +55,12 @@ class FakeChatModel:
         *,
         prompt: str,
         cancellation_event: threading.Event | None = None,
+        model: str | None = None,
     ):
         self.prompts.append(prompt)
         self.cancellation_events.append(cancellation_event)
+        self.models: list[str | None] = getattr(self, "models", [])
+        self.models.append(model)
         return iter(["grounded ", "answer"])
 
 

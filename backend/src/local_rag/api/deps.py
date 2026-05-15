@@ -13,11 +13,21 @@ from local_rag.application.use_cases.add_folder import AddFolder
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.delete_conversation import DeleteConversation
 from local_rag.application.use_cases.get_conversation import GetConversation
+from local_rag.application.use_cases.get_selected_chat_model import (
+    GetSelectedChatModel,
+)
+from local_rag.application.use_cases.list_available_chat_models import (
+    ListAvailableChatModels,
+)
 from local_rag.application.use_cases.list_conversations import ListConversations
 from local_rag.application.use_cases.list_folders import ListFolders
 from local_rag.application.use_cases.remove_folder import RemoveFolder
+from local_rag.application.use_cases.select_chat_model import SelectChatModel
 from local_rag.infrastructure.db.sqlite import connect
 from local_rag.infrastructure.fs.filesystem_probe import FilesystemProbe
+from local_rag.infrastructure.repositories.sqlite_app_settings_repository import (
+    SqliteAppSettingsRepository,
+)
 from local_rag.infrastructure.repositories.sqlite_conversation_repository import (
     SqliteConversationRepository,
 )
@@ -88,6 +98,26 @@ def get_delete_conversation(request: Request) -> DeleteConversation:
 
 
 ChatPersistenceFactory = Callable[[str | None], ChatPersistenceSession]
+
+
+def _app_settings_repo(request: Request) -> SqliteAppSettingsRepository:
+    settings = request.app.state.settings
+    return SqliteAppSettingsRepository(connect=lambda: connect(settings.sqlite_path))
+
+
+def get_get_selected_chat_model(request: Request) -> GetSelectedChatModel:
+    settings = request.app.state.settings
+    return GetSelectedChatModel(
+        repo=_app_settings_repo(request), default=settings.ollama_chat_model
+    )
+
+
+def get_select_chat_model(request: Request) -> SelectChatModel:
+    return SelectChatModel(repo=_app_settings_repo(request))
+
+
+def get_list_available_chat_models(request: Request) -> ListAvailableChatModels:
+    return ListAvailableChatModels(probe=request.app.state.llm_runtime_status_probe)
 
 
 def get_chat_persistence_factory(request: Request) -> ChatPersistenceFactory:

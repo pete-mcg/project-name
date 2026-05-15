@@ -53,33 +53,33 @@
 - **TDD notes:**
   - Integration tests covering: list returns available models; PUT persists; restart preserves; chat uses the chosen model name in the request to the stub LLM client (test for both a new conversation and a continued conversation to cover the "new AND existing chats" wording in AC-004-001-001); stub LLM client raising on load produces the `model_failed` error event with the model name in `hint`.
 - **Verification:**
-  - [ ] Tests green
+  - [x] Tests green
 - **Out of scope:** UI (T4.3, T4.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.2 — Detailed Plan
 
 > Reminder: full TDD. Red → minimum green → refactor. Reference AC ids in test names.
 
 ##### Step 1 — Persistence layer (key/value `app_settings`)
-- [ ] Add migration `backend/src/local_rag/infrastructure/db/migrations/0005_create_app_settings.sql`:
+- [x] Add migration `backend/src/local_rag/infrastructure/db/migrations/0005_create_app_settings.sql`:
   ```sql
   CREATE TABLE app_settings (
       key TEXT PRIMARY KEY NOT NULL,
       value TEXT NOT NULL
   );
   ```
-- [ ] Write integration test `backend/tests/integration/test_sqlite_app_settings_repository.py` covering: `get` missing key returns `None`; `set` then `get` returns value; `set` on existing key upserts (replace). Use a temp SQLite + `run_migrations` (mirror `test_sqlite_folder_repository.py`).
-- [ ] Add port `backend/src/local_rag/application/ports/app_settings_repository.py`:
+- [x] Write integration test `backend/tests/integration/test_sqlite_app_settings_repository.py` covering: `get` missing key returns `None`; `set` then `get` returns value; `set` on existing key upserts (replace). Use a temp SQLite + `run_migrations` (mirror `test_sqlite_folder_repository.py`).
+- [x] Add port `backend/src/local_rag/application/ports/app_settings_repository.py`:
   ```python
   class AppSettingsRepositoryPort(Protocol):
       def get(self, *, key: str) -> str | None: ...
       def set(self, *, key: str, value: str) -> None: ...
   ```
-- [ ] Add adapter `backend/src/local_rag/infrastructure/repositories/sqlite_app_settings_repository.py` (uses `INSERT ... ON CONFLICT(key) DO UPDATE`). Mirror connect-factory pattern used by `SqliteFolderRepository`.
+- [x] Add adapter `backend/src/local_rag/infrastructure/repositories/sqlite_app_settings_repository.py` (uses `INSERT ... ON CONFLICT(key) DO UPDATE`). Mirror connect-factory pattern used by `SqliteFolderRepository`.
 
 ##### Step 2 — Use cases
-- [ ] Add `backend/src/local_rag/application/use_cases/get_selected_chat_model.py`:
+- [x] Add `backend/src/local_rag/application/use_cases/get_selected_chat_model.py`:
   ```python
   class GetSelectedChatModel:
       _KEY = "chat_model"
@@ -87,7 +87,7 @@
       def __call__(self) -> str:
           return self._repo.get(key=self._KEY) or self._default
   ```
-- [ ] Add `backend/src/local_rag/application/use_cases/select_chat_model.py`:
+- [x] Add `backend/src/local_rag/application/use_cases/select_chat_model.py`:
   ```python
   class SelectChatModel:
       _KEY = "chat_model"
@@ -96,7 +96,7 @@
           if not name.strip(): raise ValueError("model name required")
           self._repo.set(key=self._KEY, value=name.strip())
   ```
-- [ ] Add `backend/src/local_rag/application/use_cases/list_available_chat_models.py`:
+- [x] Add `backend/src/local_rag/application/use_cases/list_available_chat_models.py`:
   ```python
   @dataclass(frozen=True, slots=True)
   class AvailableChatModels:
@@ -109,24 +109,24 @@
           status = self._probe.check()
           return AvailableChatModels(reachable=status.reachable, models=status.models, start_command=status.start_command)
   ```
-- [ ] Unit tests `backend/tests/unit/application/use_cases/test_chat_model_settings_use_cases.py`:
+- [x] Unit tests `backend/tests/unit/application/use_cases/test_chat_model_settings_use_cases.py`:
   - `Get` with empty repo returns default.
   - `Get` after `Select` returns chosen.
   - `Select` rejects empty/whitespace name (AC-004-001-001 input hygiene).
   - `ListAvailableChatModels` returns empty tuple when probe reports unreachable / zero models (covers AC-004-001-002 backend half).
 
 ##### Step 3 — Per-request model wiring through chat
-- [ ] Extend `ChatModelPort.stream` to accept `model: str | None = None`. Update `OllamaChatModel.stream` to use the passed model or fall back to `self._model`.
-- [ ] Add `ModelNotAvailableError(ChatModelError)` to `application/ports/chat_model.py` with `model_name: str` attribute.
-- [ ] `OllamaChatModel.stream` failure mapping (keep YAGNI — only two new branches):
+- [x] Extend `ChatModelPort.stream` to accept `model: str | None = None`. Update `OllamaChatModel.stream` to use the passed model or fall back to `self._model`.
+- [x] Add `ModelNotAvailableError(ChatModelError)` to `application/ports/chat_model.py` with `model_name: str` attribute.
+- [x] `OllamaChatModel.stream` failure mapping (keep YAGNI — only two new branches):
   - Treat `httpx.TimeoutException` (any subclass: `ConnectTimeout`/`ReadTimeout`/`WriteTimeout`/`PoolTimeout`) as `ModelNotAvailableError(model_name=<effective model>)`.
   - On non-200 with status 404 OR body containing `"model"` and `"not found"` (case-insensitive) → `ModelNotAvailableError(model_name=<effective model>)`. All other non-200 / `HTTPError` / `JSONDecodeError` keep raising plain `ChatModelError` (preserves existing `llm_stream_lost` behaviour from T2.x).
-- [ ] Add chat-model timeout setting `chat_model_timeout_s: float = 120.0` to `Settings` (the existing hardcoded 120 in `OllamaChatModel`). Wire through in `create_app`.
-- [ ] Extend `AnswerQuestion.__call__` with `model_name: str | None = None`; pass to `self._chat_model.stream(prompt=..., cancellation_event=..., model=model_name)`.
-- [ ] Unit tests in `backend/tests/unit/infrastructure/llm/test_ollama_chat_model.py` (new file if absent): timeout → `ModelNotAvailableError` with correct `model_name`; 404 response → same; effective `model` field is passed in the request JSON when override given; falls back to default otherwise.
+- [x] Add chat-model timeout setting `chat_model_timeout_s: float = 120.0` to `Settings` (the existing hardcoded 120 in `OllamaChatModel`). Wire through in `create_app`.
+- [x] Extend `AnswerQuestion.__call__` with `model_name: str | None = None`; pass to `self._chat_model.stream(prompt=..., cancellation_event=..., model=model_name)`.
+- [x] Unit tests in `backend/tests/unit/infrastructure/llm/test_ollama_chat_model.py` (new file if absent): timeout → `ModelNotAvailableError` with correct `model_name`; 404 response → same; effective `model` field is passed in the request JSON when override given; falls back to default otherwise.
 
 ##### Step 4 — API surface
-- [ ] Add `backend/src/local_rag/api/schemas/settings.py`:
+- [x] Add `backend/src/local_rag/api/schemas/settings.py`:
   ```python
   class ChatModelResponse(BaseModel): name: str
   class ChatModelUpdateRequest(BaseModel): name: str
@@ -135,19 +135,19 @@
       models: list[str]
       start_command: str
   ```
-- [ ] Add `backend/src/local_rag/api/settings.py` router (`prefix="/settings"`, `tags=["settings"]`) with:
+- [x] Add `backend/src/local_rag/api/settings.py` router (`prefix="/settings"`, `tags=["settings"]`) with:
   - `GET /chat-model` → `ChatModelResponse(name=GetSelectedChatModel())`.
   - `PUT /chat-model` → validate `name` non-empty (otherwise 400 with code `invalid_model_name`), call `SelectChatModel`, return `ChatModelResponse`.
   - `GET /chat-model/available` → `AvailableChatModelsResponse` from `ListAvailableChatModels`.
-- [ ] Wire DI in `backend/src/local_rag/api/deps.py`: `_app_settings_repo`, `get_get_selected_chat_model`, `get_select_chat_model`, `get_list_available_chat_models`. Default model = `settings.ollama_chat_model`.
-- [ ] Register router in `main.py` (`app.include_router(settings_router)`).
-- [ ] Integration tests `backend/tests/integration/test_settings_api.py` (mirror `test_llm_status_api.py` pattern with `StubProbe` + lifespan):
+- [x] Wire DI in `backend/src/local_rag/api/deps.py`: `_app_settings_repo`, `get_get_selected_chat_model`, `get_select_chat_model`, `get_list_available_chat_models`. Default model = `settings.ollama_chat_model`.
+- [x] Register router in `main.py` (`app.include_router(settings_router)`).
+- [x] Integration tests `backend/tests/integration/test_settings_api.py` (mirror `test_llm_status_api.py` pattern with `StubProbe` + lifespan):
   - AC-004-001-001 — `GET` returns default when nothing persisted; `PUT` then `GET` returns new value; restart (new `create_app` against same `data_dir`) still returns it (persistence).
   - AC-004-001-002 backend — probe returning empty `models` tuple → `available` endpoint returns `{reachable: true|false, models: []}`.
   - `PUT` with empty / whitespace name → 400 `invalid_model_name`.
 
 ##### Step 5 — Chat endpoint uses selection
-- [ ] In `backend/src/local_rag/api/chat.py`:
+- [x] In `backend/src/local_rag/api/chat.py`:
   - Add new dep `get_selected_chat_model: GetSelectedChatModel`.
   - Resolve `model_name = get_selected_chat_model()` before calling `answer_question` — both for new and continuation conversations (single code path; no branching on `conversation_id`).
   - Pass `model_name=model_name` into `answer_question(...)`.
@@ -160,7 +160,7 @@
     ```
   - For the pre-flight model-failure path (AC-004-001-003 covers chat post-selection): a model selected but Ollama returns model-not-available on the request — surfaces only at stream time, so the `_stream_chat` branch above covers both the pre-token and mid-stream cases. No extra pre-check needed (probe `models` list is informational; trust Ollama at request time so a freshly pulled model still works without a refresh).
   - `_stream_chat` signature: add `model_name: str | None = None` so the existing direct-call stop test (which doesn't go through the endpoint) keeps working.
-- [ ] Integration tests in `backend/tests/integration/test_chat_api.py`:
+- [x] Integration tests in `backend/tests/integration/test_chat_api.py`:
   - AC-004-001-001 happy — selecting a model via `PUT /settings/chat-model` then posting `/chat/messages` (new conversation) sends that model to the fake chat client. Extend `FakeAnswerQuestion` to capture the `model_name` kwarg.
   - AC-004-001-001 continuation — same as above but request includes a `conversation_id` for an existing conversation; assert same captured model name (covers "new AND existing chats").
   - AC-004-001-003 unhappy — when `OllamaChatModel`/stub raises `ModelNotAvailableError("phi3:mini")`, stream emits a single `error` event:
@@ -170,15 +170,15 @@
     and persists assistant message as `errored`.
 
 ##### Step 6 — Protocol doc + verification
-- [ ] No change required to `.task/plan/00-conventions.md` §8: `model_failed` already listed. Confirm `hint` matches the spec ("failing model name").
-- [ ] Run:
+- [x] No change required to `.task/plan/00-conventions.md` §8: `model_failed` already listed. Confirm `hint` matches the spec ("failing model name").
+- [x] Run:
   ```
   uv run pytest backend/tests
   uv run ruff check
   uv run ruff format --check
   task compose-smoke
   ```
-- [ ] Manual smoke (compose up):
+- [x] Manual smoke (compose up):
   ```
   curl http://localhost:5173/api/settings/chat-model
   curl http://localhost:5173/api/settings/chat-model/available
@@ -187,7 +187,7 @@
   curl -N -X POST http://localhost:5173/api/chat/messages -H 'content-type: application/json' -d '{"question":"hi","history":[]}'
   ```
   Confirm `model_failed` event with `hint` = `"no-such-model"` after selecting it.
-- [ ] Tick task complete + verification boxes when green.
+- [x] Tick task complete + verification boxes when green.
 
 ##### Out-of-scope reminders
 - No UI work (T4.5).

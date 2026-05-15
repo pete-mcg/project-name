@@ -49,6 +49,7 @@ class FakeAnswerQuestion:
         self.citations = citations or []
         self.fail_after_first = fail_after_first
         self.calls: list[tuple[str, list[ChatMessage]]] = []
+        self.model_names: list[str | None] = []
 
     def __call__(
         self,
@@ -56,8 +57,10 @@ class FakeAnswerQuestion:
         question: str,
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event: threading.Event | None = None,
+        model_name: str | None = None,
     ) -> AnswerQuestionResult:
         self.calls.append((question, conversation_history or []))
+        self.model_names.append(model_name)
         return AnswerQuestionResult(
             answer_tokens_stream=self._stream_tokens(),
             citations=self.citations,
@@ -81,6 +84,7 @@ class StopAwareAnswerQuestion:
         question: str,
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event: threading.Event | None = None,
+        model_name: str | None = None,
     ) -> AnswerQuestionResult:
         return AnswerQuestionResult(
             answer_tokens_stream=self._stream_tokens(cancellation_event),
@@ -401,6 +405,7 @@ class QuestionTooLargeAnswerQuestion:
         question: str,
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event: threading.Event | None = None,
+        model_name: str | None = None,
     ) -> AnswerQuestionResult:
         self.calls.append(question)
         raise QuestionTooLargeError("Question alone exceeds input budget.")
@@ -746,6 +751,113 @@ async def test_AC_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_str
                 "hint": None,
             },
         ),
+    ]
+
+
+class ModelFailingAnswerQuestion:
+    def __init__(self, *, model_name: str) -> None:
+        self._model_name = model_name
+        self.calls: list[str] = []
+
+    def __call__(
+        self,
+        *,
+        question: str,
+        conversation_history: list[ChatMessage] | None = None,
+        cancellation_event: threading.Event | None = None,
+        model_name: str | None = None,
+    ) -> AnswerQuestionResult:
+        self.calls.append(question)
+        from local_rag.application.ports.chat_model import ModelNotAvailableError
+
+        def _raise():
+            raise ModelNotAvailableError(model_name=self._model_name)
+            yield  # pragma: no cover
+
+        return AnswerQuestionResult(answer_tokens_stream=_raise(), citations=[])
+
+
+async def test_AC_004_001_001_chat_uses_selected_model_for_new_conversation(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        put = await client.put("/settings/chat-model", json={"name": "llama3:8b"})
+        assert put.status_code == 200
+        await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+
+    assert fake.model_names == ["llama3:8b"]
+
+
+async def test_AC_004_001_001_chat_uses_selected_model_for_existing_conversation(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        await client.put("/settings/chat-model", json={"name": "llama3:8b"})
+        first = await client.post("/chat/messages", json={"question": "Q1?", "history": []})
+        conv_id = parse_sse_events(first.text)[0][1]["conversation_id"]
+        await client.post(
+            "/chat/messages",
+            json={"question": "Q2?", "history": [], "conversation_id": conv_id},
+        )
+
+    assert fake.model_names == ["llama3:8b", "llama3:8b"]
+
+
+async def test_AC_004_001_001_chat_falls_back_to_default_when_no_selection(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        default_model = app.state.settings.ollama_chat_model
+
+    assert fake.model_names == [default_model]
+
+
+async def test_AC_004_001_003_model_not_available_emits_model_failed_event(
+    tmp_path: Path,
+) -> None:
+    fake = ModelFailingAnswerQuestion(model_name="phi3:mini")
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
+        sqlite_path = app.state.settings.sqlite_path
+
+    import sqlite3
+
+    conn = sqlite3.connect(sqlite_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT role, content, status FROM messages ORDER BY ordinal"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
+        (
+            "error",
+            {
+                "code": "model_failed",
+                "message": "Model 'phi3:mini' failed to load or respond.",
+                "recoverable": True,
+                "hint": "phi3:mini",
+            },
+        ),
+    ]
+    assert [(r["role"], r["content"], r["status"]) for r in rows] == [
+        ("user", "Hi?", "complete"),
+        ("assistant", "", "errored"),
     ]
 
 
