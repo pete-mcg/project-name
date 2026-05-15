@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from local_rag.api.chat import router as chat_router
 from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
+from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.ingest_one import IngestOne
@@ -49,6 +51,7 @@ def create_app(
         vector_store = ChromaVectorStore(settings.chroma_path)
         app.state.settings = settings
         app.state.vector_store = vector_store
+        app.state.chat_cancellation_registry = ChatCancellationRegistry()
 
         folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
         run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
@@ -117,6 +120,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(folders_router)
     app.include_router(indexing_router)
+    app.include_router(chat_router)
     return app
 
 

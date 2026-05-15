@@ -1,0 +1,51 @@
+from pydantic import BaseModel
+
+from local_rag.api.sse import format_sse
+
+
+class Payload(BaseModel):
+    message_id: str
+    token: str
+
+
+def test_token_sse_event_format_uses_compact_json() -> None:
+    assert format_sse("token", Payload(message_id="m1", token="Hi")) == (
+        'event: token\ndata: {"message_id":"m1","token":"Hi"}\n\n'
+    )
+
+
+def test_citation_sse_event_format_uses_compact_json() -> None:
+    payload = {
+        "message_id": "m1",
+        "source_filename": "notes.txt",
+        "snippet": "alpha",
+        "source_path": "/docs/notes.txt",
+        "chunk_id": "chunk-1",
+        "ordinal": 2,
+    }
+
+    assert format_sse("citation", payload) == (
+        'event: citation\ndata: {"message_id":"m1","source_filename":"notes.txt",'
+        '"snippet":"alpha","source_path":"/docs/notes.txt","chunk_id":"chunk-1",'
+        '"ordinal":2}\n\n'
+    )
+
+
+def test_error_sse_event_format_uses_compact_json() -> None:
+    payload = {
+        "code": "llm_stream_lost",
+        "message": "Local model stream was interrupted.",
+        "recoverable": True,
+        "hint": None,
+    }
+
+    assert format_sse("error", payload) == (
+        'event: error\ndata: {"code":"llm_stream_lost",'
+        '"message":"Local model stream was interrupted.","recoverable":true,"hint":null}\n\n'
+    )
+
+
+def test_done_sse_event_format_uses_compact_json() -> None:
+    assert format_sse("done", {"message_id": "m1", "status": "complete"}) == (
+        'event: done\ndata: {"message_id":"m1","status":"complete"}\n\n'
+    )

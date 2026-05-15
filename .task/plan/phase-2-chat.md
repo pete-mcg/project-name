@@ -59,16 +59,16 @@
 - **TDD notes:**
   - Integration tests covering: empty question → 400; happy path → ordered token + citation events then `done`; mid-stream LLM failure → token events then `error` with code `llm_stream_lost`; history=[] does not affect the prompt seen by the stub LLM.
 - **Verification:**
-  - [ ] `uv run pytest` green
-  - [ ] Manual `curl -N` streams tokens
+  - [x] `uv run pytest` green
+  - [x] Manual `curl -N` streams tokens
 - **Out of scope:** indexing-in-progress guardrail (T2.2b), stop endpoint (T2.3), persistence (Phase 3), context trimming (T2.6).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.2 — Detailed Plan
 
-1. [ ] Re-read T2.1 outputs, conventions §6 and §8, and existing API wiring before coding. Keep scope to HTTP chat streaming, request validation, history pass-through, and in-flight message registration.
+1. [x] Re-read T2.1 outputs, conventions §6 and §8, and existing API wiring before coding. Keep scope to HTTP chat streaming, request validation, history pass-through, and in-flight message registration.
 
-2. [ ] Add backend contract schemas in `backend/src/local_rag/api/schemas/chat.py`.
+2. [x] Add backend contract schemas in `backend/src/local_rag/api/schemas/chat.py`.
    - Define `ChatHistoryMessage` with `role: Literal["user", "assistant"]` and `content: str`.
    - Define `ChatMessageRequest` with `conversation_id: str | None = None`, `question: str`, and `history: list[ChatHistoryMessage] = Field(default_factory=list)`.
    - Define payload models or typed helpers for SSE payloads:
@@ -78,13 +78,13 @@
      - `ChatDoneEventPayload`: `{ message_id: str, status: Literal["complete", "stopped"] }`
    - Do not strip or mutate valid non-empty questions in the schema; route-level validation owns the `empty_input` 400 so response shape stays intentional instead of default 422.
 
-3. [ ] Add frontend API contract mirror in `frontend/src/shared/api/chat.ts`.
+3. [x] Add frontend API contract mirror in `frontend/src/shared/api/chat.ts`.
    - Add Zod schemas for chat request, history message, and SSE payload shapes listed above.
    - Export inferred TypeScript types.
    - Export from `frontend/src/shared/api/index.ts`.
    - No UI client or EventSource wrapper yet; T2.4 owns send-message behavior.
 
-4. [ ] Add a small SSE formatter in backend API layer, preferably `backend/src/local_rag/api/sse.py`.
+4. [x] Add a small SSE formatter in backend API layer, preferably `backend/src/local_rag/api/sse.py`.
    - Implement `format_sse(event: str, payload: BaseModel | dict[str, object]) -> str`.
    - Output exactly:
      ```text
@@ -95,7 +95,7 @@
    - Use `model_dump(mode="json")` for Pydantic payloads and `json.dumps(..., separators=(",", ":"))`.
    - Add contract tests in `backend/tests/integration/contracts/test_sse_events.py` covering `token`, `citation`, `error`, and `done` formatting from conventions §8.
 
-5. [ ] Add in-process cancellation registry plumbing without adding the stop endpoint.
+5. [x] Add in-process cancellation registry plumbing without adding the stop endpoint.
    - Create `backend/src/local_rag/application/services/chat_cancellation_registry.py`.
    - Implement a thread-safe registry using `threading.Lock`.
    - API surface:
@@ -113,7 +113,7 @@
    - `register` must reject duplicate ids with `ValueError`; message ids will be `uuid.uuid4().hex`, so collisions are impossible by construction.
    - Add unit tests proving concurrent distinct registrations do not collide, duplicate registration raises, and unregister removes handles.
 
-6. [ ] Wire dependencies and app state.
+6. [x] Wire dependencies and app state.
    - In `backend/src/local_rag/main.py`, create `app.state.chat_cancellation_registry = ChatCancellationRegistry()` during lifespan before routers serve requests.
    - Include a new chat router in `create_app`.
    - In `backend/src/local_rag/api/deps.py`, add:
@@ -121,7 +121,7 @@
      - `get_chat_cancellation_registry(request: Request) -> ChatCancellationRegistry`
    - Keep `AnswerQuestion` in application layer unchanged unless tests expose a true contract gap.
 
-7. [ ] Write failing backend integration tests first in `backend/tests/integration/test_chat_api.py`.
+7. [x] Write failing backend integration tests first in `backend/tests/integration/test_chat_api.py`.
    - Use `httpx.AsyncClient` + `ASGITransport` + `LifespanManager`, following existing integration test patterns.
    - Override dependencies with a fake answer use case, not real Ollama or real Chroma.
    - Add helper `parse_sse_events(text: str) -> list[tuple[str, dict]]`.
@@ -150,7 +150,7 @@
      - POST two history messages.
      - Assert fake receives `list[ChatMessage]` with same roles/content in order.
 
-8. [ ] Implement `backend/src/local_rag/api/chat.py`.
+8. [x] Implement `backend/src/local_rag/api/chat.py`.
    - Router: `APIRouter(prefix="/chat", tags=["chat"])`.
    - Endpoint:
      ```python
@@ -184,17 +184,17 @@
    - Do not add indexing-in-progress checks here; T2.2b owns that guardrail.
    - Do not add stop route or cancellation behavior here; T2.3 owns stop semantics. Registry existence is enough for T2.2.
 
-9. [ ] Add focused registry lifecycle assertions.
+9. [x] Add focused registry lifecycle assertions.
    - In happy-path chat API test, after stream completes, assert registry no longer has the emitted `message_id`.
    - In mid-stream error test, assert registry also unregisters the emitted `message_id`.
    - Avoid tests that depend on real concurrent HTTP streaming timing; T2.3 will cover slow stream + stop.
 
-10. [ ] Keep error taxonomy aligned with conventions §8.
+10. [x] Keep error taxonomy aligned with conventions §8.
    - Use `empty_input` only for pre-stream HTTP 400.
    - Use `llm_stream_lost` only for `ChatModelError` raised while producing the stream.
    - Do not introduce `start`, `message`, or other SSE event names.
 
-11. [ ] Run backend TDD loop.
+11. [x] Run backend TDD loop.
    - First run targeted tests and confirm they fail for missing route/schemas.
    - Implement minimal code.
    - Run:
@@ -208,14 +208,14 @@
      uv run ruff format --check src tests
      ```
 
-12. [ ] Run frontend contract checks because Zod schemas changed.
+12. [x] Run frontend contract checks because Zod schemas changed.
    ```powershell
    npm test
    npm run lint
    npm run format:check
    ```
 
-13. [ ] Manual SSE smoke with `curl -N`.
+13. [x] Manual SSE smoke with `curl -N`.
    - Start backend by the repo's current local/compose workflow.
    - POST:
      ```powershell
@@ -223,7 +223,7 @@
      ```
    - Confirm events stream as `event: token`, optional `event: citation`, and terminal `event: done` or `event: error` if Ollama/model is unavailable.
 
-14. [ ] Update T2.2 checkboxes only after verification passes.
+14. [x] Update T2.2 checkboxes only after verification passes.
    - Mark `uv run pytest` green when full backend tests pass.
    - Mark manual `curl -N` only after observing SSE output.
    - Mark task complete only when tests, lint/format checks, and manual smoke are done.

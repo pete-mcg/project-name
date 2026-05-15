@@ -1,0 +1,195 @@
+from collections.abc import Iterator
+from pathlib import Path
+
+from asgi_lifespan import LifespanManager
+from httpx import ASGITransport, AsyncClient
+
+from local_rag.application.ports.chat_model import ChatModelError
+from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
+from local_rag.domain.citation import Citation
+from local_rag.infrastructure.config import Settings
+
+
+class FakeAnswerQuestion:
+    def __init__(
+        self,
+        *,
+        tokens: list[str] | None = None,
+        citations: list[Citation] | None = None,
+        fail_after_first: bool = False,
+    ) -> None:
+        self.tokens = tokens or []
+        self.citations = citations or []
+        self.fail_after_first = fail_after_first
+        self.calls: list[tuple[str, list[ChatMessage]]] = []
+
+    def __call__(
+        self,
+        *,
+        question: str,
+        conversation_history: list[ChatMessage] | None = None,
+    ) -> AnswerQuestionResult:
+        self.calls.append((question, conversation_history or []))
+        return AnswerQuestionResult(
+            answer_tokens_stream=self._stream_tokens(),
+            citations=self.citations,
+        )
+
+    def _stream_tokens(self) -> Iterator[str]:
+        for index, token in enumerate(self.tokens):
+            yield token
+            if self.fail_after_first and index == 0:
+                raise ChatModelError("lost")
+
+
+def _settings(tmp_path: Path) -> Settings:
+    return Settings(data_dir=tmp_path / "data")
+
+
+async def _client_with_fake(tmp_path: Path, fake: FakeAnswerQuestion):
+    from local_rag.main import create_app
+
+    app = create_app(settings_override=_settings(tmp_path), embedder_override=object())
+    async with LifespanManager(app):
+        app.state.answer_question = fake
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            yield client, app
+
+
+def parse_sse_events(text: str) -> list[tuple[str, dict]]:
+    events: list[tuple[str, dict]] = []
+    for raw_event in text.strip().split("\n\n"):
+        lines = raw_event.splitlines()
+        event_name = lines[0].removeprefix("event: ")
+        data = lines[1].removeprefix("data: ")
+        import json
+
+        events.append((event_name, json.loads(data)))
+    return events
+
+
+async def test_AC_002_001_003_empty_question_returns_400_empty_input_without_stream(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["unused"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        empty = await client.post("/chat/messages", json={"question": "", "history": []})
+        whitespace = await client.post("/chat/messages", json={"question": "   ", "history": []})
+
+    assert empty.status_code == 400
+    assert empty.json()["detail"]["code"] == "empty_input"
+    assert whitespace.status_code == 400
+    assert whitespace.json()["detail"]["code"] == "empty_input"
+    assert fake.calls == []
+
+
+async def test_AC_002_002_001_happy_path_streams_token_citation_done_in_order(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(
+        tokens=["Hel", "lo"],
+        citations=[
+            Citation(
+                source_filename="notes.txt",
+                snippet="hello source",
+                source_path="/docs/notes.txt",
+                chunk_id="chunk-1",
+                ordinal=1,
+            )
+        ],
+    )
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        registry = app.state.chat_cancellation_registry
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert message_id
+    assert events == [
+        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "Hel"}),
+        ("token", {"message_id": message_id, "token": "lo"}),
+        (
+            "citation",
+            {
+                "message_id": message_id,
+                "source_filename": "notes.txt",
+                "snippet": "hello source",
+                "source_path": "/docs/notes.txt",
+                "chunk_id": "chunk-1",
+                "ordinal": 1,
+            },
+        ),
+        ("done", {"message_id": message_id, "status": "complete"}),
+    ]
+    assert registry.get(message_id) is None
+
+
+async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_then_error(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        registry = app.state.chat_cancellation_registry
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "partial"}),
+        (
+            "error",
+            {
+                "code": "llm_stream_lost",
+                "message": "Local model stream was interrupted.",
+                "recoverable": True,
+                "hint": None,
+            },
+        ),
+    ]
+    assert registry.get(message_id) is None
+
+
+async def test_AC_002_004_003_empty_history_passed_through_without_prior_context(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+
+    assert fake.calls == [("Hi?", [])]
+
+
+async def test_non_empty_history_passes_roles_and_content_in_order(tmp_path: Path) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        await client.post(
+            "/chat/messages",
+            json={
+                "question": "Follow up?",
+                "history": [
+                    {"role": "user", "content": "What is alpha?"},
+                    {"role": "assistant", "content": "Alpha is first."},
+                ],
+            },
+        )
+
+    assert fake.calls == [
+        (
+            "Follow up?",
+            [
+                ChatMessage(role="user", content="What is alpha?"),
+                ChatMessage(role="assistant", content="Alpha is first."),
+            ],
+        )
+    ]

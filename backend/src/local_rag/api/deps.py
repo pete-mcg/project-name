@@ -1,7 +1,9 @@
 from fastapi import Request
 
+from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.add_folder import AddFolder
+from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.list_folders import ListFolders
 from local_rag.application.use_cases.remove_folder import RemoveFolder
 from local_rag.infrastructure.db.sqlite import connect
@@ -30,3 +32,11 @@ def get_remove_folder(request: Request) -> RemoveFolder:
 
 def get_indexing_scheduler(request: Request) -> IndexingScheduler:
     return request.app.state.indexing_scheduler
+
+
+def get_answer_question(request: Request) -> AnswerQuestion:
+    return request.app.state.answer_question
+
+
+def get_chat_cancellation_registry(request: Request) -> ChatCancellationRegistry:
+    return request.app.state.chat_cancellation_registry
