@@ -171,13 +171,14 @@ async def test_AC_002_002_001_happy_path_streams_token_citation_done_in_order(
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
         message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
         registry = app.state.chat_cancellation_registry
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert message_id
     assert events == [
-        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
         ("token", {"message_id": message_id, "token": "Hel"}),
         ("token", {"message_id": message_id, "token": "lo"}),
         (
@@ -194,6 +195,7 @@ async def test_AC_002_002_001_happy_path_streams_token_citation_done_in_order(
         ("done", {"message_id": message_id, "status": "complete"}),
     ]
     assert registry.get(message_id) is None
+    assert conversation_id
 
 
 async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_then_error(
@@ -205,11 +207,12 @@ async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
         message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
         registry = app.state.chat_cancellation_registry
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
         ("token", {"message_id": message_id, "token": "partial"}),
         (
             "error",
@@ -222,6 +225,7 @@ async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
         ),
     ]
     assert registry.get(message_id) is None
+    assert conversation_id
 
 
 async def test_AC_002_002_002_stop_active_generation_ends_stream_with_stopped_done(
@@ -346,14 +350,16 @@ async def test_indexing_running_with_existing_documents_allows_normal_chat_strea
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
         message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
         ("token", {"message_id": message_id, "token": "ok"}),
         ("done", {"message_id": message_id, "status": "complete"}),
     ]
     assert fake.calls == [("Hi?", [])]
+    assert conversation_id
 
 
 class QuestionTooLargeAnswerQuestion:
@@ -380,11 +386,12 @@ async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
         message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
         registry = app.state.chat_cancellation_registry
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
         (
             "error",
             {
@@ -396,6 +403,7 @@ async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
         ),
     ]
     assert registry.get(message_id) is None
+    assert conversation_id
     assert fake.calls == ["Hi?"]
 
 
@@ -418,6 +426,7 @@ async def test_AC_003_001_001_round_trip_persists_user_assistant_citations(
     async for client, app in _client_with_fake(tmp_path, fake):
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
+        conversation_id = events[0][1]["conversation_id"]
         sqlite_path = app.state.settings.sqlite_path
 
     import sqlite3
@@ -434,6 +443,7 @@ async def test_AC_003_001_001_round_trip_persists_user_assistant_citations(
         conn.close()
 
     assert response.status_code == 200
+    assert conversation_id
     assert events[-1][0] == "done"
     assert len(conversations) == 1
     assert [(r["role"], r["content"], r["status"], r["ordinal"]) for r in messages] == [
@@ -468,7 +478,7 @@ async def test_AC_003_001_002_existing_conversation_only_appends(tmp_path: Path)
         # First POST creates conversation.
         first = await client.post("/chat/messages", json={"question": "Q1?", "history": []})
         events1 = parse_sse_events(first.text)
-        # Discover conversation_id from DB (route does not yet return it; T3.2).
+        conv_id = events1[0][1]["conversation_id"]
         import sqlite3
 
         conn = sqlite3.connect(sqlite_path)
@@ -477,7 +487,7 @@ async def test_AC_003_001_002_existing_conversation_only_appends(tmp_path: Path)
             conv_row = conn.execute("SELECT id FROM conversations").fetchone()
         finally:
             conn.close()
-        conv_id = conv_row["id"]
+        assert conv_row["id"] == conv_id
 
         # Second POST with existing conversation_id appends.
         second = await client.post(

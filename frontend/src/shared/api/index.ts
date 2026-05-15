@@ -42,3 +42,19 @@ export type {
   ChatDoneEventPayload,
   ChatStreamEvent,
 } from "./chat";
+export {
+  conversationSummarySchema,
+  conversationCitationSchema,
+  conversationMessageSchema,
+  conversationDetailSchema,
+  ConversationApiError,
+  listConversations,
+  getConversation,
+  deleteConversation,
+} from "./conversations";
+export type {
+  ConversationSummary,
+  ConversationCitation,
+  ConversationMessage,
+  ConversationDetail,
+} from "./conversations";

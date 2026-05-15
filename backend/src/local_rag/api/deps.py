@@ -10,6 +10,9 @@ from local_rag.application.services.chat_persistence import (
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.add_folder import AddFolder
 from local_rag.application.use_cases.answer_question import AnswerQuestion
+from local_rag.application.use_cases.delete_conversation import DeleteConversation
+from local_rag.application.use_cases.get_conversation import GetConversation
+from local_rag.application.use_cases.list_conversations import ListConversations
 from local_rag.application.use_cases.list_folders import ListFolders
 from local_rag.application.use_cases.remove_folder import RemoveFolder
 from local_rag.infrastructure.db.sqlite import connect
@@ -61,6 +64,22 @@ def get_chat_cancellation_registry(request: Request) -> ChatCancellationRegistry
 def _conversation_repo(request: Request) -> SqliteConversationRepository:
     settings = request.app.state.settings
     return SqliteConversationRepository(connect=lambda: connect(settings.sqlite_path))
+
+
+def get_conversation_repository(request: Request) -> SqliteConversationRepository:
+    return _conversation_repo(request)
+
+
+def get_list_conversations(request: Request) -> ListConversations:
+    return ListConversations(repo=get_conversation_repository(request))
+
+
+def get_get_conversation(request: Request) -> GetConversation:
+    return GetConversation(repo=get_conversation_repository(request))
+
+
+def get_delete_conversation(request: Request) -> DeleteConversation:
+    return DeleteConversation(repo=get_conversation_repository(request))
 
 
 ChatPersistenceFactory = Callable[[str | None], ChatPersistenceSession]

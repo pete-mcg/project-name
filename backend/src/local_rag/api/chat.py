@@ -139,7 +139,15 @@ def _stream_chat(
             )
         yield format_sse(
             "token",
-            ChatTokenEventPayload(message_id=message_id, token=""),
+            _token_payload(
+                message_id=message_id,
+                token="",
+                conversation_id=(
+                    session.conversation_id
+                    if session is not None and not session.saving_unavailable
+                    else None
+                ),
+            ),
         )
         if handle.cancelled.is_set():
             yield format_sse(
@@ -171,7 +179,7 @@ def _stream_chat(
             partial_answer.append(token)
             yield format_sse(
                 "token",
-                ChatTokenEventPayload(message_id=message_id, token=token),
+                _token_payload(message_id=message_id, token=token),
             )
             if handle.cancelled.is_set():
                 break
@@ -235,3 +243,17 @@ def _persist_assistant(
         status=status,  # type: ignore[arg-type]
         citations=citations,
     )
+
+
+def _token_payload(
+    *,
+    message_id: str,
+    token: str,
+    conversation_id: str | None = None,
+) -> dict[str, str]:
+    payload = ChatTokenEventPayload(
+        message_id=message_id,
+        token=token,
+        conversation_id=conversation_id,
+    ).model_dump(mode="json", exclude_none=True)
+    return payload  # type: ignore[return-value]

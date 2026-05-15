@@ -50,9 +50,16 @@ describe("chat API contract", () => {
   });
 
   it("parses SSE event payloads", () => {
-    expect(ChatTokenEventPayloadSchema.parse({ message_id: "m1", token: "Hi" })).toEqual({
+    expect(
+      ChatTokenEventPayloadSchema.parse({
+        message_id: "m1",
+        token: "Hi",
+        conversation_id: "c1",
+      }),
+    ).toEqual({
       message_id: "m1",
       token: "Hi",
+      conversation_id: "c1",
     });
     expect(
       ChatCitationEventPayloadSchema.parse({
@@ -115,8 +122,8 @@ describe("chat API contract", () => {
     );
 
     expect(events).toEqual([
-      { type: "token", payload: { message_id: "m1", token: "Hello" } },
-      { type: "token", payload: { message_id: "m1", token: " world" } },
+      { type: "token", payload: { message_id: "m1", token: "Hello", conversation_id: null } },
+      { type: "token", payload: { message_id: "m1", token: " world", conversation_id: null } },
     ]);
   });
 

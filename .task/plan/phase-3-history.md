@@ -59,17 +59,17 @@
 - **TDD notes:**
   - Integration tests covering all five ACs above. For AC-003-002-004 and AC-003-004-003, simulate failures by corrupting a row pre-test or by injecting a failing repository fake at the route level.
 - **Verification:**
-  - [ ] Tests green
+  - [x] Tests green
 - **Out of scope:** UI.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T3.2 — Detailed Plan
-- [ ] **Re-read dependency surface before coding**
+- [x] **Re-read dependency surface before coding**
   - Confirm T3.1 tables in `backend/src/local_rag/infrastructure/db/migrations/0004_create_conversations.sql` already support `ON DELETE CASCADE` from `conversations -> messages -> citations`.
   - Confirm `ChatPersistenceSession.conversation_id` exists and can be exposed by the chat stream contract without adding a new persistence concept.
   - Keep implementation backend-focused. Frontend work in this task is limited to shared API contract/client code required by conventions §6; no widgets/pages.
 
-- [ ] **Write failing repository integration tests first**
+- [x] **Write failing repository integration tests first**
   - Extend `backend/tests/integration/test_sqlite_conversation_repository.py`.
   - Add `test_AC_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp`.
     - Seed at least three conversations with interleaved `last_message_at` values.
@@ -89,7 +89,7 @@
     - Deleting missing conversation is idempotent 204 at API level, but repository should return `False` so route can choose 404 or 204 deliberately. Prefer 404 for missing resource.
     - Corrupt persisted data path: insert invalid `role`/`status` by bypassing CHECK only if possible; otherwise create a repository fake at route level for API AC-003-002-004.
 
-- [ ] **Add domain read models**
+- [x] **Add domain read models**
   - Update `backend/src/local_rag/domain/conversation.py`.
   - Add frozen dataclasses:
     ```py
@@ -108,7 +108,7 @@
     ```
   - Reuse existing `PersistedMessage` and `Citation`; do not introduce API-shaped domain objects.
 
-- [ ] **Extend repository port**
+- [x] **Extend repository port**
   - Update `backend/src/local_rag/application/ports/conversation_repository.py`.
   - Add:
     ```py
@@ -118,7 +118,7 @@
     ```
   - Keep `ConversationRepositoryError` as the single storage failure type. Add `ConversationCorruptError(ConversationRepositoryError)` only if adapter needs to distinguish unreadable detail from generic storage failure at API level.
 
-- [ ] **Implement SQLite read/delete methods**
+- [x] **Implement SQLite read/delete methods**
   - Update `backend/src/local_rag/infrastructure/repositories/sqlite_conversation_repository.py`.
   - Use one connection per method; always close in `finally`; wrap `sqlite3.Error`, `ValueError`, and invalid enum/date parsing in `ConversationRepositoryError` or `ConversationCorruptError`.
   - `list_conversations()` SQL should:
@@ -142,7 +142,7 @@
     - Return `rowcount > 0`.
     - Rely on existing FK cascade; ensure `PRAGMA foreign_keys = ON` remains handled by shared `connect()`.
 
-- [ ] **Add application use cases**
+- [x] **Add application use cases**
   - Create focused use cases under `backend/src/local_rag/application/use_cases/`:
     - `list_conversations.py` with `ListConversations(repo)`.
     - `get_conversation.py` with `GetConversation(repo)`.
@@ -150,7 +150,7 @@
   - These should be thin orchestration over the port, but keep API from depending directly on infrastructure.
   - Unit-test only if they add branching; otherwise integration/API tests cover behavior.
 
-- [ ] **Write failing API tests**
+- [x] **Write failing API tests**
   - Create `backend/tests/integration/test_conversations_api.py`.
   - Use `create_app(settings_override=_settings(tmp_path), embedder_override=object())` and seed SQLite through repository or direct SQL after lifespan starts.
   - Add tests:
@@ -167,7 +167,7 @@
     - First stream token payload should include `conversation_id` when persistence is available.
     - When saving unavailable, no `conversation_id` is emitted or it is `null`; choose one and document it in schema. Prefer omit/`None` to avoid encouraging client persistence.
 
-- [ ] **Add Pydantic schemas**
+- [x] **Add Pydantic schemas**
   - Create `backend/src/local_rag/api/schemas/conversations.py`.
   - Define:
     ```py
@@ -204,7 +204,7 @@
     ```
   - Update `ChatTokenEventPayload` in `backend/src/local_rag/api/schemas/chat.py` with `conversation_id: str | None = None`.
 
-- [ ] **Add API router and dependencies**
+- [x] **Add API router and dependencies**
   - Create `backend/src/local_rag/api/conversations.py` with `APIRouter(prefix="/conversations", tags=["conversations"])`.
   - Add deps in `backend/src/local_rag/api/deps.py`:
     - `get_conversation_repository(request)`.
@@ -226,7 +226,7 @@
     - Include `conversation_id=session.conversation_id` in the initial empty `token` event only when `session is not None and not session.saving_unavailable`.
     - Keep all later token event shapes valid with `conversation_id=None`.
 
-- [ ] **Update frontend shared API contract only**
+- [x] **Update frontend shared API contract only**
   - Add `frontend/src/shared/api/conversations.ts`.
   - Define Zod schemas matching backend:
     - `conversationSummarySchema`.
@@ -242,7 +242,7 @@
   - Update `frontend/src/shared/api/chat.ts` event schema so token payload accepts optional/null `conversation_id`.
   - Add tests in `frontend/src/shared/api/__tests__/conversationsClient.test.ts` for successful list/detail/delete and structured error propagation. Do not build UI.
 
-- [ ] **Run verification**
+- [x] **Run verification**
   - Backend:
     ```powershell
     uv run pytest

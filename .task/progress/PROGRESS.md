@@ -157,3 +157,29 @@ Session notes are appended here after each agent session.
 - **Frontend contract** - `frontend/src/shared/api/chat.ts` already parses `warning` events from T2.4. No code change in T3.1. T3.3 owns the banner UI.
 - **T3.2 next** - extend port with `list` / `get_detail` / `delete`. New tables already FK-cascade. `citation_index` provides stable ordering for the detail endpoint.
 - **Existing-conversation append test gotcha** - route does not return `conversation_id` yet; test had to read it from SQLite. T3.2 should add it to the response shape so frontend can chain turns.
+
+---
+
+# 2026-05-15 - T3.2 - Agent Session 24
+
+## What was done
+- **History API** - added `GET /conversations`, `GET /conversations/{id}`, `DELETE /conversations/{id}`. List sort by latest msg desc. Detail returns ordered msgs + citations. Delete cascades via FK.
+- **Repo read/delete** - SQLite repo list/detail/delete added. Title = first user msg, whitespace normalized, 80-char cap with `...`. No-user conv excluded.
+- **Domain/use cases** - `ConversationSummary`, `ConversationDetail`, `ListConversations`, `GetConversation`, `DeleteConversation` added. API still depend on app layer.
+- **Error paths** - missing conv => 404 `conversation_not_found`. unreadable detail => 500 `conversation_cannot_be_loaded`. delete fail => 500 `conversation_delete_failed`.
+- **Chat contract** - first empty `token` event emits `conversation_id` when save ok. Omit when save unavailable. Later token events omit it.
+- **Frontend contract** - `shared/api/conversations.ts` added with Zod schemas + list/get/delete client. `ChatTokenEventPayloadSchema` accepts optional/null `conversation_id`.
+- **Tests** - repo/API/frontend contract tests added. T3.2 plan boxes ticked.
+
+## Key decisions
+- **Title limit = 80** - if normalized title >80 chars, use first 77 + `...`. Empty normalized title => `"(untitled)"`.
+- **Delete missing = 404 at API** - repo returns `False`; route maps to missing resource.
+- **One repo conn per method** - keep T3.1 pattern. Wrap SQLite/parse errors in repo errors.
+- **Citation order** - detail uses `citation_index ASC`, preserving persisted stream order.
+- **No UI** - only frontend shared API contract changed. T3.3 owns widgets/banner.
+
+## Handover notes
+- Verify passed: `uv run pytest backend/tests` 153/153, `uv run ruff check backend/src backend/tests`, `uv run ruff format --check backend/src backend/tests`, `npm test` 75/75, `npm run lint`, `npm run format:check`.
+- `task compose-smoke` passed after escalation. First curl got transient `Empty reply from server`, retry returned `{"status":"ok"}`, then stack tore down clean.
+- `git status` needs `-c safe.directory=C:/Users/petemcg/Downloads/repos/local-rag` or global safe.directory due dubious ownership.
+- T3.3 can use `conversation_id` from first token to keep sending follow-up turns into same saved conv.

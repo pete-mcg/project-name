@@ -17,6 +17,7 @@ class ChatMessageRequest(BaseModel):
 class ChatTokenEventPayload(BaseModel):
     message_id: str
     token: str
+    conversation_id: str | None = None
 
 
 class ChatCitationEventPayload(BaseModel):

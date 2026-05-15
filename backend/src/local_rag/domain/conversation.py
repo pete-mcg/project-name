@@ -25,3 +25,18 @@ class Conversation:
     id: str
     created_at: datetime
     last_message_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ConversationSummary:
+    id: str
+    title: str
+    last_message_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ConversationDetail:
+    id: str
+    created_at: datetime
+    last_message_at: datetime
+    messages: list[PersistedMessage]

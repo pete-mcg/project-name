@@ -137,3 +137,168 @@ def test_sqlite_error_wrapped_as_repository_error(tmp_path: Path) -> None:
     repo = SqliteConversationRepository(connect=broken_connect)
     with pytest.raises(ConversationRepositoryError):
         repo.create_conversation(conversation_id="c1", now=datetime(2026, 5, 15, tzinfo=UTC))
+
+
+def test_AC_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp(
+    tmp_path: Path,
+) -> None:
+    repo, _ = _repo(tmp_path)
+    base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
+    long_question = " ".join(["Alpha"] * 30)
+
+    repo.create_conversation(conversation_id="old", now=base)
+    repo.append_user_message(
+        conversation_id="old",
+        message_id="old-u1",
+        content="  Old\n question   with spaces? ",
+        created_at=base + timedelta(minutes=1),
+    )
+    repo.create_conversation(conversation_id="new", now=base)
+    repo.append_user_message(
+        conversation_id="new",
+        message_id="new-u1",
+        content=long_question,
+        created_at=base + timedelta(minutes=3),
+    )
+    repo.create_conversation(conversation_id="middle", now=base)
+    repo.append_user_message(
+        conversation_id="middle",
+        message_id="middle-u1",
+        content="Middle?",
+        created_at=base + timedelta(minutes=2),
+    )
+    repo.create_conversation(conversation_id="assistant-only", now=base)
+    repo.append_assistant_message(
+        conversation_id="assistant-only",
+        message_id="assistant-only-a1",
+        content="No user question",
+        status="complete",
+        created_at=base + timedelta(minutes=4),
+        citations=[],
+    )
+
+    summaries = repo.list_conversations()
+
+    assert [item.id for item in summaries] == ["new", "middle", "old"]
+    assert summaries[0].last_message_at == base + timedelta(minutes=3)
+    assert summaries[0].title == f"{long_question[:77]}..."
+    assert len(summaries[0].title) == 80
+    assert summaries[2].title == "Old question with spaces?"
+
+
+def test_AC_003_002_002_get_conversation_returns_messages_and_citations_in_order(
+    tmp_path: Path,
+) -> None:
+    repo, _ = _repo(tmp_path)
+    base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
+
+    repo.create_conversation(conversation_id="c1", now=base)
+    repo.append_user_message(
+        conversation_id="c1",
+        message_id="u1",
+        content="First?",
+        created_at=base + timedelta(seconds=1),
+    )
+    repo.append_assistant_message(
+        conversation_id="c1",
+        message_id="a1",
+        content="Answer.",
+        status="complete",
+        created_at=base + timedelta(seconds=2),
+        citations=[
+            Citation(
+                source_filename="b.txt",
+                snippet="bravo",
+                source_path="/docs/b.txt",
+                chunk_id="b",
+                ordinal=2,
+            ),
+            Citation(
+                source_filename="a.txt",
+                snippet="alpha",
+                source_path="/docs/a.txt",
+                chunk_id="a",
+                ordinal=1,
+            ),
+        ],
+    )
+    repo.append_user_message(
+        conversation_id="c1",
+        message_id="u2",
+        content="Follow?",
+        created_at=base + timedelta(seconds=3),
+    )
+
+    detail = repo.get_conversation(conversation_id="c1")
+
+    assert detail is not None
+    assert detail.id == "c1"
+    assert [message.id for message in detail.messages] == ["u1", "a1", "u2"]
+    assert [message.ordinal for message in detail.messages] == [0, 1, 2]
+    assert [citation.source_filename for citation in detail.messages[1].citations] == [
+        "b.txt",
+        "a.txt",
+    ]
+
+
+def test_get_conversation_missing_returns_none(tmp_path: Path) -> None:
+    repo, _ = _repo(tmp_path)
+
+    assert repo.get_conversation(conversation_id="missing") is None
+
+
+def test_AC_003_004_001_delete_conversation_removes_parent_messages_and_citations(
+    tmp_path: Path,
+) -> None:
+    repo, db_path = _repo(tmp_path)
+    base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
+
+    repo.create_conversation(conversation_id="delete-me", now=base)
+    repo.append_user_message(
+        conversation_id="delete-me",
+        message_id="delete-u1",
+        content="Delete?",
+        created_at=base,
+    )
+    repo.append_assistant_message(
+        conversation_id="delete-me",
+        message_id="delete-a1",
+        content="Yes.",
+        status="complete",
+        created_at=base,
+        citations=[
+            Citation(
+                source_filename="a.txt",
+                snippet="alpha",
+                source_path="/docs/a.txt",
+                chunk_id="a",
+                ordinal=1,
+            )
+        ],
+    )
+    repo.create_conversation(conversation_id="keep-me", now=base)
+    repo.append_user_message(
+        conversation_id="keep-me",
+        message_id="keep-u1",
+        content="Keep?",
+        created_at=base,
+    )
+
+    assert repo.delete_conversation(conversation_id="delete-me") is True
+
+    conn = connect(db_path)
+    try:
+        conversations = conn.execute("SELECT id FROM conversations ORDER BY id").fetchall()
+        messages = conn.execute("SELECT id FROM messages ORDER BY id").fetchall()
+        citations = conn.execute("SELECT message_id FROM citations").fetchall()
+    finally:
+        conn.close()
+    assert [row["id"] for row in conversations] == ["keep-me"]
+    assert [row["id"] for row in messages] == ["keep-u1"]
+    assert citations == []
+
+
+def test_delete_conversation_missing_returns_false(tmp_path: Path) -> None:
+    repo, _ = _repo(tmp_path)
+
+    assert repo.delete_conversation(conversation_id="missing") is False

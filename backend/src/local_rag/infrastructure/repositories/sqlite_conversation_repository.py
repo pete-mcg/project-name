@@ -3,12 +3,20 @@ from collections.abc import Callable
 from datetime import datetime
 
 from local_rag.application.ports.conversation_repository import (
+    ConversationCorruptError,
     ConversationRepositoryError,
 )
 from local_rag.domain.citation import Citation
-from local_rag.domain.conversation import MessageStatus
+from local_rag.domain.conversation import (
+    ConversationDetail,
+    ConversationSummary,
+    MessageRole,
+    MessageStatus,
+    PersistedMessage,
+)
 
 ConnectionFactory = Callable[[], sqlite3.Connection]
+TITLE_LIMIT = 80
 
 
 class SqliteConversationRepository:
@@ -86,6 +94,122 @@ class SqliteConversationRepository:
             ) from exc
         return row is not None
 
+    def list_conversations(self) -> list[ConversationSummary]:
+        try:
+            conn = self._connect()
+            try:
+                rows = conn.execute(
+                    """
+                    SELECT c.id, m.content AS title_source, c.last_message_at
+                    FROM conversations c
+                    JOIN messages m
+                      ON m.id = (
+                        SELECT first_user.id
+                        FROM messages first_user
+                        WHERE first_user.conversation_id = c.id
+                          AND first_user.role = 'user'
+                        ORDER BY first_user.ordinal ASC
+                        LIMIT 1
+                      )
+                    ORDER BY c.last_message_at DESC
+                    """
+                ).fetchall()
+            finally:
+                conn.close()
+            return [
+                ConversationSummary(
+                    id=row["id"],
+                    title=_conversation_title(row["title_source"]),
+                    last_message_at=datetime.fromisoformat(row["last_message_at"]),
+                )
+                for row in rows
+            ]
+        except (sqlite3.Error, ValueError) as exc:
+            raise ConversationRepositoryError("Failed to list conversations") from exc
+
+    def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None:
+        try:
+            conn = self._connect()
+            try:
+                conversation_row = conn.execute(
+                    "SELECT id, created_at, last_message_at FROM conversations WHERE id = ?",
+                    (conversation_id,),
+                ).fetchone()
+                if conversation_row is None:
+                    return None
+                message_rows = conn.execute(
+                    "SELECT id, conversation_id, role, content, created_at, status, ordinal "
+                    "FROM messages WHERE conversation_id = ? ORDER BY ordinal ASC",
+                    (conversation_id,),
+                ).fetchall()
+                message_ids = [row["id"] for row in message_rows]
+                citations_by_message = {message_id: [] for message_id in message_ids}
+                if message_ids:
+                    placeholders = ",".join("?" for _ in message_ids)
+                    citation_rows = conn.execute(
+                        "SELECT message_id, source_filename, snippet, source_path, chunk_id, "
+                        f"ordinal FROM citations WHERE message_id IN ({placeholders}) "
+                        "ORDER BY citation_index ASC",
+                        message_ids,
+                    ).fetchall()
+                    for row in citation_rows:
+                        citations_by_message[row["message_id"]].append(
+                            Citation(
+                                source_filename=row["source_filename"],
+                                snippet=row["snippet"],
+                                source_path=row["source_path"],
+                                chunk_id=row["chunk_id"],
+                                ordinal=row["ordinal"],
+                            )
+                        )
+            finally:
+                conn.close()
+            return ConversationDetail(
+                id=conversation_row["id"],
+                created_at=datetime.fromisoformat(conversation_row["created_at"]),
+                last_message_at=datetime.fromisoformat(conversation_row["last_message_at"]),
+                messages=[
+                    PersistedMessage(
+                        id=row["id"],
+                        conversation_id=row["conversation_id"],
+                        role=_parse_role(row["role"]),
+                        content=row["content"],
+                        created_at=datetime.fromisoformat(row["created_at"]),
+                        status=_parse_status(row["status"]),
+                        ordinal=row["ordinal"],
+                        citations=list(citations_by_message[row["id"]]),
+                    )
+                    for row in message_rows
+                ],
+            )
+        except ConversationCorruptError:
+            raise
+        except sqlite3.Error as exc:
+            raise ConversationRepositoryError(
+                f"Failed to get conversation {conversation_id!r}"
+            ) from exc
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ConversationCorruptError(
+                f"Conversation {conversation_id!r} cannot be loaded"
+            ) from exc
+
+    def delete_conversation(self, *, conversation_id: str) -> bool:
+        try:
+            conn = self._connect()
+            try:
+                with conn:
+                    result = conn.execute(
+                        "DELETE FROM conversations WHERE id = ?",
+                        (conversation_id,),
+                    )
+            finally:
+                conn.close()
+        except sqlite3.Error as exc:
+            raise ConversationRepositoryError(
+                f"Failed to delete conversation {conversation_id!r}"
+            ) from exc
+        return result.rowcount > 0
+
     def _append_message(
         self,
         *,
@@ -147,3 +271,24 @@ class SqliteConversationRepository:
             raise ConversationRepositoryError(
                 f"Failed to append {role} message to conversation {conversation_id!r}"
             ) from exc
+
+
+def _conversation_title(content: str) -> str:
+    normalized = " ".join(content.split())
+    if normalized == "":
+        return "(untitled)"
+    if len(normalized) > TITLE_LIMIT:
+        return f"{normalized[: TITLE_LIMIT - 3]}..."
+    return normalized
+
+
+def _parse_role(value: str) -> MessageRole:
+    if value not in {"user", "assistant"}:
+        raise ConversationCorruptError(f"Invalid message role {value!r}")
+    return value  # type: ignore[return-value]
+
+
+def _parse_status(value: str) -> MessageStatus:
+    if value not in {"complete", "stopped", "errored"}:
+        raise ConversationCorruptError(f"Invalid message status {value!r}")
+    return value  # type: ignore[return-value]
