@@ -24,37 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 - T3.1 - Agent Session 23
-
-## What was done
-- **Migration 0004** - `conversations`, `messages`, `citations` tables. Messages `status` CHECK (`complete`/`stopped`/`errored`), `ordinal` for stable order. FK cascade for T3.2 delete.
-- **Domain** - `domain/conversation.py` with `Conversation` + `PersistedMessage` (frozen, slots).
-- **Port** - `application/ports/conversation_repository.py` defines `ConversationRepositoryPort` + `ConversationRepositoryError`.
-- **Adapter** - `infrastructure/repositories/sqlite_conversation_repository.py`. Per-call `connect()`, `with conn:` tx, wrap all `sqlite3.Error` as `ConversationRepositoryError` (incl. connect failure).
-- **Service** - `application/services/chat_persistence.py`. `ChatPersistenceSession` lazy-creates conv on first user save, `_disabled` flag flips on first failure (single warning contract).
-- **Wiring** - `app.state.clock = SystemClock()` in lifespan. `deps.get_chat_persistence_factory` returns `(conversation_id|None) -> ChatPersistenceSession`.
-- **Route** - `create_chat_message` opens session + saves user msg before stream. `_stream_chat` emits `warning saving_unavailable` first if disabled, accumulates `partial_answer`, persists assistant on each terminal branch (`complete` / `stopped` / `errored`).
-- **Schema** - `ChatWarningEventPayload` added.
-- **Tests** - 5 unit (`test_chat_persistence`), 5 integration (`test_sqlite_conversation_repository`), 4 new in `test_chat_api` (AC-003-001-001/002/002-existing/003), 1 contract (warning SSE).
-
-## Key decisions
-- **`session` kwarg optional on `_stream_chat`** - default `None`. Preserves existing stop test which calls `_stream_chat` directly without going through DI. Route always passes a real session.
-- **Wrap connect-level errors too** - adapter try wraps both `_connect()` and the body so a broken connect surfaces as `ConversationRepositoryError`, not raw `sqlite3.Error`.
-- **`UPDATE conversations rowcount == 0` raises IntegrityError** - protects against append-to-missing-conversation when FK enforcement timing varies; FK violation usually fires first anyway.
-- **`citation_index` 1-based** - matches existing SSE order from T2.5.
-- **No `conversation_id` returned to client yet** - T3.2/T3.3 will surface it. T3.1 test discovers id via SQL.
-- **Schema diverged from plan slightly** - added `source_path`, `chunk_id` columns on citations (mirror `Citation` entity). Plan only listed `source_filename`, `snippet`, `ordinal`. Extra columns needed so T3.3 UI can render same citation shape as live stream.
-
-## Handover notes
-- Verify: `uv run pytest` 141/141 green, `uv run ruff check src tests` clean, `uv run ruff format --check src tests` clean. No frontend changes.
-- **Manual smoke passed** - Rebuilt stale backend image first with `docker compose -f docker/docker-compose.yml up -d --build` because plain `task up` reused old image without T3.1 tables. Existing `/docs/sample` folder + 2 indexed docs used. POST `/api/chat/messages` via frontend proxy with `"What does alpha mean in finance?"` streamed tokens, citation for `alpha.txt`, and `done complete`. Then `task down` -> `task up` -> DB query showed persisted rows: `(0, user, complete, question)` + `(1, assistant, complete, answer)` and citation row `(1, alpha.txt, snippet)`.
-- **DB query gotcha** - backend image has no `sqlite3` CLI. Use Python stdlib inside container instead: `docker compose -f docker/docker-compose.yml exec backend python -c "... sqlite3.connect('/data/app.db') ..."`.
-- **Frontend contract** - `frontend/src/shared/api/chat.ts` already parses `warning` events from T2.4. No code change in T3.1. T3.3 owns the banner UI.
-- **T3.2 next** - extend port with `list` / `get_detail` / `delete`. New tables already FK-cascade. `citation_index` provides stable ordering for the detail endpoint.
-- **Existing-conversation append test gotcha** - route does not return `conversation_id` yet; test had to read it from SQLite. T3.2 should add it to the response shape so frontend can chain turns.
-
----
-
 # 2026-05-15 - T3.2 - Agent Session 24
 
 ## What was done
