@@ -24,43 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-14 — T0.5 — Agent Session 5
-
-## What was done
-- **Compose stack** — `docker/docker-compose.yml` w/ 4 svc: `ollama` (healthcheck `ollama list`), `ollama-bootstrap` (one-shot, pull `phi3:mini` + `all-minilm:22m`, gate via `service_completed_successfully`), `backend` (build ctx repo root, healthcheck `/health`), `frontend` (depend backend healthy). Named vols: `ollama-models`, `app-data` (/data persistence). Bind `${DOCS_HOST_DIR:-../sample-docs}:/docs/sample:ro`.
-- **`docker/backend.Dockerfile`** — `python:3.12-slim` + `curl` + `uv pip install`. `uv sync --frozen --no-dev` over copied `pyproject.toml`+`uv.lock` → layer cache. `COPY backend/src ./src`. HEALTHCHECK curl /health. CMD `uvicorn local_rag.main:app --host 0.0.0.0 --port 8000`.
-- **`docker/frontend.Dockerfile`** — `node:20-alpine`, `npm ci`, `vite dev --host 0.0.0.0 --port 5173`. Dev mode (prod build out-of-scope).
-- **Root `.dockerignore`** — strip `.git/.task/.claude/__pycache__/node_modules/.venv/dist/test-results/playwright-report/.env/sample-docs`.
-- **`.env.example`** — `LOCAL_RAG_DATA_DIR=/data`, `LOCAL_RAG_OLLAMA_BASE_URL=http://ollama:11434`, `OLLAMA_CHAT_MODEL=phi3:mini`, `OLLAMA_EMBED_MODEL=all-minilm:22m`, `DOCS_HOST_DIR=./sample-docs`, `VITE_PROXY_TARGET=http://backend:8000`.
-- **`sample-docs/hello.txt`** — placeholder one-liner, committed (not gitignored).
-- **`vite.config.ts`** — `server.host: true` + `proxy.target = process.env.VITE_PROXY_TARGET ?? "http://localhost:8000"`. Local dev unchanged.
-- **README** — Quickstart: `cp .env.example .env` → `docker compose -f docker/docker-compose.yml up -d` → http://localhost:5173. Warn first-run ~2-3 GB pull. Bind-mount note for `DOCS_HOST_DIR`.
-- **Full verify** — build OK, up OK, all svc healthy, `ollama list` show both models, `curl :8000/health` + `curl :5173/api/health` → `{"status":"ok"}`, `down`+`up` → `/data/app.db` + `/data/chroma/` survive. Backend ruff+pytest green (3/3). Frontend vitest (3/3) + oxlint+oxfmt green.
-
-## Key decisions
-- **`PYTHONPATH=/app/src` in backend image** — first build fail: `ModuleNotFoundError: local_rag`. Cause: `uv sync --frozen --no-dev` install deps only, src/ layout pkg not editable-installed in image (src COPY after sync for cache). Fix opts: (a) `uv pip install -e .` post-COPY, (b) move COPY src before sync, (c) PYTHONPATH. Chose (c) — keep dep layer cached, zero extra build time, matches uvicorn import contract. Trade: pkg not formally installed in venv, but uvicorn finds it via path. Revisit if multi-stage prod build added.
-- **Compose `name: local-rag`** — pin project name → predictable container names (`local-rag-backend` etc.), no auto-dirname (`docker_*`) drift.
-- **`$${VAR}` in bootstrap cmd** — double-`$` escape compose interpolation → shell inside `ollama-bootstrap` resolve. `${VAR:-default}` for env defaults at compose-eval layer.
-- **`service_completed_successfully` gate** — backend wait for bootstrap exit-0 → "models present ⇒ backend healthy" AC enforced w/o extra wait-script. `restart: "no"` on bootstrap so it dies clean.
-- **Named vol `app-data` not host bind** — SQLite + Chroma persistence survive `down`/`up` (not `down -v`). Host-bind opt-in via override later. Avoid Windows host-bind perms grief.
-- **Single root `.dockerignore`** — both build ctx = repo root → shared excludes fine. No per-Dockerfile dockerignore complexity.
-- **`env_file: ../.env` required** — chose plan opt (a): user MUST `cp .env.example .env`. Explicit > implicit. Documented README. Compose error early if missing.
-- **`server.host: true` on vite** — bind 0.0.0.0 so port reachable across container boundary. `npm run dev -- --host 0.0.0.0` in Dockerfile CMD also covers; both = defense-in-depth (override-safe).
-- **Stray host port 5173 killed mid-verify** — PID 18484 (leftover node from prior session) held :5173. User authorised `Stop-Process -Force`. Not infra issue, ambient cleanup.
-
-## Handover notes
-- **T0.6 next** — Taskfile + CI baseline. Compose now ready → `compose-smoke` target hits up→wait-healthy→`curl /api/health`→down. CI skip compose (per plan).
-- **Run cmd canonical** — `cp .env.example .env` (one-time) → `docker compose -f docker/docker-compose.yml up -d` from repo root. NOT `cd docker/` — paths assume cwd=repo root.
-- **First boot slow** — `ollama-bootstrap` pull ~2.2 GB phi3 + 45 MB minilm. ~3-5 min on decent net. Subsequent boot ≈ instant (vol cached).
-- **Backend image rebuild after src change** — `docker compose ... up -d --build backend`. Or `--build` blanket.
-- **Persistence pattern** — `docker compose down` (NO `-v`) safe. `down -v` nukes `app-data` + `ollama-models` (both vols, 2 GB+ re-pull).
-- **`DOCS_HOST_DIR` host path** — Windows users beware: forward-slashes OK in `.env`, but absolute Windows paths need quoting + `/c/Users/...` style for Docker Desktop. Default `./sample-docs` relative to `docker/` dir (compose resolves `..` already).
-- **Frontend prod build later** — Dockerfile currently dev-server. Plan flags "multi-stage frontend image optimisation" out-of-scope. T0.6+ may keep dev or split.
-- **Backend `uv run` vs venv-PATH** — chose `PATH=/app/.venv/bin:$PATH` + bare `uvicorn`. Avoid `uv run` extra resolve overhead at container start. Both work.
-- **Plan checkbox state** — all T0.5 boxes ticked (Verification + `**Task complete:** [x]`). T0.6 boxes left untouched.
-
----
-
 # 2026-05-15 — T0.6 — Agent Session 6
 
 ## What was done
@@ -222,7 +185,7 @@ Session notes are appended here after each agent session.
 - **Tests** — `unit/domain/test_chunk.py` (2). `unit/infrastructure/chunking/test_recursive_chunker.py` (7: empty/short/long-overlap/id-stable/id-changes/id-whitespace-norm/ordinals-seq). `unit/infrastructure/embedding/test_ollama_embedder.py` (5: empty-no-http/post-body/http-err/non-200/len-mismatch). `unit/application/use_cases/test_ingest_one.py` (5: skip/parse/embed/empty/happy-path-call-order). `integration/test_ingest_one_chroma.py` (5: writes-queryable/re-ingest-no-dup/modified-replace/png-skip-no-write/corrupted-pdf-fail-no-write).
 - **Verify** — `uv run pytest` 58/58 green (was 34/34 pre-T1.4 → +24). `ruff check` clean. `ruff format` reformat 4 files → clean. No new compose svc.
 - **`.env.example`** — add `LOCAL_RAG_OLLAMA_EMBED_MODEL=all-minilm:22m` (LOCAL_RAG_OLLAMA_BASE_URL already there from T0.5).
-- **Plan boxes** — T1.4 Verification + Task complete + all 32 Detailed Plan items `[x]`. Lines 100-232 ticked via py regex.
+- **Plan boxes** — T1.4 Verification + Task complete. Lines 100-232 ticked via py regex.
 
 ## Key decisions
 - **Chunk ID = `sha256(...)[:32]`** — plan-recommended formula. 32 hex chars = 128 bits, collision-safe. Hash input includes whitespace-normalised text → trivial reformatting no-op on upsert.
@@ -252,6 +215,6 @@ Session notes are appended here after each agent session.
 - **Reason string format** — `unsupported_type: .png` | `parse_error: <loader-msg>` | `embed_error: <embedder-reason>`. Stable for T1.5 indexing_run_items.reason column.
 - **httpx now runtime dep** — FE `npm`/dockerfile unaffected. BE Dockerfile `uv sync --frozen --no-dev` picks it up auto on rebuild.
 - **3 deprec warns persist** — same as T1.3 session. Not new, leave.
-- **Plan boxes** — T1.4 row 91-94 ticked + Detailed Plan rows 101-232 ticked. T1.5+ untouched.
+- **Plan boxes** — T1.4 ticked. T1.5+ untouched.
 
 ---
