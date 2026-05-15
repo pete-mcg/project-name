@@ -1,0 +1,125 @@
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from local_rag.application.ports.conversation_repository import (
+    ConversationRepositoryError,
+)
+from local_rag.application.services.chat_persistence import open_session
+from local_rag.domain.citation import Citation
+
+
+@dataclass
+class FakeClock:
+    moment: datetime = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
+
+    def now(self) -> datetime:
+        return self.moment
+
+
+@dataclass
+class FakeRepo:
+    create_calls: list[tuple[str, datetime]] = field(default_factory=list)
+    user_calls: list[dict] = field(default_factory=list)
+    assistant_calls: list[dict] = field(default_factory=list)
+    fail_on_user: bool = False
+    fail_on_assistant: bool = False
+    fail_on_create: bool = False
+
+    def create_conversation(self, *, conversation_id: str, now: datetime) -> None:
+        if self.fail_on_create:
+            raise ConversationRepositoryError("boom")
+        self.create_calls.append((conversation_id, now))
+
+    def append_user_message(self, **kwargs) -> None:
+        if self.fail_on_user:
+            raise ConversationRepositoryError("boom")
+        self.user_calls.append(kwargs)
+
+    def append_assistant_message(self, **kwargs) -> None:
+        if self.fail_on_assistant:
+            raise ConversationRepositoryError("boom")
+        self.assistant_calls.append(kwargs)
+
+    def conversation_exists(self, *, conversation_id: str) -> bool:
+        return any(cid == conversation_id for cid, _ in self.create_calls)
+
+
+def test_open_session_without_id_generates_id_and_lazy_creates_on_first_save() -> None:
+    repo = FakeRepo()
+    clock = FakeClock()
+
+    session = open_session(repository=repo, clock=clock, conversation_id=None)
+
+    assert session.conversation_id  # generated
+    assert repo.create_calls == []
+    session.save_user_message(message_id="m1", content="Hi")
+    assert len(repo.create_calls) == 1
+    assert repo.create_calls[0][0] == session.conversation_id
+    assert repo.user_calls[0]["message_id"] == "m1"
+
+
+def test_open_session_with_existing_id_skips_create_conversation() -> None:
+    repo = FakeRepo()
+    session = open_session(repository=repo, clock=FakeClock(), conversation_id="conv-existing")
+
+    session.save_user_message(message_id="m1", content="Hi")
+
+    assert repo.create_calls == []
+    assert repo.user_calls[0]["conversation_id"] == "conv-existing"
+
+
+def test_save_user_message_failure_disables_session_and_no_assistant_save() -> None:
+    repo = FakeRepo(fail_on_create=True)
+    session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
+
+    session.save_user_message(message_id="m1", content="Hi")
+    assert session.saving_unavailable is True
+
+    session.save_assistant_message(message_id="m2", content="ok", status="complete", citations=[])
+    assert repo.assistant_calls == []
+    assert repo.user_calls == []
+
+
+def test_assistant_failure_disables_subsequent_calls() -> None:
+    repo = FakeRepo(fail_on_assistant=True)
+    session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
+
+    session.save_user_message(message_id="u1", content="Hi")
+    assert session.saving_unavailable is False
+    session.save_assistant_message(
+        message_id="a1", content="reply", status="complete", citations=[]
+    )
+    assert session.saving_unavailable is True
+    session.save_assistant_message(
+        message_id="a2", content="reply2", status="complete", citations=[]
+    )
+    assert len(repo.assistant_calls) == 0  # raised before recording
+
+
+def test_assistant_status_and_citations_passthrough() -> None:
+    repo = FakeRepo()
+    session = open_session(repository=repo, clock=FakeClock(), conversation_id="c1")
+    citations = [
+        Citation(
+            source_filename="a.txt",
+            snippet="alpha",
+            source_path="/d/a.txt",
+            chunk_id="c1",
+            ordinal=1,
+        ),
+        Citation(
+            source_filename="b.txt",
+            snippet="bravo",
+            source_path="/d/b.txt",
+            chunk_id="c2",
+            ordinal=2,
+        ),
+    ]
+    for status in ("complete", "stopped", "errored"):
+        session.save_assistant_message(
+            message_id=f"a-{status}", content=status, status=status, citations=citations
+        )
+
+    statuses = [call["status"] for call in repo.assistant_calls]
+    assert statuses == ["complete", "stopped", "errored"]
+    assert repo.assistant_calls[0]["citations"] == citations

@@ -38,3 +38,8 @@ class ChatErrorEventPayload(BaseModel):
 class ChatDoneEventPayload(BaseModel):
     message_id: str
     status: Literal["complete", "stopped"]
+
+
+class ChatWarningEventPayload(BaseModel):
+    code: str
+    message: str

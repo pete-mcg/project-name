@@ -6,8 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
 
 from local_rag.api.deps import (
+    ChatPersistenceFactory,
     get_answer_question,
     get_chat_cancellation_registry,
+    get_chat_persistence_factory,
     get_indexing_scheduler,
     get_queryable_document_count,
 )
@@ -17,11 +19,13 @@ from local_rag.api.schemas.chat import (
     ChatErrorEventPayload,
     ChatMessageRequest,
     ChatTokenEventPayload,
+    ChatWarningEventPayload,
 )
 from local_rag.api.sse import format_sse
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
+from local_rag.application.services.chat_persistence import ChatPersistenceSession
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion, ChatMessage
 
@@ -34,6 +38,10 @@ ChatCancellationRegistryDep = Annotated[
 ]
 IndexingSchedulerDep = Annotated[IndexingScheduler, Depends(get_indexing_scheduler)]
 QueryableDocumentCountDep = Annotated[int, Depends(get_queryable_document_count)]
+ChatPersistenceFactoryDep = Annotated[
+    ChatPersistenceFactory,
+    Depends(get_chat_persistence_factory),
+]
 
 
 @router.post("/messages")
@@ -43,6 +51,7 @@ def create_chat_message(
     registry: ChatCancellationRegistryDep,
     scheduler: IndexingSchedulerDep,
     queryable_document_count: QueryableDocumentCountDep,
+    persistence_factory: ChatPersistenceFactoryDep,
 ) -> StreamingResponse:
     if not payload.question.strip():
         raise HTTPException(
@@ -69,9 +78,14 @@ def create_chat_message(
         )
 
     message_id = uuid.uuid4().hex
+    user_message_id = uuid.uuid4().hex
     conversation_history = [
         ChatMessage(role=item.role, content=item.content) for item in payload.history
     ]
+
+    session = persistence_factory(payload.conversation_id)
+    session.save_user_message(message_id=user_message_id, content=payload.question)
+
     return StreamingResponse(
         _stream_chat(
             message_id=message_id,
@@ -79,6 +93,7 @@ def create_chat_message(
             conversation_history=conversation_history,
             answer_question=answer_question,
             registry=registry,
+            session=session,
         ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache"},
@@ -109,9 +124,19 @@ def _stream_chat(
     conversation_history: list[ChatMessage],
     answer_question: AnswerQuestion,
     registry: ChatCancellationRegistry,
+    session: ChatPersistenceSession | None = None,
 ) -> Iterator[str]:
     handle = registry.register(message_id)
+    partial_answer: list[str] = []
     try:
+        if session is not None and session.saving_unavailable:
+            yield format_sse(
+                "warning",
+                ChatWarningEventPayload(
+                    code="saving_unavailable",
+                    message="Saving is unavailable for this session.",
+                ),
+            )
         yield format_sse(
             "token",
             ChatTokenEventPayload(message_id=message_id, token=""),
@@ -121,6 +146,7 @@ def _stream_chat(
                 "done",
                 ChatDoneEventPayload(message_id=message_id, status="stopped"),
             )
+            _persist_assistant(session, message_id, partial_answer, "stopped", [])
             return
         try:
             result = answer_question(
@@ -137,10 +163,12 @@ def _stream_chat(
                     recoverable=False,
                 ),
             )
+            _persist_assistant(session, message_id, partial_answer, "errored", [])
             return
         for token in result.answer_tokens_stream:
             if handle.cancelled.is_set():
                 break
+            partial_answer.append(token)
             yield format_sse(
                 "token",
                 ChatTokenEventPayload(message_id=message_id, token=token),
@@ -152,6 +180,7 @@ def _stream_chat(
                 "done",
                 ChatDoneEventPayload(message_id=message_id, status="stopped"),
             )
+            _persist_assistant(session, message_id, partial_answer, "stopped", [])
             return
         for citation in result.citations:
             yield format_sse(
@@ -169,12 +198,14 @@ def _stream_chat(
             "done",
             ChatDoneEventPayload(message_id=message_id, status="complete"),
         )
+        _persist_assistant(session, message_id, partial_answer, "complete", list(result.citations))
     except ChatModelError:
         if handle.cancelled.is_set():
             yield format_sse(
                 "done",
                 ChatDoneEventPayload(message_id=message_id, status="stopped"),
             )
+            _persist_assistant(session, message_id, partial_answer, "stopped", [])
             return
         yield format_sse(
             "error",
@@ -184,5 +215,23 @@ def _stream_chat(
                 recoverable=True,
             ),
         )
+        _persist_assistant(session, message_id, partial_answer, "errored", [])
     finally:
         registry.unregister(message_id)
+
+
+def _persist_assistant(
+    session: ChatPersistenceSession | None,
+    message_id: str,
+    partial_answer: list[str],
+    status: str,
+    citations: list,
+) -> None:
+    if session is None:
+        return
+    session.save_assistant_message(
+        message_id=message_id,
+        content="".join(partial_answer),
+        status=status,  # type: ignore[arg-type]
+        citations=citations,
+    )

@@ -52,6 +52,7 @@ def create_app(
         app.state.settings = settings
         app.state.vector_store = vector_store
         app.state.chat_cancellation_registry = ChatCancellationRegistry()
+        app.state.clock = SystemClock()
 
         folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
         run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))

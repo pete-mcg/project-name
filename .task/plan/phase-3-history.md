@@ -33,10 +33,10 @@
     - Stopped stream persists the partial assistant message with status=`stopped`.
     - Simulated write-failure (read-only DB file) produces the `saving_unavailable` warning event and the stream still completes from the model's side.
 - **Verification:**
-  - [ ] Tests green
+  - [x] Tests green
   - [ ] Manual: chat, restart compose, see the row in SQLite
 - **Out of scope:** UI (T3.3 onward).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T3.1 — Detailed Plan
 
@@ -109,7 +109,7 @@ Notes:
 - `messages.ordinal` = per-conversation 0-based sequence, enables T3.2 list ordering without timestamp ties.
 - `citations.citation_index` = 1-based stream order, matches existing event order.
 - `ON DELETE CASCADE` aligns with T3.2 transactional delete (`PRAGMA foreign_keys = ON` already enabled in `sqlite.py`).
-- [ ] Step 1 done.
+- [x] Step 1 done.
 
 ---
 
@@ -148,7 +148,7 @@ class Conversation:
 ```
 
 No I/O, no framework imports. Pure Python.
-- [ ] Step 2 done.
+- [x] Step 2 done.
 
 ---
 
@@ -195,7 +195,7 @@ class ConversationRepositoryPort(Protocol):
 ```
 
 `append_*` MUST raise `ConversationRepositoryError` on any failure so the API can convert it into the `saving_unavailable` warning. Adapters MUST update `conversations.last_message_at` to the new message's `created_at` in the same transaction. T3.2 will extend with `list` / `get_detail` / `delete` — not in T3.1.
-- [ ] Step 3 done.
+- [x] Step 3 done.
 
 ---
 
@@ -208,7 +208,7 @@ Behaviour:
 - `append_user_message`: single tx — compute `ordinal = COALESCE(MAX(ordinal)+1, 0)` over `messages` for that conversation; INSERT message; `UPDATE conversations SET last_message_at = ?`.
 - `append_assistant_message`: same shape plus citation INSERTs with `citation_index` from input list order (1-based).
 - All methods wrap sqlite errors: `except sqlite3.Error as exc: raise ConversationRepositoryError(...) from exc`. Always `conn.close()` in `finally`.
-- [ ] Step 4 done.
+- [x] Step 4 done.
 
 ---
 
@@ -297,7 +297,7 @@ def open_session(
 ```
 
 Why: AC-003-001-002 lazy-create lives in `save_user_message`; AC-003-001-003 single-warning semantics lives in `_disabled` flag. API only checks `session.saving_unavailable` to decide whether to emit the warning event.
-- [ ] Step 5 done.
+- [x] Step 5 done.
 
 ---
 
@@ -315,7 +315,7 @@ class ClockPort(Protocol):
 ```
 
 `SystemClock` in `infrastructure/clock.py` already satisfies it structurally. DIP intact.
-- [ ] Step 6 done.
+- [x] Step 6 done.
 
 ---
 
@@ -369,7 +369,7 @@ Route changes (`api/chat.py`):
 - `finally`: existing `registry.unregister(message_id)` stays.
 
 Out of scope here: returning the new `conversation_id` to the client. Deferred to T3.2 / T3.3.
-- [ ] Step 7 done.
+- [x] Step 7 done.
 
 ---
 
@@ -398,26 +398,26 @@ Integration — extend `backend/tests/integration/test_chat_api.py`:
   - No further `warning` event in the same stream.
 
 Contract — `backend/tests/integration/contracts/test_sse_events.py`: add a `warning` event assertion that validates against `ChatWarningEventPayload` and uses `code: "saving_unavailable"` per §8.
-- [ ] Step 8 done.
+- [x] Step 8 done.
 
 ---
 
 **Step 9 — Frontend contract sanity check**
 
 Verify `frontend/src/shared/api/chat.ts` already parses `warning` events from Phase 2 (per T2.4 PROGRESS). No frontend code change in T3.1 — banner UI is T3.3. Document the contract addition in PROGRESS for the T3.3 agent.
-- [ ] Step 9 done.
+- [x] Step 9 done.
 
 ---
 
 **Step 10 — Verification**
 
-- [ ] `uv run pytest` green (new unit + integration tests pass; existing 126 still pass).
-- [ ] `uv run ruff check src tests` clean.
-- [ ] `uv run ruff format --check src tests` clean.
+- [x] `uv run pytest` green (new unit + integration tests pass; existing 126 still pass).
+- [x] `uv run ruff check src tests` clean.
+- [x] `uv run ruff format --check src tests` clean.
 - [ ] Manual: `task up`, ask a question, `task down`, `task up`, then `sqlite3 /data/app.db 'SELECT id, role, status, content FROM messages;'` shows the persisted Q+A; `task down`.
-- [ ] `npm test` not required (no frontend changes).
-- [ ] Tick the two boxes under "Verification" in T3.1 + "Task complete".
-- [ ] Append a caveman PROGRESS note per the template.
+- [x] `npm test` not required (no frontend changes).
+- [x] Tick the two boxes under "Verification" in T3.1 + "Task complete".
+- [x] Append a caveman PROGRESS note per the template.
 
 ---
 

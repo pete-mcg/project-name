@@ -59,6 +59,21 @@ def test_question_too_large_is_valid_chat_error_event_payload() -> None:
     assert '"recoverable":false' in rendered
 
 
+def test_warning_sse_event_format_uses_compact_json() -> None:
+    from local_rag.api.schemas.chat import ChatWarningEventPayload
+
+    payload = ChatWarningEventPayload(
+        code="saving_unavailable",
+        message="Saving is unavailable for this session.",
+    )
+
+    rendered = format_sse("warning", payload)
+    assert rendered == (
+        'event: warning\ndata: {"code":"saving_unavailable",'
+        '"message":"Saving is unavailable for this session."}\n\n'
+    )
+
+
 def test_done_sse_event_format_uses_compact_json() -> None:
     assert format_sse("done", {"message_id": "m1", "status": "complete"}) == (
         'event: done\ndata: {"message_id":"m1","status":"complete"}\n\n'

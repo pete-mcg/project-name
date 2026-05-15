@@ -399,6 +399,178 @@ async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
     assert fake.calls == ["Hi?"]
 
 
+async def test_AC_003_001_001_round_trip_persists_user_assistant_citations(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(
+        tokens=["Hel", "lo"],
+        citations=[
+            Citation(
+                source_filename="notes.txt",
+                snippet="hello source",
+                source_path="/docs/notes.txt",
+                chunk_id="chunk-1",
+                ordinal=1,
+            )
+        ],
+    )
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        sqlite_path = app.state.settings.sqlite_path
+
+    import sqlite3
+
+    conn = sqlite3.connect(sqlite_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        conversations = conn.execute("SELECT id FROM conversations").fetchall()
+        messages = conn.execute(
+            "SELECT role, content, status, ordinal FROM messages ORDER BY ordinal"
+        ).fetchall()
+        citations = conn.execute("SELECT source_filename FROM citations").fetchall()
+    finally:
+        conn.close()
+
+    assert response.status_code == 200
+    assert events[-1][0] == "done"
+    assert len(conversations) == 1
+    assert [(r["role"], r["content"], r["status"], r["ordinal"]) for r in messages] == [
+        ("user", "Hi?", "complete", 0),
+        ("assistant", "Hello", "complete", 1),
+    ]
+    assert [r["source_filename"] for r in citations] == ["notes.txt"]
+
+
+async def test_AC_003_001_002_empty_session_writes_no_row(tmp_path: Path) -> None:
+    fake = FakeAnswerQuestion(tokens=["unused"])
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        await client.post("/chat/messages", json={"question": "", "history": []})
+        sqlite_path = app.state.settings.sqlite_path
+
+    import sqlite3
+
+    conn = sqlite3.connect(sqlite_path)
+    try:
+        row = conn.execute("SELECT COUNT(*) FROM conversations").fetchone()
+    finally:
+        conn.close()
+    assert row[0] == 0
+
+
+async def test_AC_003_001_002_existing_conversation_only_appends(tmp_path: Path) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        sqlite_path = app.state.settings.sqlite_path
+        # First POST creates conversation.
+        first = await client.post("/chat/messages", json={"question": "Q1?", "history": []})
+        events1 = parse_sse_events(first.text)
+        # Discover conversation_id from DB (route does not yet return it; T3.2).
+        import sqlite3
+
+        conn = sqlite3.connect(sqlite_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            conv_row = conn.execute("SELECT id FROM conversations").fetchone()
+        finally:
+            conn.close()
+        conv_id = conv_row["id"]
+
+        # Second POST with existing conversation_id appends.
+        second = await client.post(
+            "/chat/messages",
+            json={"question": "Q2?", "history": [], "conversation_id": conv_id},
+        )
+        events2 = parse_sse_events(second.text)
+
+    conn = sqlite3.connect(sqlite_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        conversations = conn.execute("SELECT id FROM conversations").fetchall()
+        messages = conn.execute(
+            "SELECT role, ordinal, conversation_id FROM messages ORDER BY ordinal"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    assert events1[-1][0] == "done"
+    assert events2[-1][0] == "done"
+    assert len(conversations) == 1
+    assert [(r["role"], r["ordinal"]) for r in messages] == [
+        ("user", 0),
+        ("assistant", 1),
+        ("user", 2),
+        ("assistant", 3),
+    ]
+    assert all(r["conversation_id"] == conv_id for r in messages)
+
+
+async def test_AC_003_001_003_write_failure_emits_warning_and_stream_completes(
+    tmp_path: Path,
+) -> None:
+    from local_rag.api.deps import get_chat_persistence_factory
+    from local_rag.application.ports.conversation_repository import (
+        ConversationRepositoryError,
+    )
+
+    fake = FakeAnswerQuestion(
+        tokens=["ok"],
+        citations=[
+            Citation(
+                source_filename="x.txt",
+                snippet="s",
+                source_path="/d/x.txt",
+                chunk_id="c1",
+                ordinal=1,
+            )
+        ],
+    )
+
+    class FailingRepo:
+        def create_conversation(self, **_kwargs):
+            raise ConversationRepositoryError("ro")
+
+        def append_user_message(self, **_kwargs):
+            raise ConversationRepositoryError("ro")
+
+        def append_assistant_message(self, **_kwargs):
+            raise ConversationRepositoryError("ro")
+
+        def conversation_exists(self, **_kwargs):
+            return False
+
+    from local_rag.application.services.chat_persistence import open_session
+    from local_rag.infrastructure.clock import SystemClock
+
+    def failing_factory_provider():
+        repo = FailingRepo()
+        clock = SystemClock()
+
+        def factory(conversation_id):
+            return open_session(repository=repo, clock=clock, conversation_id=conversation_id)
+
+        return factory
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        app.dependency_overrides[get_chat_persistence_factory] = failing_factory_provider
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+
+    assert response.status_code == 200
+    assert events[0] == (
+        "warning",
+        {"code": "saving_unavailable", "message": "Saving is unavailable for this session."},
+    )
+    event_names = [name for name, _ in events]
+    assert event_names.count("warning") == 1
+    assert event_names[-1] == "done"
+    assert ("token", events[1][1]) == events[1]  # second event is token
+    assert any(name == "citation" for name, _ in events)
+
+
 async def test_non_empty_history_passes_roles_and_content_in_order(tmp_path: Path) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
