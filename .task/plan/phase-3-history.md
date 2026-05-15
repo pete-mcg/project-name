@@ -63,6 +63,209 @@
 - **Out of scope:** UI.
 - **Task complete:** [ ]
 
+#### T3.2 — Detailed Plan
+- [ ] **Re-read dependency surface before coding**
+  - Confirm T3.1 tables in `backend/src/local_rag/infrastructure/db/migrations/0004_create_conversations.sql` already support `ON DELETE CASCADE` from `conversations -> messages -> citations`.
+  - Confirm `ChatPersistenceSession.conversation_id` exists and can be exposed by the chat stream contract without adding a new persistence concept.
+  - Keep implementation backend-focused. Frontend work in this task is limited to shared API contract/client code required by conventions §6; no widgets/pages.
+
+- [ ] **Write failing repository integration tests first**
+  - Extend `backend/tests/integration/test_sqlite_conversation_repository.py`.
+  - Add `test_AC_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp`.
+    - Seed at least three conversations with interleaved `last_message_at` values.
+    - Include one conversation with only an assistant message or no first user message and assert it is not returned.
+    - Assert sort is `last_message_at DESC`.
+    - Assert title comes from first persisted user message, single-line normalized, truncated to `80` characters plus `...` when longer than 80. Document this exact limit in code or schema docstring.
+  - Add `test_AC_003_002_002_get_conversation_returns_messages_and_citations_in_order`.
+    - Seed user/assistant/user messages with nontrivial ordinals.
+    - Seed two citations on assistant message with different `citation_index`.
+    - Assert response domain objects preserve message ordinal and citation index order.
+  - Add `test_AC_003_004_001_delete_conversation_removes_parent_messages_and_citations`.
+    - Seed one conversation with messages/citations plus another untouched conversation.
+    - Call repository delete.
+    - Assert deleted conversation, messages, citations gone and other conversation remains.
+  - Add missing/error tests:
+    - `get_conversation("missing")` returns `None` or raises typed not-found outcome chosen below.
+    - Deleting missing conversation is idempotent 204 at API level, but repository should return `False` so route can choose 404 or 204 deliberately. Prefer 404 for missing resource.
+    - Corrupt persisted data path: insert invalid `role`/`status` by bypassing CHECK only if possible; otherwise create a repository fake at route level for API AC-003-002-004.
+
+- [ ] **Add domain read models**
+  - Update `backend/src/local_rag/domain/conversation.py`.
+  - Add frozen dataclasses:
+    ```py
+    @dataclass(frozen=True, slots=True)
+    class ConversationSummary:
+        id: str
+        title: str
+        last_message_at: datetime
+
+    @dataclass(frozen=True, slots=True)
+    class ConversationDetail:
+        id: str
+        created_at: datetime
+        last_message_at: datetime
+        messages: list[PersistedMessage]
+    ```
+  - Reuse existing `PersistedMessage` and `Citation`; do not introduce API-shaped domain objects.
+
+- [ ] **Extend repository port**
+  - Update `backend/src/local_rag/application/ports/conversation_repository.py`.
+  - Add:
+    ```py
+    def list_conversations(self) -> list[ConversationSummary]: ...
+    def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None: ...
+    def delete_conversation(self, *, conversation_id: str) -> bool: ...
+    ```
+  - Keep `ConversationRepositoryError` as the single storage failure type. Add `ConversationCorruptError(ConversationRepositoryError)` only if adapter needs to distinguish unreadable detail from generic storage failure at API level.
+
+- [ ] **Implement SQLite read/delete methods**
+  - Update `backend/src/local_rag/infrastructure/repositories/sqlite_conversation_repository.py`.
+  - Use one connection per method; always close in `finally`; wrap `sqlite3.Error`, `ValueError`, and invalid enum/date parsing in `ConversationRepositoryError` or `ConversationCorruptError`.
+  - `list_conversations()` SQL should:
+    - Join `conversations` to first user message by `MIN(messages.ordinal)` where `role='user'`.
+    - Exclude conversations with no user message.
+    - Return `id`, title source, `last_message_at`.
+    - Order by `conversations.last_message_at DESC`.
+  - Title helper:
+    - Normalize whitespace with `" ".join(content.split())`.
+    - If length `> 80`, return first `77` chars + `"..."`.
+    - Empty normalized title should become `"(untitled)"`, though empty questions should already be blocked.
+  - `get_conversation()` should:
+    - Query conversation row first; return `None` when missing.
+    - Query messages ordered by `ordinal ASC`.
+    - Query citations for all message ids ordered by `citation_index ASC`.
+    - Attach citations to matching assistant messages.
+    - Parse ISO timestamps with `datetime.fromisoformat`.
+  - `delete_conversation()` should:
+    - Run inside one transaction.
+    - `DELETE FROM conversations WHERE id = ?`.
+    - Return `rowcount > 0`.
+    - Rely on existing FK cascade; ensure `PRAGMA foreign_keys = ON` remains handled by shared `connect()`.
+
+- [ ] **Add application use cases**
+  - Create focused use cases under `backend/src/local_rag/application/use_cases/`:
+    - `list_conversations.py` with `ListConversations(repo)`.
+    - `get_conversation.py` with `GetConversation(repo)`.
+    - `delete_conversation.py` with `DeleteConversation(repo)`.
+  - These should be thin orchestration over the port, but keep API from depending directly on infrastructure.
+  - Unit-test only if they add branching; otherwise integration/API tests cover behavior.
+
+- [ ] **Write failing API tests**
+  - Create `backend/tests/integration/test_conversations_api.py`.
+  - Use `create_app(settings_override=_settings(tmp_path), embedder_override=object())` and seed SQLite through repository or direct SQL after lifespan starts.
+  - Add tests:
+    - `test_AC_003_002_001_get_conversations_lists_titles_and_latest_timestamps_sorted`.
+    - `test_AC_003_002_002_get_conversation_returns_full_messages_with_citations`.
+    - `test_AC_003_002_004_unreadable_conversation_returns_error_and_list_still_works`.
+      - Override dependency for `get_get_conversation` or repository provider with fake raising `ConversationRepositoryError("conversation cannot be loaded")` only for detail.
+      - Assert `GET /conversations/{id}` returns structured error with message containing `"conversation cannot be loaded"`.
+      - Assert `GET /conversations` still returns usable list.
+    - `test_AC_003_004_001_delete_conversation_removes_it`.
+    - `test_AC_003_004_003_delete_failure_returns_error_and_row_remains`.
+      - Override delete use case/repo with fake raising `ConversationRepositoryError("permission denied")`.
+  - Also update existing chat API test for T3.1 handover:
+    - First stream token payload should include `conversation_id` when persistence is available.
+    - When saving unavailable, no `conversation_id` is emitted or it is `null`; choose one and document it in schema. Prefer omit/`None` to avoid encouraging client persistence.
+
+- [ ] **Add Pydantic schemas**
+  - Create `backend/src/local_rag/api/schemas/conversations.py`.
+  - Define:
+    ```py
+    class ConversationSummaryResponse(BaseModel):
+        id: str
+        title: str
+        last_message_at: datetime
+
+    class ConversationCitationResponse(BaseModel):
+        source_filename: str
+        snippet: str
+        source_path: str
+        chunk_id: str
+        ordinal: int | None
+
+    class ConversationMessageResponse(BaseModel):
+        id: str
+        role: Literal["user", "assistant"]
+        content: str
+        created_at: datetime
+        status: Literal["complete", "stopped", "errored"]
+        citations: list[ConversationCitationResponse] = Field(default_factory=list)
+
+    class ConversationDetailResponse(BaseModel):
+        id: str
+        created_at: datetime
+        last_message_at: datetime
+        messages: list[ConversationMessageResponse]
+    ```
+  - Add shared error shape if existing routes do not already have one:
+    ```py
+    {"detail": {"code": "conversation_cannot_be_loaded", "message": "..."}}
+    {"detail": {"code": "conversation_delete_failed", "message": "..."}}
+    ```
+  - Update `ChatTokenEventPayload` in `backend/src/local_rag/api/schemas/chat.py` with `conversation_id: str | None = None`.
+
+- [ ] **Add API router and dependencies**
+  - Create `backend/src/local_rag/api/conversations.py` with `APIRouter(prefix="/conversations", tags=["conversations"])`.
+  - Add deps in `backend/src/local_rag/api/deps.py`:
+    - `get_conversation_repository(request)`.
+    - `get_list_conversations(request)`.
+    - `get_get_conversation(request)`.
+    - `get_delete_conversation(request)`.
+  - Register router in `backend/src/local_rag/main.py`.
+  - Endpoint behavior:
+    - `GET /conversations` -> `list[ConversationSummaryResponse]`, 200.
+    - `GET /conversations/{conversation_id}`:
+      - 200 with detail when found and readable.
+      - 404 with `{"code": "conversation_not_found"}` when absent.
+      - 500 with `{"code": "conversation_cannot_be_loaded"}` when repository read fails or detail is corrupt.
+    - `DELETE /conversations/{conversation_id}`:
+      - 204 when deleted.
+      - 404 when absent.
+      - 500 with `{"code": "conversation_delete_failed"}` on storage failure.
+  - Update `backend/src/local_rag/api/chat.py`:
+    - Include `conversation_id=session.conversation_id` in the initial empty `token` event only when `session is not None and not session.saving_unavailable`.
+    - Keep all later token event shapes valid with `conversation_id=None`.
+
+- [ ] **Update frontend shared API contract only**
+  - Add `frontend/src/shared/api/conversations.ts`.
+  - Define Zod schemas matching backend:
+    - `conversationSummarySchema`.
+    - `conversationCitationSchema`.
+    - `conversationMessageSchema`.
+    - `conversationDetailSchema`.
+  - Export functions:
+    - `listConversations(): Promise<ConversationSummary[]>`.
+    - `getConversation(id: string): Promise<ConversationDetail>`.
+    - `deleteConversation(id: string): Promise<void>`.
+  - Reuse existing API error style from `folders.ts` / `indexing.ts`.
+  - Export from `frontend/src/shared/api/index.ts`.
+  - Update `frontend/src/shared/api/chat.ts` event schema so token payload accepts optional/null `conversation_id`.
+  - Add tests in `frontend/src/shared/api/__tests__/conversationsClient.test.ts` for successful list/detail/delete and structured error propagation. Do not build UI.
+
+- [ ] **Run verification**
+  - Backend:
+    ```powershell
+    uv run pytest
+    uv run ruff check src tests
+    uv run ruff format --check src tests
+    ```
+  - Frontend contract-only checks:
+    ```powershell
+    npm test
+    npm run lint
+    npm run format:check
+    ```
+  - Compose health:
+    ```powershell
+    task compose-smoke
+    ```
+  - Manual optional API smoke after `task up`:
+    - Send one chat request.
+    - `GET http://localhost:5173/api/conversations` shows title and latest timestamp.
+    - `GET /api/conversations/{id}` shows ordered messages and citations.
+    - `DELETE /api/conversations/{id}` removes it.
+  - Mark `Tests green` and `Task complete` only after required checks pass.
+
 ---
 
 ### T3.3 — History sidebar, open-conversation flow, empty state, save-unavailable banner (US-003-002, US-003-001 UI)
