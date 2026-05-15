@@ -1,3 +1,4 @@
+import threading
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -46,9 +47,16 @@ class FakeVectorStore:
 class FakeChatModel:
     def __init__(self) -> None:
         self.prompts: list[str] = []
+        self.cancellation_events: list[threading.Event | None] = []
 
-    def stream(self, *, prompt: str):
+    def stream(
+        self,
+        *,
+        prompt: str,
+        cancellation_event: threading.Event | None = None,
+    ):
         self.prompts.append(prompt)
+        self.cancellation_events.append(cancellation_event)
         return iter(["grounded ", "answer"])
 
 
@@ -144,3 +152,23 @@ def test_AC_002_003_003_same_source_distinct_snippets_remain_distinct_citations(
     ]
     assert "Citation 1" in chat_model.prompts[0]
     assert "Citation 2" in chat_model.prompts[0]
+
+
+def test_cancellation_event_reaches_chat_model_stream() -> None:
+    uc, _, _, chat_model = _use_case(
+        QueryResult(
+            ids=[["chunk-1"]],
+            documents=[["Blue binder is in the office."]],
+            distances=[[0.1]],
+            metadatas=[[{"source_path": "/docs/home-notes.txt", "ordinal": "1"}]],
+        )
+    )
+    cancellation_event = threading.Event()
+
+    result = uc(
+        question="Where is the binder?",
+        cancellation_event=cancellation_event,
+    )
+    list(result.answer_tokens_stream)
+
+    assert chat_model.cancellation_events == [cancellation_event]

@@ -1,3 +1,4 @@
+import threading
 from collections.abc import Iterable
 from typing import Protocol
 
@@ -7,4 +8,9 @@ class ChatModelError(Exception):
 
 
 class ChatModelPort(Protocol):
-    def stream(self, *, prompt: str) -> Iterable[str]: ...
+    def stream(
+        self,
+        *,
+        prompt: str,
+        cancellation_event: threading.Event | None = None,
+    ) -> Iterable[str]: ...

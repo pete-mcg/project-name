@@ -1,9 +1,12 @@
+import json
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 
+from local_rag.api.chat import _stream_chat
 from local_rag.application.ports.chat_model import ChatModelError
 from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
 from local_rag.domain.citation import Citation
@@ -28,6 +31,7 @@ class FakeAnswerQuestion:
         *,
         question: str,
         conversation_history: list[ChatMessage] | None = None,
+        cancellation_event: threading.Event | None = None,
     ) -> AnswerQuestionResult:
         self.calls.append((question, conversation_history or []))
         return AnswerQuestionResult(
@@ -40,6 +44,44 @@ class FakeAnswerQuestion:
             yield token
             if self.fail_after_first and index == 0:
                 raise ChatModelError("lost")
+
+
+class StopAwareAnswerQuestion:
+    def __init__(self) -> None:
+        self.first_token_emitted = threading.Event()
+        self.cancel_observed = threading.Event()
+
+    def __call__(
+        self,
+        *,
+        question: str,
+        conversation_history: list[ChatMessage] | None = None,
+        cancellation_event: threading.Event | None = None,
+    ) -> AnswerQuestionResult:
+        return AnswerQuestionResult(
+            answer_tokens_stream=self._stream_tokens(cancellation_event),
+            citations=[
+                Citation(
+                    source_filename="notes.txt",
+                    snippet="should not emit after stop",
+                    source_path="/docs/notes.txt",
+                    chunk_id="chunk-1",
+                    ordinal=1,
+                )
+            ],
+        )
+
+    def _stream_tokens(
+        self,
+        cancellation_event: threading.Event | None,
+    ) -> Iterator[str]:
+        yield "one"
+        self.first_token_emitted.set()
+        assert cancellation_event is not None
+        cancellation_event.wait(timeout=2)
+        self.cancel_observed.set()
+        if not cancellation_event.is_set():
+            yield "two"
 
 
 class RunningScheduler:
@@ -72,10 +114,24 @@ def parse_sse_events(text: str) -> list[tuple[str, dict]]:
         lines = raw_event.splitlines()
         event_name = lines[0].removeprefix("event: ")
         data = lines[1].removeprefix("data: ")
-        import json
-
         events.append((event_name, json.loads(data)))
     return events
+
+
+def parse_sse_event(text: str) -> tuple[str, dict]:
+    return parse_sse_events(text)[0]
+
+
+async def _iter_sse_events(response):
+    buffer = ""
+    async for chunk in response.aiter_text():
+        buffer += chunk
+        while "\n\n" in buffer:
+            raw_event, buffer = buffer.split("\n\n", 1)
+            lines = raw_event.splitlines()
+            event_name = lines[0].removeprefix("event: ")
+            data = lines[1].removeprefix("data: ")
+            yield event_name, json.loads(data)
 
 
 async def test_AC_002_001_003_empty_question_returns_400_empty_input_without_stream(
@@ -165,6 +221,74 @@ async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
         ),
     ]
     assert registry.get(message_id) is None
+
+
+async def test_AC_002_002_002_stop_active_generation_ends_stream_with_stopped_done(
+    tmp_path: Path,
+) -> None:
+    fake = StopAwareAnswerQuestion()
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        message_id = "message-stop"
+        emitted: list[tuple[str, dict]] = []
+
+        def consume_stream(
+            *,
+            stream_message_id=message_id,
+            stream_app=app,
+            stream_emitted=emitted,
+        ) -> None:
+            for chunk in _stream_chat(
+                message_id=stream_message_id,
+                question="Hi?",
+                conversation_history=[],
+                answer_question=fake,
+                registry=stream_app.state.chat_cancellation_registry,
+            ):
+                stream_emitted.append(parse_sse_event(chunk))
+
+        thread = threading.Thread(target=consume_stream)
+        thread.start()
+        assert fake.first_token_emitted.wait(timeout=2) is True
+
+        stop_response = await client.post(f"/chat/messages/{message_id}/stop")
+        thread.join(timeout=2)
+
+    assert thread.is_alive() is False
+    first_event_name, first_payload = emitted[0]
+    token_event_name, token_payload = emitted[1]
+    remaining_events = emitted[2:]
+    assert first_event_name == "token"
+    assert first_payload == {"message_id": "message-stop", "token": ""}
+    assert token_event_name == "token"
+    assert token_payload == {"message_id": "message-stop", "token": "one"}
+    assert stop_response.status_code == 204
+    assert fake.cancel_observed.is_set() is True
+    assert remaining_events == [("done", {"message_id": "message-stop", "status": "stopped"})]
+
+
+async def test_stop_unknown_message_returns_404(tmp_path: Path) -> None:
+    fake = FakeAnswerQuestion(tokens=["unused"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages/not-real/stop")
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "message_not_found"
+
+
+async def test_stop_finished_message_is_idempotent_204(tmp_path: Path) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake):
+        stream_response = await client.post(
+            "/chat/messages",
+            json={"question": "Hi?", "history": []},
+        )
+        message_id = parse_sse_events(stream_response.text)[0][1]["message_id"]
+        stop_response = await client.post(f"/chat/messages/{message_id}/stop")
+
+    assert stop_response.status_code == 204
 
 
 async def test_AC_002_004_003_empty_history_passed_through_without_prior_context(

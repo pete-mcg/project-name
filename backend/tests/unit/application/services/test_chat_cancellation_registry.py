@@ -50,3 +50,41 @@ def test_concurrent_distinct_registrations_do_not_collide() -> None:
 
     assert errors == []
     assert all(registry.get(f"message-{index}") is not None for index in range(50))
+
+
+def test_stop_active_message_sets_cancelled_and_returns_active() -> None:
+    registry = ChatCancellationRegistry()
+    handle = registry.register("message-1")
+
+    result = registry.stop("message-1")
+
+    assert result == "active"
+    assert handle.cancelled.is_set() is True
+
+
+def test_stop_unknown_message_returns_not_found() -> None:
+    registry = ChatCancellationRegistry()
+
+    result = registry.stop("message-1")
+
+    assert result == "not_found"
+
+
+def test_stop_finished_message_returns_finished() -> None:
+    registry = ChatCancellationRegistry()
+    registry.register("message-1")
+    registry.unregister("message-1")
+
+    result = registry.stop("message-1")
+
+    assert result == "finished"
+
+
+def test_unregister_marks_message_finished_for_idempotent_stop() -> None:
+    registry = ChatCancellationRegistry()
+    registry.register("message-1")
+
+    registry.unregister("message-1")
+
+    assert registry.get("message-1") is None
+    assert registry.stop("message-1") == "finished"

@@ -1,3 +1,5 @@
+import threading
+
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
 
@@ -9,7 +11,12 @@ class StubEmbedder:
 
 
 class EchoChatModel:
-    def stream(self, *, prompt: str):
+    def stream(
+        self,
+        *,
+        prompt: str,
+        cancellation_event: threading.Event | None = None,
+    ):
         return iter([prompt])
 
 

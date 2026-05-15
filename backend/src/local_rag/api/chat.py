@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 
 from local_rag.api.deps import (
     get_answer_question,
@@ -84,6 +84,23 @@ def create_chat_message(
     )
 
 
+@router.post("/messages/{message_id}/stop", status_code=204)
+def stop_chat_message(
+    message_id: str,
+    registry: ChatCancellationRegistryDep,
+) -> Response:
+    result = registry.stop(message_id)
+    if result in {"active", "finished"}:
+        return Response(status_code=204)
+    raise HTTPException(
+        status_code=404,
+        detail={
+            "code": "message_not_found",
+            "message": "No in-flight or completed message exists for that id.",
+        },
+    )
+
+
 def _stream_chat(
     *,
     message_id: str,
@@ -92,18 +109,38 @@ def _stream_chat(
     answer_question: AnswerQuestion,
     registry: ChatCancellationRegistry,
 ) -> Iterator[str]:
-    registry.register(message_id)
+    handle = registry.register(message_id)
     try:
         yield format_sse(
             "token",
             ChatTokenEventPayload(message_id=message_id, token=""),
         )
-        result = answer_question(question=question, conversation_history=conversation_history)
+        if handle.cancelled.is_set():
+            yield format_sse(
+                "done",
+                ChatDoneEventPayload(message_id=message_id, status="stopped"),
+            )
+            return
+        result = answer_question(
+            question=question,
+            conversation_history=conversation_history,
+            cancellation_event=handle.cancelled,
+        )
         for token in result.answer_tokens_stream:
+            if handle.cancelled.is_set():
+                break
             yield format_sse(
                 "token",
                 ChatTokenEventPayload(message_id=message_id, token=token),
             )
+            if handle.cancelled.is_set():
+                break
+        if handle.cancelled.is_set():
+            yield format_sse(
+                "done",
+                ChatDoneEventPayload(message_id=message_id, status="stopped"),
+            )
+            return
         for citation in result.citations:
             yield format_sse(
                 "citation",
@@ -121,6 +158,12 @@ def _stream_chat(
             ChatDoneEventPayload(message_id=message_id, status="complete"),
         )
     except ChatModelError:
+        if handle.cancelled.is_set():
+            yield format_sse(
+                "done",
+                ChatDoneEventPayload(message_id=message_id, status="stopped"),
+            )
+            return
         yield format_sse(
             "error",
             ChatErrorEventPayload(

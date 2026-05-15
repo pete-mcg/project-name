@@ -99,9 +99,9 @@
   - Integration test: start a generation against a stub LLM that yields tokens slowly, call stop after N tokens, assert the stream ends and no further tokens are produced.
   - Concurrency: stop for an unknown id returns 404; stop for an already-finished message returns 204/200 idempotently (implementer's choice — documented and tested).
 - **Verification:**
-  - [ ] Tests green
+  - [x] Tests green
 - **Out of scope:** UI stop button (T2.4).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.3 — Detailed Plan
 1. **Write failing registry unit tests first** in `backend/tests/unit/application/services/test_chat_cancellation_registry.py`.

@@ -142,3 +142,27 @@ Session notes are appended here after each agent session.
 - Ruff first hit uv cache permission in sandbox; escalated rerun clean after line-length patch.
 
 ---
+
+# 2026-05-15 - T2.3 - Agent Session 18
+
+## What was done
+- **Stop endpoint** - `POST /chat/messages/{message_id}/stop` added. Active + finished ids return 204; unknown id returns 404 `message_not_found`.
+- **Cancel registry** - `stop()` added with `active` / `finished` / `not_found`; `unregister()` now marks finished ids for idempotent stop.
+- **Cancel plumbing** - API passes per-message `threading.Event` through `AnswerQuestion` into `ChatModelPort`.
+- **Clean stop stream** - Cancelled generation skips citations, ends with `done` status `stopped`; partial tokens stay valid.
+- **Ollama cancel** - adapter checks cancel event while streaming, exits clean, no `ChatModelError` for user stop.
+- **Tests** - Registry unit tests, use-case cancel pass-through test, API stop tests added.
+- **Plan boxes** - T2.3 verification + task complete ticked.
+
+## Key decisions
+- **Finished stop = 204** - idempotent choice from task. Registry keeps finished ids after normal unregister.
+- **No new SSE type** - stop uses existing `done` event with `status: "stopped"`.
+- **Cancel wins over citations** - once stopped, no citation events emit after partial answer.
+- **HTTPX ASGI stream limit** - active stop test drives `_stream_chat()` in thread, then calls real stop route against same app registry; avoids in-memory transport buffering whole stream.
+
+## Handover notes
+- Verify passed: `uv run pytest` 116/116, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
+- `git status` still blocked by dubious ownership. Configure safe.directory before commit if needed.
+- T2.4 can call stop endpoint from UI; backend contract is ready.
+
+---

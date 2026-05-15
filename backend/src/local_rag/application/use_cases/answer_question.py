@@ -1,3 +1,4 @@
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,6 +68,7 @@ class AnswerQuestion:
         *,
         question: str,
         conversation_history: list[ChatMessage] | None = None,
+        cancellation_event: threading.Event | None = None,
     ) -> AnswerQuestionResult:
         state: AnswerState = {
             "question": question,
@@ -85,7 +87,10 @@ class AnswerQuestion:
                 citations=[],
             )
         return AnswerQuestionResult(
-            answer_tokens_stream=self._chat_model.stream(prompt=final["prompt"]),
+            answer_tokens_stream=self._chat_model.stream(
+                prompt=final["prompt"],
+                cancellation_event=cancellation_event,
+            ),
             citations=citations,
         )
 
