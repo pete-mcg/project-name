@@ -24,34 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 - T2.1 - Agent Session 15
-
-## What was done
-- **Answer graph** - `AnswerQuestion` LangGraph added: embed query -> vector search -> assemble context -> prompt LLM.
-- **Citations** - `Citation` domain model added. One retained row = one citation, even same source file.
-- **LLM port** - `ChatModelPort` + `ChatModelError` added. Ollama `/api/generate` streaming adapter added for app wiring.
-- **Vector metadata** - `QueryResult` now carries `metadatas`; Chroma query includes documents, distances, metadatas.
-- **Retrieval config** - `retrieval_top_k`, `retrieval_min_similarity`, `ollama_chat_model` settings + `.env.example` entries added.
-- **Composition root** - `app.state.answer_question` built during lifespan with existing embedder/vector store + Ollama chat adapter.
-- **Tests** - Unit fakes cover grounded answer, no relevant docs refusal, same-file distinct citations. Real Chroma integration covers prompt snippets + attribution.
-- **Plan boxes** - T2.1 verify + task complete ticked.
-
-## Key decisions
-- **Similarity metric** - cosine-distance style over L2-normalised embeddings. Lower Chroma distance = more relevant. Similarity = `1.0 - distance`; pass threshold when `similarity >= min_similarity`.
-- **Refusal path** - normal answer stream with one token: `I cannot answer from the available documents.` No citations. LLM not called.
-- **Prompt scope** - includes grounding instruction, numbered context blocks, optional history verbatim only when non-empty, latest question.
-- **History minimal** - no trimming, no persistence. T2.6 owns budget/window policy.
-- **Adapter added now** - Ollama chat adapter exists so T2.2 can stream real tokens from `AnswerQuestion`; no HTTP route yet.
-
-## Handover notes
-- T2.2 can read `app.state.answer_question` and map `answer_tokens_stream` to SSE `token` events, then emit one `citation` event per `Citation`.
-- Empty/whitespace input, SSE contract, cancellation registry, mid-stream error mapping remain T2.2 scope.
-- `ChatModelError` should map to `llm_stream_lost` or model-specific SSE error in T2.2.
-- `git status` still blocked by dubious ownership; configure safe.directory before commit if needed.
-- Verify passed: `uv run pytest` 93/93, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
-
----
-
 # 2026-05-15 - T2.2 - Agent Session 16
 
 ## What was done
