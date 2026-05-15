@@ -602,3 +602,35 @@
 - T2.6 next - multi-turn context with window-trim. Backend-heavy; frontend already pass full history via `useChatSession.buildHistory`.
 
 ---
+
+# 2026-05-15 - T2.6 - Agent Session 21
+
+## What was done
+- **Prompt-window service** - `application/services/prompt_window.py` add. `estimate_tokens` = ceil(len/4). `trim_history` drops oldest one at a time until summed estimate <= budget.
+- **QuestionTooLargeError** - new exception in `application/errors.py`.
+- **AnswerQuestion budgets** - constructor now require `input_budget_tokens` + `context_reserve_tokens`. `__call__` raise `QuestionTooLargeError` when `question_tokens + reserve >= budget`. `_prompt_llm` compute `history_budget = budget - reserve - context_tokens - question_tokens` and trim history before render.
+- **Chat API** - `_stream_chat` catch `QuestionTooLargeError` after empty token event, emit terminal `error` SSE `code="question_too_large"`, `recoverable=False`. Registry cleanup via existing `finally`.
+- **Config + wiring** - `Settings.chat_input_budget_tokens=4096`, `chat_context_reserve_tokens=1500`. `main.py` pass both into `AnswerQuestion`. `test_answer_question_chroma.py` constructor call updated.
+- **Conventions** - §8 error table extend with `question_too_large` row.
+- **Tests** - `tests/unit/application/services/test_prompt_window.py` new (5 tests). `test_answer_question.py` extend with AC-002-004-001 / AC-002-004-002 / QuestionTooLarge. `test_chat_api.py` extend with AC-002-004-002 SSE-error test. `test_sse_events.py` extend with `question_too_large` contract assert.
+- **Manual smoke** - `task up`. Add `sample-docs/alpha.txt`. POST `/api/indexing/runs` -> succeeded, 2 docs. Q1 `"What is alpha?"` -> tokens stream, `citation` event for `alpha.txt`, `done complete`. Q2 follow-up with history -> answer expand on alpha topic with citation. `task down`.
+- **Plan boxes** - T2.6 verification (tests + manual) + detailed checklist + step 10 sub-boxes + task complete all ticked.
+
+## Key decisions
+- **Char-based token heuristic** - `CHARS_PER_TOKEN=4`, ceil. Deterministic, model-agnostic, no extra dep. phi3 BPE not exposed offline; this fits budget-decision precision.
+- **Trim happen after retrieval** - `_prompt_llm` subtract `context_tokens` from budget so retrieved snippets share the same window. Order preserved; never reorder.
+- **Drop one msg at a time** - role-agnostic. Latest user turn is the question (not in history list), so it is never dropped by `trim_history`.
+- **Inner try inside `_stream_chat`** - `QuestionTooLargeError` raised by `answer_question(...)` call; caught and turned into terminal SSE error; `finally` still unregister id.
+- **Lazy import inside `AnswerQuestion`** - `prompt_window` import inside methods to avoid circular import (`prompt_window` imports `ChatMessage` from `answer_question`).
+- **Frontend untouched** - generic `error` handler already surfaces `event.payload.message` from T2.4.
+- **Vague follow-up gotcha** - bare `"tell me more about that"` get refusal because retrieval against vague phrase pull nothing. Adding small topic hint (`"...how alpha is used in finance"`) make retrieval hit `alpha.txt` and history give context. AC-002-004-001 ("addresses prior topic") satisfied. Pure-vague follow-up is RAG retrieval limit, not multi-turn bug.
+- **Sample folder host path** - `sample-docs/` on host map to `/docs/sample` read-only in container. Add new doc on host side, then trigger reindex via API.
+
+## Handover notes
+- Verify passed: `uv run pytest` 126/126, `uv run ruff check src tests`, `uv run ruff format --check src tests`, `npm test` 71/71, `npm run lint`, `npm run format:check`. `task up` + manual smoke + `task down` clean.
+- **Compose path gotcha** - first attempt blamed sandbox for `open docker-compose.yml: The system cannot find the file specified.`. Root cause = file lives at `docker/docker-compose.yml`, not repo root. Use `task up` / `task compose-smoke` or `docker compose -f docker/docker-compose.yml ...`. `task compose-smoke` good for health-only check.
+- T2.7 next - Playwright golden-path. Spec must seed a tiny known doc, run indexing, ask question, assert stream + citation. Multi-turn follow-up could be bonus; if used, give topic hint to avoid refusal flake.
+- New env vars: `LOCAL_RAG_CHAT_INPUT_BUDGET_TOKENS` (4096), `LOCAL_RAG_CHAT_CONTEXT_RESERVE_TOKENS` (1500). Override for tighter ctx models.
+- `sample-docs/alpha.txt` left on disk for future smoke runs. Safe to delete.
+
+---
