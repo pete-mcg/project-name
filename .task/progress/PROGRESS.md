@@ -24,26 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 - T1.8 - Agent Session 14
-
-## What was done
-- **Compose-owned E2E** - Playwright global setup/teardown now runs `docker compose -p local-rag-e2e -f ../docker/docker-compose.yml down -v --remove-orphans`, `up --build -d`, waits on backend `/health` + frontend `/`, then tears down with volumes.
-- **Golden-path spec** - `frontend/tests/e2e/ingestion.spec.ts` seeds one txt file, adds `/docs/sample/<id>` through Settings UI, re-indexes, asserts 1 indexed / 0 skipped / 1 queryable, adds one md file, re-indexes again, asserts 2 / 0 / 2.
-- **Playwright config** - Compose replaces Vite `webServer`; E2E runs non-parallel with 120s test timeout + 30s expect timeout.
-- **Settings route shim** - App now honors `/settings` URL and nav updates browser history, so E2E can load Settings directly.
-
-## Key decisions
-- **Fixture mapping** - Host `sample-docs/<id>` maps to backend `/docs/sample/<id>` via existing compose bind mount.
-- **Lifecycle isolation** - `local-rag-e2e` project + `down -v` before/after keeps SQLite/Chroma clean for every E2E run.
-- **No query/chat assertion** - T1.8 only verifies ingestion count/summary path; Phase 2 owns chat queryability.
-
-## Handover notes
-- Verify passed: `npm test` 8 files / 39 tests, `npm run lint`, `npm run format:check`, `npm run build` (needed escalation because sandbox blocked Vite config read), `npx playwright test` 2 tests / 2 passed using 1 worker (needed escalation for Docker daemon access).
-- First sandboxed Playwright run failed before setup because Docker config/daemon access was denied. Escalated rerun passed cleanly; no Ollama/model-pull rerun needed.
-- `git status` unavailable in sandbox due dubious ownership for this repo path/current user mismatch; avoid using git unless safe.directory is configured.
-
----
-
 # 2026-05-15 - T2.1 - Agent Session 15
 
 ## What was done
