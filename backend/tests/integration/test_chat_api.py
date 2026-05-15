@@ -42,14 +42,23 @@ class FakeAnswerQuestion:
                 raise ChatModelError("lost")
 
 
+class RunningScheduler:
+    def is_running(self) -> bool:
+        return True
+
+
 def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
 
-async def _client_with_fake(tmp_path: Path, fake: FakeAnswerQuestion):
+async def _client_with_fake(tmp_path: Path, fake: FakeAnswerQuestion, scheduler=None):
     from local_rag.main import create_app
 
-    app = create_app(settings_override=_settings(tmp_path), embedder_override=object())
+    app = create_app(
+        settings_override=_settings(tmp_path),
+        embedder_override=object(),
+        scheduler_override=scheduler,
+    )
     async with LifespanManager(app):
         app.state.answer_question = fake
         transport = ASGITransport(app=app)
@@ -166,6 +175,59 @@ async def test_AC_002_004_003_empty_history_passed_through_without_prior_context
     async for client, _app in _client_with_fake(tmp_path, fake):
         await client.post("/chat/messages", json={"question": "Hi?", "history": []})
 
+    assert fake.calls == [("Hi?", [])]
+
+
+async def test_AC_002_001_004_running_zero_docs_returns_indexing_error_no_tokens(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["unused"])
+
+    async for client, _app in _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert events == [
+        (
+            "error",
+            {
+                "code": "indexing_in_progress",
+                "message": "Indexing is still running. Retry once it completes.",
+                "recoverable": True,
+                "hint": None,
+            },
+        )
+    ]
+    assert fake.calls == []
+
+
+async def test_indexing_running_with_existing_documents_allows_normal_chat_stream(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["ok"])
+
+    async for client, app in _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()):
+        collection = app.state.vector_store.get_or_create_collection(
+            name=app.state.settings.chroma_collection
+        )
+        collection.add(
+            ids=["chunk-1"],
+            embeddings=[[1.0, 0.0]],
+            documents=["indexed text"],
+            metadatas=[{"source_path": "/docs/source.txt"}],
+        )
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": ""}),
+        ("token", {"message_id": message_id, "token": "ok"}),
+        ("done", {"message_id": message_id, "status": "complete"}),
+    ]
     assert fake.calls == [("Hi?", [])]
 
 

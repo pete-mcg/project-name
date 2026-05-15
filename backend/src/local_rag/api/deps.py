@@ -34,6 +34,13 @@ def get_indexing_scheduler(request: Request) -> IndexingScheduler:
     return request.app.state.indexing_scheduler
 
 
+def get_queryable_document_count(request: Request) -> int:
+    settings = request.app.state.settings
+    vector_store = request.app.state.vector_store
+    collection = vector_store.get_or_create_collection(name=settings.chroma_collection)
+    return vector_store.count_distinct_source_paths(collection)
+
+
 def get_answer_question(request: Request) -> AnswerQuestion:
     return request.app.state.answer_question
 

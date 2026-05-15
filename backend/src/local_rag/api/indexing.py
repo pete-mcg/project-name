@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 
-from local_rag.api.deps import get_indexing_scheduler
+from local_rag.api.deps import get_indexing_scheduler, get_queryable_document_count
 from local_rag.api.schemas.indexing import DocumentCountResponse, RunStatusResponse
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.domain.indexing_run import IndexingRun
@@ -12,6 +12,7 @@ from local_rag.domain.indexing_run import IndexingRun
 router = APIRouter(prefix="/indexing", tags=["indexing"])
 
 SchedulerDep = Annotated[IndexingScheduler, Depends(get_indexing_scheduler)]
+QueryableDocumentCountDep = Annotated[int, Depends(get_queryable_document_count)]
 
 
 def _status_response(run: IndexingRun) -> RunStatusResponse:
@@ -61,8 +62,7 @@ def get_current_run(scheduler: SchedulerDep) -> RunStatusResponse:
 
 
 @router.get("/documents/count", response_model=DocumentCountResponse)
-def get_document_count(request: Request) -> DocumentCountResponse:
-    settings = request.app.state.settings
-    vector_store = request.app.state.vector_store
-    collection = vector_store.get_or_create_collection(name=settings.chroma_collection)
-    return DocumentCountResponse(count=vector_store.count_distinct_source_paths(collection))
+def get_document_count(
+    queryable_document_count: QueryableDocumentCountDep,
+) -> DocumentCountResponse:
+    return DocumentCountResponse(count=queryable_document_count)

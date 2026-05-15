@@ -79,9 +79,9 @@
   - Integration test: scheduler reports running + zero documents → `error` event, no tokens.
   - Integration test: scheduler reports running + non-zero documents → normal stream proceeds.
 - **Verification:**
-  - [ ] Tests green
+  - [x] Tests green
 - **Out of scope:** UI handling of this error (T2.4 shows generic error inline).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.2b — Detailed Plan
 1. **Confirm existing T2.2 stream contract before edits.**
