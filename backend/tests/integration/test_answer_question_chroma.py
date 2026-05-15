@@ -44,6 +44,8 @@ def test_AC_002_001_001_real_chroma_retrieval_builds_prompt_and_citations(tmp_pa
         collection_name="documents",
         top_k=2,
         min_similarity=0.7,
+        input_budget_tokens=4096,
+        context_reserve_tokens=512,
     )
 
     result = uc(question="Where is the spare key?")

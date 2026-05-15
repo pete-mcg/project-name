@@ -71,6 +71,8 @@ def create_app(
                 collection_name=settings.chroma_collection,
                 top_k=settings.retrieval_top_k,
                 min_similarity=settings.retrieval_min_similarity,
+                input_budget_tokens=settings.chat_input_budget_tokens,
+                context_reserve_tokens=settings.chat_context_reserve_tokens,
             )
             ingest_one = IngestOne(
                 loaders={

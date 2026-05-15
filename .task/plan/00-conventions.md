@@ -196,6 +196,7 @@ Top-level error/warning codes (extend deliberately):
 | `llm_stream_lost` | `error` | LLM connection lost mid-generation; partial tokens already emitted are valid. |
 | `no_relevant_documents` | not an error; normal answer | Refusal phrasing in the answer text; no citations emitted. |
 | `saving_unavailable` | `warning` | Persistence layer cannot write. Stream continues; UI shows a banner. |
+| `question_too_large` | `error` | Latest user question alone exceeds input budget after reserve. Stream ends after empty token + error event. |
 
 `indexing_in_progress` fires only when no prior successful indexing run exists (nothing queryable). When prior queryable vectors exist, a new run does not block chat. Intent of AC-002-001-004 read with AC-001-003-002.
 

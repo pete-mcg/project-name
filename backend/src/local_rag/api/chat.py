@@ -19,6 +19,7 @@ from local_rag.api.schemas.chat import (
     ChatTokenEventPayload,
 )
 from local_rag.api.sse import format_sse
+from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
@@ -121,11 +122,22 @@ def _stream_chat(
                 ChatDoneEventPayload(message_id=message_id, status="stopped"),
             )
             return
-        result = answer_question(
-            question=question,
-            conversation_history=conversation_history,
-            cancellation_event=handle.cancelled,
-        )
+        try:
+            result = answer_question(
+                question=question,
+                conversation_history=conversation_history,
+                cancellation_event=handle.cancelled,
+            )
+        except QuestionTooLargeError as exc:
+            yield format_sse(
+                "error",
+                ChatErrorEventPayload(
+                    code="question_too_large",
+                    message=str(exc),
+                    recoverable=False,
+                ),
+            )
+            return
         for token in result.answer_tokens_stream:
             if handle.cancelled.is_set():
                 break

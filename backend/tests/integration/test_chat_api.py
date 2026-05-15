@@ -7,6 +7,7 @@ from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 
 from local_rag.api.chat import _stream_chat
+from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
 from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
 from local_rag.domain.citation import Citation
@@ -353,6 +354,49 @@ async def test_indexing_running_with_existing_documents_allows_normal_chat_strea
         ("done", {"message_id": message_id, "status": "complete"}),
     ]
     assert fake.calls == [("Hi?", [])]
+
+
+class QuestionTooLargeAnswerQuestion:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def __call__(
+        self,
+        *,
+        question: str,
+        conversation_history: list[ChatMessage] | None = None,
+        cancellation_event: threading.Event | None = None,
+    ) -> AnswerQuestionResult:
+        self.calls.append(question)
+        raise QuestionTooLargeError("Question alone exceeds input budget.")
+
+
+async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
+    tmp_path: Path,
+) -> None:
+    fake = QuestionTooLargeAnswerQuestion()
+
+    async for client, app in _client_with_fake(tmp_path, fake):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        registry = app.state.chat_cancellation_registry
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": ""}),
+        (
+            "error",
+            {
+                "code": "question_too_large",
+                "message": "Question alone exceeds input budget.",
+                "recoverable": False,
+                "hint": None,
+            },
+        ),
+    ]
+    assert registry.get(message_id) is None
+    assert fake.calls == ["Hi?"]
 
 
 async def test_non_empty_history_passes_roles_and_content_in_order(tmp_path: Path) -> None:

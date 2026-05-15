@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     chroma_collection: str = "documents"
     retrieval_top_k: int = 4
     retrieval_min_similarity: float = 0.3
+    # Why: phi3:mini context window is 4096 tokens — total prompt budget.
+    chat_input_budget_tokens: int = 4096
+    # Why: reserve for retrieved snippets, system prompt scaffold, and answer headroom.
+    chat_context_reserve_tokens: int = 1500
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -2,8 +2,9 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any
 
+from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.vector_store import QueryResult
-from local_rag.application.use_cases.answer_question import AnswerQuestion
+from local_rag.application.use_cases.answer_question import AnswerQuestion, ChatMessage
 
 
 class FakeEmbedder:
@@ -62,6 +63,9 @@ class FakeChatModel:
 
 def _use_case(
     result: QueryResult,
+    *,
+    input_budget_tokens: int = 4096,
+    context_reserve_tokens: int = 512,
 ) -> tuple[AnswerQuestion, FakeEmbedder, FakeVectorStore, FakeChatModel]:
     embedder = FakeEmbedder()
     vector_store = FakeVectorStore(result=result)
@@ -74,6 +78,8 @@ def _use_case(
             collection_name="documents",
             top_k=3,
             min_similarity=0.7,
+            input_budget_tokens=input_budget_tokens,
+            context_reserve_tokens=context_reserve_tokens,
         ),
         embedder,
         vector_store,
@@ -172,3 +178,58 @@ def test_cancellation_event_reaches_chat_model_stream() -> None:
     list(result.answer_tokens_stream)
 
     assert chat_model.cancellation_events == [cancellation_event]
+
+
+def _single_row_result(document: str = "Alpha is first.") -> QueryResult:
+    return QueryResult(
+        ids=[["chunk-1"]],
+        documents=[[document]],
+        distances=[[0.1]],
+        metadatas=[[{"source_path": "/docs/alpha.txt", "ordinal": "1"}]],
+    )
+
+
+def test_AC_002_004_002_long_history_oldest_turns_dropped_to_fit_budget() -> None:
+    uc, _, _, chat_model = _use_case(
+        _single_row_result(),
+        input_budget_tokens=100,
+        context_reserve_tokens=50,
+    )
+    history = [
+        ChatMessage(role="user", content="OLDEST-" + "x" * 200),
+        ChatMessage(role="assistant", content="MID-" + "y" * 200),
+        ChatMessage(role="user", content="NEWEST"),
+    ]
+
+    uc(question="Q?", conversation_history=history)
+
+    prompt = chat_model.prompts[0]
+    assert "NEWEST" in prompt
+    assert "OLDEST-" not in prompt
+
+
+def test_question_alone_exceeding_budget_raises_question_too_large() -> None:
+    uc, _, _, _ = _use_case(
+        _single_row_result(),
+        input_budget_tokens=20,
+        context_reserve_tokens=10,
+    )
+    try:
+        uc(question="X" * 400)
+    except QuestionTooLargeError:
+        return
+    raise AssertionError("expected QuestionTooLargeError")
+
+
+def test_AC_002_004_001_followup_prompt_includes_prior_topic() -> None:
+    uc, _, _, chat_model = _use_case(_single_row_result())
+    history = [
+        ChatMessage(role="user", content="Tell me about alpha"),
+        ChatMessage(role="assistant", content="Alpha is first."),
+    ]
+
+    uc(question="tell me more about that", conversation_history=history)
+
+    prompt = chat_model.prompts[0]
+    assert "Alpha is first." in prompt
+    assert "tell me more about that" in prompt

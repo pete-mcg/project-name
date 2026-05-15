@@ -6,6 +6,7 @@ from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelPort
 from local_rag.application.ports.embedder import EmbedderPort
 from local_rag.application.ports.vector_store import QueryResult, VectorStorePort
@@ -52,6 +53,8 @@ class AnswerQuestion:
         collection_name: str,
         top_k: int,
         min_similarity: float,
+        input_budget_tokens: int,
+        context_reserve_tokens: int,
         refusal_message: str = "I cannot answer from the available documents.",
     ) -> None:
         self._embedder = embedder
@@ -60,6 +63,8 @@ class AnswerQuestion:
         self._collection_name = collection_name
         self._top_k = top_k
         self._min_similarity = min_similarity
+        self._input_budget_tokens = input_budget_tokens
+        self._context_reserve_tokens = context_reserve_tokens
         self._refusal_message = refusal_message
         self._graph = self._build_graph()
 
@@ -70,6 +75,12 @@ class AnswerQuestion:
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event: threading.Event | None = None,
     ) -> AnswerQuestionResult:
+        from local_rag.application.services.prompt_window import estimate_tokens
+
+        question_tokens = estimate_tokens(question)
+        if question_tokens + self._context_reserve_tokens >= self._input_budget_tokens:
+            raise QuestionTooLargeError("Question alone exceeds input budget after reserve.")
+
         state: AnswerState = {
             "question": question,
             "history": conversation_history or [],
@@ -161,10 +172,21 @@ class AnswerQuestion:
         if not state["citations"]:
             return state
 
+        from local_rag.application.services.prompt_window import estimate_tokens, trim_history
+
         context_blocks = []
         for index, row in enumerate(state["rows"], start=1):
             source = state["citations"][index - 1].source_filename
             context_blocks.append(f"Citation {index}\nSource: {source}\nSnippet:\n{row.document}")
+
+        context_tokens = sum(estimate_tokens(row.document) for row in state["rows"])
+        history_budget = (
+            self._input_budget_tokens
+            - self._context_reserve_tokens
+            - context_tokens
+            - estimate_tokens(state["question"])
+        )
+        state["history"] = trim_history(state["history"], budget_tokens=max(history_budget, 0))
 
         history_block = ""
         if state["history"]:
