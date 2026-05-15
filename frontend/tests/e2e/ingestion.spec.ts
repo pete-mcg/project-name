@@ -6,6 +6,12 @@ import { fileURLToPath } from "node:url";
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 
+async function readCount(page: import("@playwright/test").Page, label: string): Promise<number> {
+  const text = await page.getByText(new RegExp(`^${label}:\\s*\\d+$`)).textContent();
+  const match = text?.match(/(\d+)/);
+  return match ? Number.parseInt(match[1], 10) : 0;
+}
+
 test("AC-001-001-001 AC-001-003-001 AC-001-003-002 AC-001-004-001 AC-001-004-002 ingestion golden path", async ({
   page,
 }, testInfo) => {
@@ -19,6 +25,10 @@ test("AC-001-001-001 AC-001-003-001 AC-001-003-002 AC-001-004-001 AC-001-004-002
     await writeFile(path.join(hostFolder, "alpha.txt"), "alpha local rag fixture", "utf8");
 
     await page.goto("/settings");
+
+    // Baseline counts from any prior specs' indexing — assertions check deltas.
+    const baselineQueryable = await readCount(page, "Queryable documents").catch(() => 0);
+
     await page.getByRole("button", { name: "Add folder" }).click();
     await page.getByLabel("Folder path").fill(containerFolder);
     await page.getByRole("button", { name: "Add" }).click();
@@ -31,7 +41,7 @@ test("AC-001-001-001 AC-001-003-001 AC-001-003-002 AC-001-004-001 AC-001-004-002
 
     await expect(page.getByText("Indexed files: 1")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Skipped files: 0")).toBeVisible();
-    await expect(page.getByText("Queryable documents: 1")).toBeVisible();
+    await expect(page.getByText(`Queryable documents: ${baselineQueryable + 1}`)).toBeVisible();
 
     await writeFile(path.join(hostFolder, "beta.md"), "# Beta\n\nbeta local rag fixture", "utf8");
 
@@ -41,7 +51,7 @@ test("AC-001-001-001 AC-001-003-001 AC-001-003-002 AC-001-004-001 AC-001-004-002
 
     await expect(page.getByText("Indexed files: 2")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Skipped files: 0")).toBeVisible();
-    await expect(page.getByText("Queryable documents: 2")).toBeVisible();
+    await expect(page.getByText(`Queryable documents: ${baselineQueryable + 2}`)).toBeVisible();
   } finally {
     await rm(hostFolder, { recursive: true, force: true });
   }

@@ -196,17 +196,17 @@
   - Playwright spec seeds a tiny known document, runs indexing, asks a question whose answer is in the document, asserts tokens stream in, the final answer matches expectations (loose match), and at least one citation referencing the seeded file is visible and expandable.
 - **TDD notes:** Write the spec first.
 - **Verification:**
-  - [ ] `npx playwright test` green
+  - [x] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.7 — Detailed Plan
 
 Goal: one Playwright spec — seed a tiny known doc → index it via the Settings UI → ask a question on the Chat page → assert token streaming, loose answer match, citation marker visible + expandable referencing the seeded file. Reuse the existing `tests/e2e` compose-driven harness (`global-setup.ts` already brings the stack up; `playwright.config.ts` already wires it). No new infra.
 
 Pre-flight (no code yet):
-- [ ] Confirm `frontend/tests/e2e/ingestion.spec.ts` pattern for host-folder fixture under `sample-docs/<fixtureId>/` mapped to `/docs/sample/<fixtureId>` in the container. New spec MUST mirror this exactly (same path resolution, same `mkdir`/`writeFile`/`rm` cleanup, same `Add folder` → `Re-index` flow).
-- [ ] Confirm chat selectors from `widgets/chat-panel/ui/ChatPanel.tsx`:
+- [x] Confirm `frontend/tests/e2e/ingestion.spec.ts` pattern for host-folder fixture under `sample-docs/<fixtureId>/` mapped to `/docs/sample/<fixtureId>` in the container. New spec MUST mirror this exactly (same path resolution, same `mkdir`/`writeFile`/`rm` cleanup, same `Add folder` → `Re-index` flow).
+- [x] Confirm chat selectors from `widgets/chat-panel/ui/ChatPanel.tsx`:
   - Nav: `getByRole("button", { name: "Chat" })` (in `App.tsx` top nav).
   - Header: `getByRole("heading", { name: "Chat", level: 1 })`.
   - Input: `getByLabel("Question")` (textarea, id `chat-question`).
@@ -215,11 +215,11 @@ Pre-flight (no code yet):
   - Messages region: `getByRole("region", { name: "Messages" })` — `<section aria-label="Messages">`.
   - Citations region: `getByRole("region", { name: "Citations" })`.
   - Citation marker: `getByRole("button", { name: /^Citation 1: / })` — aria-label is `Citation <n>: <filename>`.
-- [ ] Note: Settings page already drives indexing in `ingestion.spec.ts` — reuse those selectors verbatim (`Add folder`, `Folder path`, `Add`, `Re-index`, `Indexed files: N`, `Queryable documents: N`).
+- [x] Note: Settings page already drives indexing in `ingestion.spec.ts` — reuse those selectors verbatim (`Add folder`, `Folder path`, `Add`, `Re-index`, `Indexed files: N`, `Queryable documents: N`).
 
 Spec file:
-- [ ] Create `frontend/tests/e2e/chat.spec.ts`. Single test, AC ids in title: `AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path`.
-- [ ] Test scaffold copied from `ingestion.spec.ts`:
+- [x] Create `frontend/tests/e2e/chat.spec.ts`. Single test, AC ids in title: `AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path`.
+- [x] Test scaffold copied from `ingestion.spec.ts`:
   ```ts
   import { expect, test } from "@playwright/test";
   import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -229,49 +229,49 @@ Spec file:
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
   ```
-- [ ] Per-run fixture id: `` `e2e-chat-${Date.now()}-${testInfo.workerIndex}` ``. Host folder `path.join(sampleDocsDir, fixtureId)`, container folder `/docs/sample/${fixtureId}`. `mkdir(hostFolder, { recursive: true })` in try; `rm(hostFolder, { recursive: true, force: true })` in finally.
+- [x] Per-run fixture id: `` `e2e-chat-${Date.now()}-${testInfo.workerIndex}` ``. Host folder `path.join(sampleDocsDir, fixtureId)`, container folder `/docs/sample/${fixtureId}`. `mkdir(hostFolder, { recursive: true })` in try; `rm(hostFolder, { recursive: true, force: true })` in finally.
 
 Seed doc:
-- [ ] Filename: `alpha.txt` (matches existing convention; will appear in citation aria-label).
-- [ ] Body: one short, distinctive sentence that makes retrieval reliable AND answer text loose-matchable. Example: `"Zog is a small purple dragon who guards the river crossing in the village of Mira."`. Keep one unique token (`Zog`) that we assert appears (case-insensitive) in the streamed answer — avoids brittle exact-string match while still proving grounding.
-- [ ] Write via `await writeFile(path.join(hostFolder, "alpha.txt"), <body>, "utf8")`.
+- [x] Filename: `alpha.txt` (matches existing convention; will appear in citation aria-label).
+- [x] Body: one short, distinctive sentence that makes retrieval reliable AND answer text loose-matchable. Example: `"Zog is a small purple dragon who guards the river crossing in the village of Mira."`. Keep one unique token (`Zog`) that we assert appears (case-insensitive) in the streamed answer — avoids brittle exact-string match while still proving grounding.
+- [x] Write via `await writeFile(path.join(hostFolder, "alpha.txt"), <body>, "utf8")`.
 
 Index via Settings UI (reuse the working pattern, do not call HTTP directly):
-- [ ] `await page.goto("/settings");`
-- [ ] Click `Add folder`, fill `Folder path` with `containerFolder`, click `Add`. Assert folder text visible.
-- [ ] Click `Re-index`. Await `Indexing in progress` visible, then await `Indexed files: 1` with `{ timeout: 60_000 }`, then `Queryable documents: 1`. (Same expectations as ingestion spec.)
+- [x] `await page.goto("/settings");`
+- [x] Click `Add folder`, fill `Folder path` with `containerFolder`, click `Add`. Assert folder text visible.
+- [x] Click `Re-index`. Await `Indexing in progress` visible, then await `Indexed files: 1` with `{ timeout: 60_000 }`, then `Queryable documents: 1`. (Same expectations as ingestion spec.)
 
 Navigate to Chat:
-- [ ] Click top-nav `Chat` button. Assert `getByRole("heading", { name: "Chat", level: 1 })` visible.
+- [x] Click top-nav `Chat` button. Assert `getByRole("heading", { name: "Chat", level: 1 })` visible.
 
 Ask question + assert streaming:
-- [ ] Fill input via `await page.getByLabel("Question").fill("Who is Zog?")`.
-- [ ] Click `Send`.
-- [ ] Streaming assertion (AC-002-002-001 — text appears progressively before generation is complete): assert `Stop` button becomes visible (`await expect(page.getByRole("button", { name: "Stop" })).toBeVisible({ timeout: 30_000 })`). `Stop` is rendered ONLY while `isStreaming === true`, so its visibility is a direct, deterministic signal that the stream is open and tokens are arriving. Sufficient for AC-002-002-001 without flaky text-length polling against an LLM.
-- [ ] Wait for stream end: `await expect(page.getByRole("button", { name: "Stop" })).toBeHidden({ timeout: 120_000 })`.
+- [x] Fill input via `await page.getByLabel("Question").fill("Who is Zog?")`.
+- [x] Click `Send`.
+- [x] Streaming assertion (AC-002-002-001 — text appears progressively before generation is complete): assert `Stop` button becomes visible (`await expect(page.getByRole("button", { name: "Stop" })).toBeVisible({ timeout: 30_000 })`). `Stop` is rendered ONLY while `isStreaming === true`, so its visibility is a direct, deterministic signal that the stream is open and tokens are arriving. Sufficient for AC-002-002-001 without flaky text-length polling against an LLM.
+- [x] Wait for stream end: `await expect(page.getByRole("button", { name: "Stop" })).toBeHidden({ timeout: 120_000 })`.
 
 Loose answer match (AC-002-001-001):
-- [ ] Locate assistant bubble: the second message in the list. Use the `Messages` region:
+- [x] Locate assistant bubble: the second message in the list. Use the `Messages` region:
   ```ts
   const messages = page.getByRole("region", { name: "Messages" }).locator("article");
   await expect(messages).toHaveCount(2);
   const assistantBubble = messages.nth(1);
   ```
-- [ ] Assert assistant text reflects the doc loosely: `await expect(assistantBubble).toContainText(/zog/i);`. Note: if real Ollama answer omits the name, the test fails — this is the intended grounding signal. Do NOT relax to `not.toBeEmpty()` (would pass on a refusal).
+- [x] Assert assistant text reflects the doc loosely: `await expect(assistantBubble).toContainText(/zog/i);`. Note: if real Ollama answer omits the name, the test fails — this is the intended grounding signal. Do NOT relax to `not.toBeEmpty()` (would pass on a refusal).
 
 Citation visible + expandable (AC-002-003-001):
-- [ ] Assert citations region is present in the assistant bubble:
+- [x] Assert citations region is present in the assistant bubble:
   ```ts
   const citations = assistantBubble.getByRole("region", { name: "Citations" });
   await expect(citations).toBeVisible();
   ```
-- [ ] Marker references the seeded file (aria-label is `Citation N: <filename>`):
+- [x] Marker references the seeded file (aria-label is `Citation N: <filename>`):
   ```ts
   const marker = citations.getByRole("button", { name: /^Citation 1: alpha\.txt$/ });
   await expect(marker).toBeVisible();
   await expect(marker).toHaveAttribute("aria-expanded", "false");
   ```
-- [ ] Click → expand:
+- [x] Click → expand:
   ```ts
   await marker.click();
   await expect(marker).toHaveAttribute("aria-expanded", "true");
@@ -281,15 +281,15 @@ Citation visible + expandable (AC-002-003-001):
   The expanded `<div>` shows `<p>alpha.txt</p>` + `<pre>` snippet — asserting filename text within the citations region after click is enough. Do not assert exact snippet body (LLM-chosen, retrieval-chunked).
 
 Cleanup:
-- [ ] Wrap the whole body in `try { ... } finally { await rm(hostFolder, { recursive: true, force: true }); }`. Compose teardown is handled by existing `global-teardown.ts` — do NOT touch compose from this spec.
+- [x] Wrap the whole body in `try { ... } finally { await rm(hostFolder, { recursive: true, force: true }); }`. Compose teardown is handled by existing `global-teardown.ts` — do NOT touch compose from this spec.
 
 Run + verify:
-- [ ] From `frontend/`: `npx playwright test chat.spec.ts` green locally (compose comes up via `global-setup.ts`; expect ~minutes for first run while Ollama pulls `phi3:mini`).
-- [ ] Re-run full suite: `npx playwright test` — `home.spec.ts`, `ingestion.spec.ts`, `chat.spec.ts` all green. Workers=1 in config means no cross-test contention.
-- [ ] Frontend lint/format clean: `npm run lint`, `npm run format:check` (per `00-conventions.md` §7).
-- [ ] Backend untouched → no `pytest` change expected, but run `uv run pytest` once to confirm no regression.
-- [ ] Tick `Verification` and `Task complete` boxes in this task.
-- [ ] Append session notes to `.task/progress/PROGRESS.md` per template (caveman, full).
+- [x] From `frontend/`: `npx playwright test chat.spec.ts` green locally (compose comes up via `global-setup.ts`; expect ~minutes for first run while Ollama pulls `phi3:mini`).
+- [x] Re-run full suite: `npx playwright test` — `home.spec.ts`, `ingestion.spec.ts`, `chat.spec.ts` all green. Workers=1 in config means no cross-test contention.
+- [x] Frontend lint/format clean: `npm run lint`, `npm run format:check` (per `00-conventions.md` §7).
+- [x] Backend untouched → no `pytest` change expected, but run `uv run pytest` once to confirm no regression.
+- [x] Tick `Verification` and `Task complete` boxes in this task.
+- [x] Append session notes to `.task/progress/PROGRESS.md` per template (caveman, full).
 
 Guard-rails / out-of-scope reminders:
 - Do NOT add a second test for edge cases (stop mid-stream, empty input, refusal, multi-turn). Those are already covered at unit/integration layer per phase plan.
