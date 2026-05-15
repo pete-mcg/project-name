@@ -63,36 +63,36 @@
   - Vitest component tests: empty list → add valid → row appears; add invalid → error visible, list unchanged; two adds → two rows.
   - Mock the API client at the boundary; no real backend in component tests.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Manual smoke against running backend confirms round-trip
+  - [x] `npm test` green
+  - [x] Manual smoke against running backend confirms round-trip
 - **Out of scope:** indexing trigger UI (T1.7), model-selection UI (Phase 4).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.2 — Detailed Plan
 
 Order: RED tests first per slice, then minimum impl to GREEN, then wire route. shadcn primitives added on demand. No router lib — App shell uses a tiny `useState` page switch (YAGNI; T1.7+ may revisit if route count grows).
 
 ##### Step 0 — Read & confirm contract
-- [ ] Re-read T1.1 handover (`.task/progress/PROGRESS.md` session 7) — backend contract is:
+- [x] Re-read T1.1 handover (`.task/progress/PROGRESS.md` session 7) — backend contract is:
   - `POST /folders` body `{path: string}` → `201 {id, path, added_at}`; errors `400` (invalid path / not usable), `409` (duplicate).
   - `GET /folders` → `200 {folders: [{id,path,added_at}, ...], recoveryFailed: boolean}` (camelCase, validated by integration test `test_get_response_uses_camelCase_recoveryFailed_key`).
   - `DELETE /folders/{id}` → `204`; `404` if missing.
   - All error bodies `{detail: string}` (FastAPI default).
-- [ ] Confirm vite proxy `/api → backend :8000` still live (see `vite.config.ts`).
+- [x] Confirm vite proxy `/api → backend :8000` still live (see `vite.config.ts`).
 
 ##### Step 1 — shadcn primitives (one-shot add, then barrel-export)
-- [ ] From `frontend/`: `npx shadcn@latest add dialog input label alert --yes`. Writes to `src/shared/ui/`.
-- [ ] Append re-exports to `src/shared/ui/index.ts`:
+- [x] From `frontend/`: `npx shadcn@latest add dialog input label alert --yes`. Writes to `src/shared/ui/`.
+- [x] Append re-exports to `src/shared/ui/index.ts`:
   ```ts
   export * from "./dialog";
   export * from "./input";
   export * from "./label";
   export * from "./alert";
   ```
-- [ ] Run `npx tsc -b` + `npx oxlint` — confirm primitives compile clean before writing slice code.
+- [x] Run `npx tsc -b` + `npx oxlint` — confirm primitives compile clean before writing slice code.
 
 ##### Step 2 — `entities/folder/` (Zod schema + TS type, no UI)
-- [ ] Create `src/entities/folder/model/folder.ts`:
+- [x] Create `src/entities/folder/model/folder.ts`:
   ```ts
   import { z } from "zod";
 
@@ -103,17 +103,17 @@ Order: RED tests first per slice, then minimum impl to GREEN, then wire route. s
   });
   export type Folder = z.infer<typeof FolderSchema>;
   ```
-- [ ] Create `src/entities/folder/index.ts` barrel: `export { FolderSchema, type Folder } from "./model/folder";`.
-- [ ] Replace `src/entities/index.ts` placeholder export with `export * from "./folder";`.
+- [x] Create `src/entities/folder/index.ts` barrel: `export { FolderSchema, type Folder } from "./model/folder";`.
+- [x] Replace `src/entities/index.ts` placeholder export with `export * from "./folder";`.
 
 ##### Step 3 — `shared/api/folders.ts` (typed client, Zod-validated)
-- [ ] RED — create `src/shared/api/__tests__/foldersClient.test.ts` covering:
+- [x] RED — create `src/shared/api/__tests__/foldersClient.test.ts` covering:
   - `listFolders()` parses response (single folder + `recoveryFailed: false`); rejects malformed payload (missing `recoveryFailed`).
   - `addFolder({path})` posts JSON body, returns parsed folder on `201`.
   - `addFolder` on `400/409` throws `FolderApiError` carrying `status` + `detail` text from body `{detail}`.
   - `removeFolder(id)` resolves on `204`; throws `FolderApiError` on `404` with the body `detail`.
   - Mock global `fetch` via `vi.stubGlobal("fetch", vi.fn())`.
-- [ ] GREEN — create `src/shared/api/folders.ts`:
+- [x] GREEN — create `src/shared/api/folders.ts`:
   ```ts
   import { z } from "zod";
   import { FolderSchema, type Folder } from "@entities/folder";
@@ -161,54 +161,54 @@ Order: RED tests first per slice, then minimum impl to GREEN, then wire route. s
     if (!res.ok) throw new FolderApiError(res.status, await readDetail(res));
   }
   ```
-- [ ] Extend `src/shared/api/index.ts`:
+- [x] Extend `src/shared/api/index.ts`:
   ```ts
   export { listFolders, addFolder, removeFolder, FolderApiError, ListFoldersResponseSchema } from "./folders";
   export type { ListFoldersResponse } from "./folders";
   ```
-- [ ] Run vitest — RED → GREEN for folders client only.
+- [x] Run vitest — RED → GREEN for folders client only.
 
 ##### Step 4 — `features/add-folder/` (dialog + submit + error display)
-- [ ] RED — create `src/features/add-folder/__tests__/AddFolderDialog.test.tsx`:
+- [x] RED — create `src/features/add-folder/__tests__/AddFolderDialog.test.tsx`:
   - **AC-001-001-001 happy_path** — render dialog already open (control prop), type a non-empty path, click submit; `addFolder` mock called once with `{path}`, `onAdded` callback fires with returned `Folder`, no error shown.
   - **AC-001-001-003 unhappy_path** — `addFolder` rejects with `new FolderApiError(400, "Folder cannot be used: not a directory")`; assert the rendered alert contains the detail string; assert `onAdded` NOT called; assert dialog stays open.
   - Empty-input guard — submit disabled until path non-blank (trim).
   - Mock at boundary: `vi.mock("@shared/api", async (orig) => ({ ...(await orig()), addFolder: vi.fn() }))` (preserves `FolderApiError` export); cast per-test.
-- [ ] GREEN — create `src/features/add-folder/ui/AddFolderDialog.tsx`:
+- [x] GREEN — create `src/features/add-folder/ui/AddFolderDialog.tsx`:
   - Controlled `open`/`onOpenChange` props (parent owns visibility, easier to test).
   - shadcn `Dialog` + `DialogContent` + `Input` + `Label` + `Button`.
   - Local `useState` for path + submitting + errorDetail.
   - `handleSubmit`: trim path → call `addFolder` → on success `onAdded(folder)` + reset state + `onOpenChange(false)`; on `FolderApiError` set `errorDetail = err.detail`; on unknown error set generic message.
   - Render shadcn `Alert variant="destructive"` with `role="alert"` when `errorDetail` set.
-- [ ] Create `src/features/add-folder/index.ts`: `export { AddFolderDialog } from "./ui/AddFolderDialog";`.
+- [x] Create `src/features/add-folder/index.ts`: `export { AddFolderDialog } from "./ui/AddFolderDialog";`.
 
 ##### Step 5 — `features/list-folders/` (fetch + render rows + remove)
-- [ ] RED — create `src/features/list-folders/__tests__/FolderList.test.tsx`:
+- [x] RED — create `src/features/list-folders/__tests__/FolderList.test.tsx`:
   - **Empty state** — `listFolders` resolves `{folders: [], recoveryFailed: false}` → renders empty-list copy ("No folders configured.") (this also feeds AC-004-003 empty-state copy; the AC-004-003-003 *notice* itself is wired in Step 6 / pages/settings, not here).
   - **AC-001-001-002 edge_case** — resolves with two folders → both paths visible as `<li>` rows.
   - **Remove path** — click row's remove button → `removeFolder(id)` called with the right id → row disappears from DOM.
   - Mock `listFolders` + `removeFolder` from `@shared/api`.
-- [ ] GREEN — `src/features/list-folders/ui/FolderList.tsx`:
+- [x] GREEN — `src/features/list-folders/ui/FolderList.tsx`:
   - Props: `folders: Folder[]`, `onRemoved(id: string): void`.
   - Renders `<ul>` of `<li>` rows: path text + shadcn `Button size="sm" variant="ghost"` "Remove" with `aria-label={`Remove folder ${path}`}`.
   - On click → `await removeFolder(id)` → `onRemoved(id)`; swallow `FolderApiError(404)` by still calling `onRemoved` (folder already gone server-side); otherwise surface error via `console.error` for now (no UI requirement for remove-failure in T1.2 AC).
-- [ ] `src/features/list-folders/index.ts`: `export { FolderList } from "./ui/FolderList";`.
+- [x] `src/features/list-folders/index.ts`: `export { FolderList } from "./ui/FolderList";`.
 
 ##### Step 6 — `pages/settings/` (composition + data orchestration)
-- [ ] RED — create `src/pages/settings/__tests__/SettingsPage.test.tsx`:
+- [x] RED — create `src/pages/settings/__tests__/SettingsPage.test.tsx`:
   - **Initial load empty** — mock `listFolders` `{folders:[], recoveryFailed:false}` → "No folders configured." visible, "Add folder" button visible.
   - **AC-001-001-001 / -002** — click "Add folder" → dialog opens; submit valid path; `addFolder` returns `{id:"a",path:"/x",added_at:"2026-01-01T00:00:00Z"}`; new row appears without a refetch.
   - **AC-001-001-003** — invalid submit shows alert; list still shows whatever was loaded; row count unchanged.
   - **AC-004-003-003 (corrupt-config notice)** — mock `listFolders` resolves `{folders:[], recoveryFailed:true}` → empty-state copy AND a distinct notice (`role="status"` text like "Previous folder settings could not be recovered.") both visible.
-- [ ] GREEN — `src/pages/settings/ui/SettingsPage.tsx`:
+- [x] GREEN — `src/pages/settings/ui/SettingsPage.tsx`:
   - `useEffect` on mount → `listFolders()` → store `folders` + `recoveryFailed`; on error set local `loadError` string (rendered as alert).
   - State: `folders`, `recoveryFailed`, `loadError`, `dialogOpen`.
   - Layout: heading "Settings"; "Add folder" Button → opens `AddFolderDialog`; pass `onAdded={(f) => setFolders(prev => [...prev, f])}`. `FolderList` with `onRemoved={(id) => setFolders(prev => prev.filter(...))}`. Recovery-failed notice rendered conditionally above the list.
-- [ ] `src/pages/settings/index.ts`: `export { SettingsPage } from "./ui/SettingsPage";`.
-- [ ] Append to `src/pages/index.ts`: `export * from "./settings";`.
+- [x] `src/pages/settings/index.ts`: `export { SettingsPage } from "./ui/SettingsPage";`.
+- [x] Append to `src/pages/index.ts`: `export * from "./settings";`.
 
 ##### Step 7 — App shell nav (minimal, no router lib)
-- [ ] Edit `src/app/App.tsx` to track a `view: "home" | "settings"` state and render a tiny `<nav>` with two `<Button variant="ghost">` controls; default `view = "home"`. Reason: AC requires settings screen to be "reachable from the app shell"; full router adds churn pre-Phase 2.
+- [x] Edit `src/app/App.tsx` to track a `view: "home" | "settings"` state and render a tiny `<nav>` with two `<Button variant="ghost">` controls; default `view = "home"`. Reason: AC requires settings screen to be "reachable from the app shell"; full router adds churn pre-Phase 2.
   ```tsx
   import { useState } from "react";
   import { Button } from "@shared/ui";
@@ -228,14 +228,14 @@ Order: RED tests first per slice, then minimum impl to GREEN, then wire route. s
     );
   }
   ```
-- [ ] Existing `HomePage.test.tsx` still passes (renders HomePage in isolation, not via App).
+- [x] Existing `HomePage.test.tsx` still passes (renders HomePage in isolation, not via App).
 
 ##### Step 8 — Verification
-- [ ] `cd frontend && npm test` — all suites green (HomePage 3 + foldersClient + AddFolderDialog + FolderList + SettingsPage). Each AC has a named test that references its AC id in the test title.
-- [ ] `npx tsc -b` clean.
-- [ ] `npx oxlint` — no new errors (pre-existing 4 placeholder warns may disappear once `entities/index.ts` and `pages/settings/index.ts` carry real exports; that's fine).
-- [ ] `npx oxfmt --check` clean (run `npx oxfmt` first to normalise).
-- [ ] Manual smoke against running compose stack:
+- [x] `cd frontend && npm test` — all suites green (HomePage 3 + foldersClient + AddFolderDialog + FolderList + SettingsPage). Each AC has a named test that references its AC id in the test title.
+- [x] `npx tsc -b` clean.
+- [x] `npx oxlint` — no new errors (pre-existing 4 placeholder warns may disappear once `entities/index.ts` and `pages/settings/index.ts` carry real exports; that's fine).
+- [x] `npx oxfmt --check` clean (run `npx oxfmt` first to normalise).
+- [x] Manual smoke against running compose stack:
   1. `docker compose -f docker/docker-compose.yml up -d --build backend frontend`.
   2. Browser → `http://localhost:5173` → click "Settings".
   3. Add valid path `/docs/sample` (container-visible bind from T0.5) → row appears.
@@ -243,7 +243,7 @@ Order: RED tests first per slice, then minimum impl to GREEN, then wire route. s
   5. Add `/does/not/exist` → inline error shows 400 detail.
   6. Remove the row → it disappears; `curl http://localhost:8000/folders` confirms backend agrees.
   7. `docker compose restart backend` → reload Settings → folders survive (round-trip persistence).
-- [ ] Tick both Verification boxes (`npm test green` + `Manual smoke …`) and `**Task complete:** [x]` in this file.
+- [x] Tick both Verification boxes (`npm test green` + `Manual smoke …`) and `**Task complete:** [x]` in this file.
 
 ##### Out-of-scope guardrails (do NOT do)
 - No indexing trigger UI / re-index button (T1.7).
