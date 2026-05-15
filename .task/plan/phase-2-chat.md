@@ -182,6 +182,96 @@
 - **Out of scope:** persistence of conversations (Phase 3).
 - **Task complete:** [ ]
 
+#### T2.6 — Detailed Plan
+
+Strategy: trimming = pure application service. Token-count = char-based deterministic heuristic (`ceil(len(text) / chars_per_token)`, `chars_per_token=4`). No external tokeniser dep, fully unit-testable, model-agnostic. Document choice inline. Two env-vars added; default budget sized for `phi3:mini` (4096 ctx). New SSE error code `question_too_large` added to conventions §8. Trimming runs **after** retrieval (so it can subtract retrieved-context cost from the budget). New domain error `QuestionTooLargeError` raised from `AnswerQuestion`; chat route catches → emits terminal `error` SSE event.
+
+1. **TDD — write failing tests first**
+   - [ ] `backend/tests/unit/application/services/test_prompt_window.py`
+     - [ ] `test_estimate_tokens_is_deterministic_for_known_strings` — exact int outputs for fixed strings (e.g. `""→0`, `"abcd"→1`, `"abcde"→2`).
+     - [ ] `test_trim_history_short_history_unchanged` — history below budget passes through verbatim, same order.
+     - [ ] `test_trim_history_drops_oldest_first_until_fits` — long history, assert returned list = tail of original; never reorders.
+     - [ ] `test_trim_history_can_drop_all_when_budget_zero` — returns `[]` without raising (history is optional context).
+     - [ ] `test_trim_history_preserves_pair_alignment_is_not_required` — drop happens 1 message at a time (oldest single message), regardless of role.
+   - [ ] `backend/tests/unit/application/use_cases/test_answer_question.py` (extend)
+     - [ ] `test_AC_002_004_002_long_history_oldest_turns_dropped_to_fit_budget` — supply small budget + long history + stub embed/vector/chat; assert echoed prompt contains the newest history items and excludes the oldest.
+     - [ ] `test_question_alone_exceeding_budget_raises_question_too_large` — budget tiny vs question; expect `QuestionTooLargeError`.
+     - [ ] `test_AC_002_004_001_followup_prompt_includes_prior_topic` — feed history `[user:"Tell me about alpha", assistant:"Alpha is first."]` + question `"tell me more about that"`; assert assembled prompt contains `"Alpha is first."` and `"tell me more about that"`.
+   - [ ] `backend/tests/integration/test_chat_api.py` (extend)
+     - [ ] `test_AC_002_004_002_question_too_large_emits_terminal_error_event` — patch `app.state.answer_question` with fake that raises `QuestionTooLargeError`; POST /chat/messages → SSE sequence: empty `token` (with `message_id`) then terminal `error` with `code: "question_too_large"`; no further events; registry cleaned up.
+   - [ ] `backend/tests/integration/contracts/test_sse_events.py` (extend) — add contract assertion that `question_too_large` is a valid `ChatErrorEventPayload.code` round-trippable through formatter.
+   - [ ] Run `uv run pytest` — confirm new tests fail with expected reasons (red).
+
+2. **Config — add settings**
+   - [ ] `backend/src/local_rag/infrastructure/config.py`:
+     - [ ] Add `chat_input_budget_tokens: int = 4096` (phi3:mini default context).
+     - [ ] Add `chat_context_reserve_tokens: int = 1500` (retrieved-context + system prompt + generation headroom).
+   - [ ] One inline `# why` comment near each: rationale = phi3:mini ctx vs reserve for retrieved snippets + answer headroom.
+
+3. **Domain/application — token estimator + trimmer**
+   - [ ] Create `backend/src/local_rag/application/services/prompt_window.py` with:
+     ```python
+     CHARS_PER_TOKEN = 4  # heuristic; deterministic + model-agnostic. Real phi3 BPE not exposed offline.
+
+     def estimate_tokens(text: str) -> int:
+         if not text:
+             return 0
+         return (len(text) + CHARS_PER_TOKEN - 1) // CHARS_PER_TOKEN
+
+     def trim_history(
+         history: list[ChatMessage],
+         *,
+         budget_tokens: int,
+     ) -> list[ChatMessage]:
+         """Drop oldest turns until summed estimate <= budget_tokens. Order preserved."""
+         remaining = list(history)
+         while remaining and _history_tokens(remaining) > budget_tokens:
+             remaining.pop(0)
+         return remaining
+     ```
+   - [ ] Helper `_history_tokens(list[ChatMessage]) -> int` sums per-message `estimate_tokens(f"{role}: {content}")`.
+   - [ ] Add `QuestionTooLargeError` to `backend/src/local_rag/application/errors.py` (subclass of `Exception`, descriptive message).
+
+4. **Use case — apply trimming inside `AnswerQuestion`**
+   - [ ] `application/use_cases/answer_question.py`:
+     - [ ] Constructor: accept `input_budget_tokens: int`, `context_reserve_tokens: int` (no defaults — wiring supplies). Store on self.
+     - [ ] At top of `__call__`, compute `question_tokens = estimate_tokens(question)`; if `question_tokens + self._context_reserve_tokens >= self._input_budget_tokens`, raise `QuestionTooLargeError(...)`.
+     - [ ] In `_prompt_llm` node (after `_assemble_context` populates `rows`/`citations`):
+       - [ ] Compute `context_tokens = sum(estimate_tokens(row.document) for row in state["rows"])`.
+       - [ ] `history_budget = self._input_budget_tokens - self._context_reserve_tokens - context_tokens - estimate_tokens(state["question"])`.
+       - [ ] `state["history"] = trim_history(state["history"], budget_tokens=max(history_budget, 0))`.
+     - [ ] Existing history rendering uses trimmed list unchanged.
+   - [ ] Imports updated; no other behaviour shifted.
+
+5. **API — surface `question_too_large` as terminal SSE error**
+   - [ ] `api/chat.py` `_stream_chat`: extend `try/except` to catch `QuestionTooLargeError` (after the empty `token` event is already emitted, before invoking `answer_question`). Move the `answer_question(...)` call inside an inner try; on `QuestionTooLargeError` yield terminal `error` SSE with `code="question_too_large"`, descriptive message, `recoverable=False`; flow falls into `finally` for registry cleanup.
+   - [ ] Keep existing `ChatModelError` branch intact.
+
+6. **Wiring — pass new settings into use case**
+   - [ ] `main.py` `create_app` lifespan: pass `input_budget_tokens=settings.chat_input_budget_tokens`, `context_reserve_tokens=settings.chat_context_reserve_tokens` to `AnswerQuestion(...)`.
+   - [ ] Update `test_answer_question_chroma.py` constructor call (and any other call sites) to supply the two ints (use generous values, e.g. `input_budget_tokens=4096`, `context_reserve_tokens=512`, so existing behaviour unchanged).
+
+7. **Conventions — extend §8 error table**
+   - [ ] `.task/plan/00-conventions.md` §8: add row `| question_too_large | error | Latest user question alone exceeds input budget after reserve. Stream ends after empty token + error event. |`.
+
+8. **Frontend** — no code change required (already sends full history). Optional: surface new error code in `chatSession` error path is **out of scope** — generic `error` handler already shows `event.payload.message` (T2.4).
+
+9. **Green + verify**
+   - [ ] `uv run pytest` — all green (new + existing).
+   - [ ] `uv run ruff check src tests` + `uv run ruff format --check src tests` — clean.
+   - [ ] `npm test` + `npm run lint` + `npm run format:check` — clean (no FE change, but run to ensure no regression from accidental shared edits).
+   - [ ] Tick verification boxes in task header.
+
+10. **Manual smoke**
+    - [ ] `docker compose up`, navigate to chat UI.
+    - [ ] Index a small folder; ask `"What is alpha?"`; receive answer.
+    - [ ] Follow-up `"tell me more about that"`; assert answer addresses prior topic.
+    - [ ] Tick manual-smoke verification box.
+
+11. **Progress note** — append caveman session note to `.task/progress/PROGRESS.md` per template (what, key decisions, handover).
+
+12. **Task complete** — tick `[x]` after all above pass.
+
 ---
 
 ### T2.7 — E2E golden-path for chat (Playwright)
