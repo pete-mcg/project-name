@@ -24,29 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 - T2.7 - Agent Session 22
-
-## What was done
-- **Chat E2E spec** - `frontend/tests/e2e/chat.spec.ts` new. Single test `AC-002-001-001 AC-002-002-001 AC-002-003-001`. Seed `alpha.txt` with 4-sentence Zog/Mira fixture, add folder + re-index via Settings UI, click top-nav `Chat`, ask `"Tell me about Zog the dragon and the village of Mira."`, assert `Stop` visible -> hidden, assistant bubble contain `/zog/i`, citation marker `^Citation 1: alpha\.txt$` aria-expanded toggle on click, filename text visible in expand panel.
-- **Stale spec delete** - `frontend/tests/e2e/home.spec.ts` removed. T2.4 changed `/` route to Chat; old spec asserted defunct HomePage "Backend: ok/unreachable" text. Pre-existing failure unblocked by my run.
-- **Ingestion spec isolation** - `frontend/tests/e2e/ingestion.spec.ts` updated to read baseline `Queryable documents` count before adding folder, then assert deltas (`baseline+1`, `baseline+2`). T1.8 spec hardcoded absolute counts assuming sole-spec compose; broke as soon as a second state-mutating spec ran.
-- **Plan boxes** - T2.7 verification + task complete + detailed-plan checkboxes all ticked.
-
-## Key decisions
-- **`{ exact: true }` on Chat nav button** - container folder path contains `Chat` substring -> matched `Remove folder /docs/sample/...Chat...` aria-label. Exact name disambiguates.
-- **Richer seed body + lexically-aligned question** - bare `"Who is Zog?"` against single-sentence doc gave retrieval similarity below 0.3 threshold -> refusal. 4-sentence body + "Tell me about Zog the dragon and the village of Mira." both raised similarity above threshold AND made grounded answer reliable. Keep distinctive `Zog` token for case-insensitive loose match.
-- **Delta assertions in ingestion spec** - chat spec leaves orphan vectors in Chroma (Remove-folder and Re-index do NOT purge `delete_by_source_path`; only re-ingesting an existing file calls purge). Test-only delta is the cheapest fix; no app-behaviour change.
-- **`Stop` visibility as streaming signal** - per task plan, deterministic and flake-free; LLM token-rate polling avoided.
-
-## Handover notes
-- Verify passed: `npx playwright test` 2/2 green (chat 41s, ingestion 7.3s, full run ~3.6m incl. compose up), `npm test` 71/71, `npm run lint`, `npm run format:check`, `uv run pytest` 126/126, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
-- **Docker Desktop** - daemon must be running before `npx playwright test`. `global-setup.ts` does `docker compose -p local-rag-e2e -f ../docker/docker-compose.yml down -v && up --build -d` then waits on `/health` (10 min) + `/` (2 min). First-ever run pulls `phi3:mini` + `all-minilm`, can be slow.
-- **Vector purge gap (latent)** - `RemoveFolder` use case and `RunIndexing` graph do NOT purge orphan vectors when a folder is removed or its files disappear. Two specs with overlapping Chroma writes will see cumulative `Queryable documents`. Future tasks adding more state-touching E2E specs should follow the delta-assertion pattern, OR a separate task should add orphan-sweep behaviour to indexing.
-- Phase 2 exit criteria met: all EPIC-002 AC covered, Stop works against real stream, E2E golden path passes.
-- `sample-docs/alpha.txt` (from T2.6) still on disk; not used by E2E specs (each spec writes its own per-run fixture folder).
-
----
-
 # 2026-05-15 - T3.1 - Agent Session 23
 
 ## What was done
