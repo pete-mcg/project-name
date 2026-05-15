@@ -4,3 +4,4 @@ export * from "./input";
 export * from "./label";
 export * from "./alert";
 export * from "./progress";
+export * from "./textarea";

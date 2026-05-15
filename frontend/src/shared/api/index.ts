@@ -24,14 +24,21 @@ export {
   ChatMessageRequestSchema,
   ChatTokenEventPayloadSchema,
   ChatCitationEventPayloadSchema,
+  ChatWarningEventPayloadSchema,
   ChatErrorEventPayloadSchema,
   ChatDoneEventPayloadSchema,
+  ChatApiError,
+  sendChatMessage,
+  stopChatMessage,
 } from "./chat";
 export type {
   ChatHistoryMessage,
   ChatMessageRequest,
+  ChatMessageRequestInput,
   ChatTokenEventPayload,
   ChatCitationEventPayload,
+  ChatWarningEventPayload,
   ChatErrorEventPayload,
   ChatDoneEventPayload,
+  ChatStreamEvent,
 } from "./chat";

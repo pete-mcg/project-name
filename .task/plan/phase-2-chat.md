@@ -128,7 +128,7 @@
   - Vitest tests using a mock SSE source covering: tokens stream into the bubble; stop button appears mid-stream; clicking stop calls the stop endpoint and freezes the bubble; mid-stream error retains partial bubble and shows error.
   - Test empty-input submission prevention.
 - **Verification:**
-  - [ ] `npm test` green
+  - [x] `npm test` green
   - [ ] Manual smoke shows streaming + stop behaviour
 - **Out of scope:** citations UI (T2.5), persistence (Phase 3).
 - **Task complete:** [ ]

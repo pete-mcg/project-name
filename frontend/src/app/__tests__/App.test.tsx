@@ -1,0 +1,26 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "../App";
+import * as api from "@shared/api";
+
+describe("App", () => {
+  beforeEach(() => {
+    window.history.pushState(null, "", "/");
+    vi.restoreAllMocks();
+    vi.spyOn(api, "listFolders").mockResolvedValue({ folders: [], recoveryFailed: false });
+    vi.spyOn(api, "getCurrentIndexingRun").mockResolvedValue(null);
+    vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
+  });
+
+  it("default route renders Chat", () => {
+    render(<App />);
+    expect(screen.getByRole("heading", { name: /chat/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
+  });
+
+  it("/settings route renders Settings", async () => {
+    window.history.pushState(null, "", "/settings");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /settings/i })).toBeInTheDocument();
+  });
+});
