@@ -196,3 +196,37 @@
 - **Plan boxes** — T0.6 Verification + `**Task complete:** [x]` tick.
 
 ---
+
+# 2026-05-15 — T1.1 — Agent Session 7
+
+## What was done
+- **Domain** — `domain/folder.py`: `Folder` frozen+slots dc, `__post_init__` reject blank path. 2 unit RED → GREEN.
+- **App** — ports `application/ports/folder_repository.py`: `FolderRepositoryPort` Protocol + `FolderListResult` frozen dc + `FilesystemProbePort` Protocol. Errors `application/errors.py`: `FolderNotUsableError`/`FolderAlreadyExistsError`/`FolderNotFoundError`. Use cases `application/use_cases/{add,list,remove}_folder.py` — DI via ctor. AddFolder own uuid4 + tz=UTC. 7 unit AC-tag.
+- **Mig** — `infrastructure/db/migrations/0002_create_folders.sql`: `folders(id PK, path UNIQUE, added_at)`.
+- **Infra** — `repositories/sqlite_folder_repository.py`: `SqliteFolderRepository` take `Callable[[], Connection]`. `add` wrap IntegrityError → `FolderAlreadyExistsError`. `list` per-row try/except (`ValueError`/`TypeError`) → skip + flag `recovery_failed`. `fs/filesystem_probe.py` real `is_dir() and os.access(R_OK)`.
+- **API** — schemas `api/schemas/folders.py`: `AddFolderRequest`/`FolderResponse`/`ListFoldersResponse` (Field alias `recoveryFailed` + populate_by_name). Router `api/folders.py` POST 201 / GET 200 / DELETE 204. `JSONResponse` `by_alias=True` for list. `api/deps.py` read `app.state.settings` → fresh `connect()` per req. `app.include_router(folders_router)`.
+- **Tests** — 23/23 green (3 prior + 9 unit + 4 sqlite repo integ + 8 api integ). 4 ACs (001-001-001/002/003, 004-003-003) named. Ruff fmt+check clean.
+- **Smoke local** — `LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn ...`. POST `sample-docs` abs → 201. GET → 1 folder. Restart → folder still there. recoveryFailed false.
+- **Smoke compose** — `docker compose up -d --build backend`. `/health` 200. `POST /folders {"path":"/docs/sample"}` → 201. GET → folder w/ container path. `down` clean.
+- **Plan box** — T1.1 Verification + `**Task complete:** [x]` tick.
+
+## Key decisions
+- **Conn-per-req via `Callable[[], Connection]`** — repo take factory, no shared conn. `api/deps.py` → `lambda: connect(s.sqlite_path)`. Dodge shared conn under FastAPI sync routes. Conn close in finally.
+- **`recovery_failed` per-row catch in `list` only** — plan §6 explicit. `get`/`add`/`delete` raise normal. AC-004-003-003 contract (list = corrupt-cfg recovery surface).
+- **`Annotated[..., Depends(...)]` FastAPI deps** — ruff B008 forbid `=Depends(...)` default. Use `AddFolderDep = Annotated[AddFolder, Depends(get_add_folder)]` alias. FastAPI ≥0.100 idiom.
+- **`JSONResponse(...by_alias=True)`** — `response_model` + alias serialize via FastAPI fragile w/ populate_by_name. Bypass: pydantic obj → `model_dump(by_alias=True, mode="json")` → `JSONResponse`. Test `recoveryFailed in payload and recovery_failed not in payload` prove contract.
+- **Path resolve in AddFolder, not domain** — `Path(path).expanduser().resolve(strict=False)` in use case. Domain pure (no FS). Stored path = abs resolved str.
+- **`FolderAlreadyExistsError` raised by repo, not use case** — sqlite UNIQUE → repo catch IntegrityError → translate app-level. API → 409.
+- **No `lru_cache` on settings, no `Depends(Settings)`** — T0.4 pattern. `app.state.settings` read per req via `Request.app.state`.
+- **`uv run pytest` from `backend/`** — Bash CWD reset each call on Win. Use abs paths / PowerShell for multi-step smoke.
+
+## Handover notes
+- **T1.2 next** — Folder UI. BE contract: `POST /folders {path}` → 201 `{id,path,added_at}`; `GET /folders` → 200 `{folders:[...], recoveryFailed:bool}` **camelCase**; `DELETE /folders/{id}` → 204. Err → 400/404/409 `{detail:string}`.
+- **Zod mirror camelCase** — `recoveryFailed` not `recovery_failed`. Test `test_get_response_uses_camelCase_recoveryFailed_key` guard.
+- **Vite proxy intact** — `/api/folders` → BE `:8000/folders`.
+- **`added_at` ISO-8601 UTC str in JSON** — Zod `z.string().datetime()` + `z.coerce.date()` if Date wanted.
+- **No real BE in vitest** — mock `shared/api/folders.ts` at boundary per §3b.
+- **Container path constraint** — POST in container = container-visible paths only (e.g. `/docs/sample` bind-mount). Host-path resolve at use-case via `Path.resolve` — no cross-OS magic.
+- **Mig additive** — `0001_` + `0002_`. Yoyo pick new mig auto; old DB not invalid.
+
+---
