@@ -714,3 +714,25 @@
 - T3.3 can use `conversation_id` from first token to keep sending follow-up turns into same saved conv.
 
 ---
+
+# 2026-05-15 - T3.3 - Agent Session 25
+
+## What was done
+- **Conversation mapper** - `entities/conversation` add. Detail API msgs map to `ChatMessage[]`, with `errored` -> `error` and citations kept.
+- **Chat session history load** - `useChatSession` now tracks `conversationId`, loads saved conv detail, sends follow-up `conversation_id`, captures first token id, and sets `savingUnavailable` on `warning saving_unavailable`.
+- **History sidebar** - `widgets/history-sidebar` add. Lists saved conv titles + latest timestamps, uses shadcn `Empty`, keeps per-row load errors inline.
+- **Chat page composition** - `ChatPage` owns session + history state, lists convs on mount, opens detail into chat panel, shows save-unavailable banner.
+- **Chat panel control** - `ChatPanel` accepts optional session from page while keeping self-owned session for existing tests.
+
+## Key decisions
+- **Token payload optional `conversation_id`** - Zod schema keeps field optional. Backend only sends it on first empty token when save works; older tests/events can omit it.
+- **No new-chat/delete controls** - T3.4/T3.5 own those. Sidebar only opens convs.
+- **Row error fixed copy** - UI always includes `Conversation cannot be loaded` so AC text stable, even if backend detail differs.
+- **shadcn Empty added** - Empty state uses registry component; `Alert`/`Button` already existed.
+
+## Handover notes
+- Verify passed: `npm test` 90/90, `npm run lint`, `npm run format:check`, `npm run build` (build needed escalation due esbuild sandbox access denied).
+- Manual compose passed after rebuild: initial `task up` used stale image and `/conversations` 404; `docker compose -f docker/docker-compose.yml up -d --build` fixed. `/api/health` ok, `/api/conversations` showed saved alpha conv, detail endpoint returned user/assistant/citation, `/chat` returned 200. `task down` passed with escalation.
+- T3.4 next can use `chatSession.conversationId`, `loadConversation`, and save-unavailable flag. It must add reset/new-chat semantics itself.
+
+---
