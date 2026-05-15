@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useChatSession } from "@features/send-message";
 import {
   ConversationApiError,
+  deleteConversation,
   getConversation,
   listConversations,
   type ConversationSummary,
@@ -15,6 +16,8 @@ export function ChatPage() {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
 
@@ -59,6 +62,32 @@ export function ChatPage() {
     [chatSession],
   );
 
+  const handleDeleteConversation = useCallback(
+    async (id: string) => {
+      setDeleteError(null);
+      setDeletingConversationId(id);
+      try {
+        await deleteConversation(id);
+        setConversations((current) => current.filter((conversation) => conversation.id !== id));
+        setRowErrors((current) => {
+          const next = { ...current };
+          delete next[id];
+          return next;
+        });
+        if (selectedConversationId === id) {
+          setSelectedConversationId(null);
+          void chatSession.startNewChat();
+        }
+      } catch (error) {
+        const reason = error instanceof ConversationApiError ? error.detail : "Deletion failed.";
+        setDeleteError(`Conversation could not be deleted. ${reason}`);
+      } finally {
+        setDeletingConversationId(null);
+      }
+    },
+    [chatSession, selectedConversationId],
+  );
+
   return (
     <main className="flex min-h-0 flex-1 flex-col bg-background">
       {chatSession.savingUnavailable ? (
@@ -75,12 +104,19 @@ export function ChatPage() {
               <AlertDescription>{historyError}</AlertDescription>
             </Alert>
           ) : null}
+          {deleteError ? (
+            <Alert variant="destructive" className="m-4 mb-0">
+              <AlertDescription>{deleteError}</AlertDescription>
+            </Alert>
+          ) : null}
           <HistorySidebar
             conversations={conversations}
             loading={historyLoading}
             selectedConversationId={selectedConversationId}
             rowErrors={rowErrors}
+            deletingConversationId={deletingConversationId}
             onOpenConversation={(id) => void openConversation(id)}
+            onDeleteConversation={(id) => void handleDeleteConversation(id)}
           />
         </div>
         <ChatPanel session={chatSession} />

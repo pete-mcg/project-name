@@ -146,3 +146,24 @@ Session notes are appended here after each agent session.
 - Verify passed: `npm test` 97/97, `npm run lint`, `npm run format:check`, `npm run build`.
 - Build first failed in sandbox: Vite/esbuild `Access is denied` resolving `vite.config.ts`; escalated run passed.
 - Page tests use `getByRole("textbox", { name: /^Question$/ })`; sidebar rows contain "question", so broad label regex can collide.
+
+---
+
+# 2026-05-15 - T3.5 - Agent Session 27
+
+## What was done
+- **Sidebar delete UI** - row `Trash2Icon` -> shadcn `AlertDialog`. Cancel -> row stays. Confirm -> page delete handler.
+- **Page delete flow** - `ChatPage` calls `deleteConversation(id)`. Success -> drop summary, clear row err, reset chat if selected row deleted.
+- **Delete fail banner** - API fail -> row stays + destructive `Alert` with backend reason.
+- **Tests** - `HistorySidebar` cancel/confirm. `ChatPage` success/fail API mutation.
+- **Plan boxes** - T3.5 verify + complete + detailed-plan boxes ticked.
+
+## Key decisions
+- **Manual `AlertDialog` add** - CLI prompt wanted overwrite `button.tsx`; used CLI `--view` output for `alert-dialog.tsx`, no local button overwrite.
+- **Page owns mutation** - `HistorySidebar` emits `onDeleteConversation(id)` only. API stays in `pages/chat`.
+- **Selected delete resets chat** - use existing `chatSession.startNewChat()`. Deleted conv gone from view; active stream stop follows T3.4.
+
+## Handover notes
+- Verify pass: `npm test -- history-sidebar`, `npm test -- ChatPage`, `npm test` 101/101, `npm run lint`, `npm run format:check`, `npm run build`, `task compose-smoke`.
+- Build needs escalation in sandbox. Same Vite/esbuild `Access is denied` as T3.4.
+- `task compose-smoke`: first curl `Empty reply from server`; retry -> `{"status":"ok"}`; task exit 0.

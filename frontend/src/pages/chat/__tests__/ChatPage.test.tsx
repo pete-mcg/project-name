@@ -206,6 +206,41 @@ describe("ChatPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i);
     expect(screen.getByRole("alert")).toHaveTextContent(/will not persist/i);
   });
+
+  it("AC-003-004-001: confirmed delete removes row from history", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    const deleteSpy = vi.spyOn(api, "deleteConversation").mockResolvedValue();
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /delete conversation: first saved question/i }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /delete$/i }));
+
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledWith("conv-1"));
+    expect(screen.queryByText("First saved question")).not.toBeInTheDocument();
+    expect(screen.getByText("Second saved question")).toBeInTheDocument();
+  });
+
+  it("AC-003-004-003: failed delete keeps row and shows destructive banner", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "deleteConversation").mockRejectedValue(
+      new api.ConversationApiError(500, "conversation_delete_failed", "Deletion failed."),
+    );
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /delete conversation: first saved question/i }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /delete$/i }));
+
+    expect(await screen.findByText(/conversation could not be deleted/i)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/deletion failed/i);
+    expect(screen.getByText("First saved question")).toBeInTheDocument();
+    expect(screen.getByText("Second saved question")).toBeInTheDocument();
+  });
 });
 
 function summaries(): ConversationSummary[] {

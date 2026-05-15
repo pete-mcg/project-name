@@ -65,4 +65,46 @@ describe("HistorySidebar", () => {
     );
     expect(onOpenConversation).toHaveBeenCalledWith("conv-2");
   });
+
+  it("AC-003-004-002: canceling delete keeps row and does not call delete callback", async () => {
+    const onDeleteConversation = vi.fn();
+    render(
+      <HistorySidebar
+        conversations={conversations}
+        selectedConversationId={null}
+        rowErrors={{}}
+        onOpenConversation={() => {}}
+        onDeleteConversation={onDeleteConversation}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /delete conversation: first saved question/i }),
+    );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    expect(screen.getByText("First saved question")).toBeInTheDocument();
+    expect(onDeleteConversation).not.toHaveBeenCalled();
+  });
+
+  it("AC-003-004-001: confirming delete calls delete callback with conversation id", async () => {
+    const onDeleteConversation = vi.fn();
+    render(
+      <HistorySidebar
+        conversations={conversations}
+        selectedConversationId={null}
+        rowErrors={{}}
+        onOpenConversation={() => {}}
+        onDeleteConversation={onDeleteConversation}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /delete conversation: second saved question/i }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /delete$/i }));
+
+    expect(onDeleteConversation).toHaveBeenCalledWith("conv-2");
+  });
 });
