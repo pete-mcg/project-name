@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 from fastapi import Request
 
+from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.chat_persistence import (
     ChatPersistenceSession,
@@ -59,6 +60,10 @@ def get_answer_question(request: Request) -> AnswerQuestion:
 
 def get_chat_cancellation_registry(request: Request) -> ChatCancellationRegistry:
     return request.app.state.chat_cancellation_registry
+
+
+def get_llm_runtime_status_probe(request: Request) -> LlmRuntimeStatusPort:
+    return request.app.state.llm_runtime_status_probe
 
 
 def _conversation_repo(request: Request) -> SqliteConversationRepository:

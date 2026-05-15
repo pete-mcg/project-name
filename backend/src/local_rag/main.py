@@ -10,6 +10,7 @@ from local_rag.api.conversations import router as conversations_router
 from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
+from local_rag.api.llm import router as llm_router
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion
@@ -24,6 +25,9 @@ from local_rag.infrastructure.embedding.ollama_embedder import OllamaEmbedder
 from local_rag.infrastructure.fs.filesystem_probe import FilesystemProbe
 from local_rag.infrastructure.fs.filesystem_walker import default_walker
 from local_rag.infrastructure.llm.ollama_chat_model import OllamaChatModel
+from local_rag.infrastructure.llm.ollama_runtime_status_probe import (
+    OllamaRuntimeStatusProbe,
+)
 from local_rag.infrastructure.loaders.docx_loader import DocxLoader
 from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader
 from local_rag.infrastructure.loaders.pdf_loader import PdfLoader
@@ -44,6 +48,7 @@ def create_app(
     settings_override: Settings | None = None,
     embedder_override=None,
     scheduler_override=None,
+    llm_runtime_status_probe_override=None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -54,6 +59,13 @@ def create_app(
         app.state.vector_store = vector_store
         app.state.chat_cancellation_registry = ChatCancellationRegistry()
         app.state.clock = SystemClock()
+        app.state.llm_runtime_status_probe = (
+            llm_runtime_status_probe_override
+            or OllamaRuntimeStatusProbe(
+                base_url=settings.ollama_base_url,
+                start_command=settings.ollama_start_command,
+            )
+        )
 
         folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
         run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
@@ -125,6 +137,7 @@ def create_app(
     app.include_router(folders_router)
     app.include_router(indexing_router)
     app.include_router(chat_router)
+    app.include_router(llm_router)
     app.include_router(conversations_router)
     return app
 

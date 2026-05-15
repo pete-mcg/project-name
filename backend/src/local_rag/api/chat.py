@@ -11,6 +11,7 @@ from local_rag.api.deps import (
     get_chat_cancellation_registry,
     get_chat_persistence_factory,
     get_indexing_scheduler,
+    get_llm_runtime_status_probe,
     get_queryable_document_count,
 )
 from local_rag.api.schemas.chat import (
@@ -24,6 +25,7 @@ from local_rag.api.schemas.chat import (
 from local_rag.api.sse import format_sse
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
+from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.chat_persistence import ChatPersistenceSession
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
@@ -42,6 +44,10 @@ ChatPersistenceFactoryDep = Annotated[
     ChatPersistenceFactory,
     Depends(get_chat_persistence_factory),
 ]
+LlmRuntimeStatusProbeDep = Annotated[
+    LlmRuntimeStatusPort,
+    Depends(get_llm_runtime_status_probe),
+]
 
 
 @router.post("/messages")
@@ -52,6 +58,7 @@ def create_chat_message(
     scheduler: IndexingSchedulerDep,
     queryable_document_count: QueryableDocumentCountDep,
     persistence_factory: ChatPersistenceFactoryDep,
+    runtime_status_probe: LlmRuntimeStatusProbeDep,
 ) -> StreamingResponse:
     if not payload.question.strip():
         raise HTTPException(
@@ -77,6 +84,26 @@ def create_chat_message(
             headers={"Cache-Control": "no-cache"},
         )
 
+    runtime_status = runtime_status_probe.check()
+    if not runtime_status.reachable:
+        return StreamingResponse(
+            iter(
+                [
+                    format_sse(
+                        "error",
+                        ChatErrorEventPayload(
+                            code="ollama_unreachable",
+                            message="Ollama is not reachable.",
+                            recoverable=True,
+                            hint=runtime_status.start_command,
+                        ),
+                    )
+                ]
+            ),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache"},
+        )
+
     message_id = uuid.uuid4().hex
     user_message_id = uuid.uuid4().hex
     conversation_history = [
@@ -94,6 +121,7 @@ def create_chat_message(
             answer_question=answer_question,
             registry=registry,
             session=session,
+            runtime_status_probe=runtime_status_probe,
         ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache"},
@@ -125,6 +153,7 @@ def _stream_chat(
     answer_question: AnswerQuestion,
     registry: ChatCancellationRegistry,
     session: ChatPersistenceSession | None = None,
+    runtime_status_probe: LlmRuntimeStatusPort | None = None,
 ) -> Iterator[str]:
     handle = registry.register(message_id)
     partial_answer: list[str] = []
@@ -215,14 +244,26 @@ def _stream_chat(
             )
             _persist_assistant(session, message_id, partial_answer, "stopped", [])
             return
-        yield format_sse(
-            "error",
-            ChatErrorEventPayload(
-                code="llm_stream_lost",
-                message="Local model stream was interrupted.",
-                recoverable=True,
-            ),
-        )
+        runtime_status = runtime_status_probe.check() if runtime_status_probe is not None else None
+        if runtime_status is not None and not runtime_status.reachable:
+            yield format_sse(
+                "error",
+                ChatErrorEventPayload(
+                    code="ollama_unreachable",
+                    message="Ollama is not reachable.",
+                    recoverable=True,
+                    hint=runtime_status.start_command,
+                ),
+            )
+        else:
+            yield format_sse(
+                "error",
+                ChatErrorEventPayload(
+                    code="llm_stream_lost",
+                    message="Local model stream was interrupted.",
+                    recoverable=True,
+                ),
+            )
         _persist_assistant(session, message_id, partial_answer, "errored", [])
     finally:
         registry.unregister(message_id)

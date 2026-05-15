@@ -9,9 +9,32 @@ from httpx import ASGITransport, AsyncClient
 from local_rag.api.chat import _stream_chat
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
+from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
 from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
 from local_rag.domain.citation import Citation
 from local_rag.infrastructure.config import Settings
+
+
+class StubRuntimeStatusProbe:
+    def __init__(self, results: list[LlmRuntimeStatus] | None = None) -> None:
+        self._results = (
+            list(results)
+            if results
+            else [
+                LlmRuntimeStatus(
+                    reachable=True,
+                    start_command="ollama serve",
+                    models=("phi3:mini",),
+                )
+            ]
+        )
+        self.calls = 0
+
+    def check(self) -> LlmRuntimeStatus:
+        self.calls += 1
+        if len(self._results) == 1:
+            return self._results[0]
+        return self._results.pop(0)
 
 
 class FakeAnswerQuestion:
@@ -94,13 +117,19 @@ def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
 
-async def _client_with_fake(tmp_path: Path, fake: FakeAnswerQuestion, scheduler=None):
+async def _client_with_fake(
+    tmp_path: Path,
+    fake: FakeAnswerQuestion,
+    scheduler=None,
+    probe: StubRuntimeStatusProbe | None = None,
+):
     from local_rag.main import create_app
 
     app = create_app(
         settings_override=_settings(tmp_path),
         embedder_override=object(),
         scheduler_override=scheduler,
+        llm_runtime_status_probe_override=probe or StubRuntimeStatusProbe(),
     )
     async with LifespanManager(app):
         app.state.answer_question = fake
@@ -579,6 +608,145 @@ async def test_AC_003_001_003_write_failure_emits_warning_and_stream_completes(
     assert event_names[-1] == "done"
     assert ("token", events[1][1]) == events[1]  # second event is token
     assert any(name == "citation" for name, _ in events)
+
+
+async def test_AC_004_002_001_pre_request_ollama_unreachable_emits_error_event(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["unused"])
+    probe = StubRuntimeStatusProbe(
+        [
+            LlmRuntimeStatus(
+                reachable=False,
+                start_command="ollama serve",
+                error_detail="connect refused",
+            )
+        ]
+    )
+
+    async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        sqlite_path = app.state.settings.sqlite_path
+
+    import sqlite3
+
+    conn = sqlite3.connect(sqlite_path)
+    try:
+        conversation_count = conn.execute("SELECT COUNT(*) FROM conversations").fetchone()[0]
+        message_count = conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    finally:
+        conn.close()
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert events == [
+        (
+            "error",
+            {
+                "code": "ollama_unreachable",
+                "message": "Ollama is not reachable.",
+                "recoverable": True,
+                "hint": "ollama serve",
+            },
+        )
+    ]
+    assert fake.calls == []
+    assert conversation_count == 0
+    assert message_count == 0
+
+
+async def test_AC_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollama_unreachable(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
+    probe = StubRuntimeStatusProbe(
+        [
+            LlmRuntimeStatus(
+                reachable=True,
+                start_command="ollama serve",
+                models=("phi3:mini",),
+            ),
+            LlmRuntimeStatus(
+                reachable=False,
+                start_command="ollama serve",
+                error_detail="connect refused",
+            ),
+        ]
+    )
+
+    async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
+        sqlite_path = app.state.settings.sqlite_path
+
+    import sqlite3
+
+    conn = sqlite3.connect(sqlite_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT role, content, status FROM messages ORDER BY ordinal"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
+        ("token", {"message_id": message_id, "token": "partial"}),
+        (
+            "error",
+            {
+                "code": "ollama_unreachable",
+                "message": "Ollama is not reachable.",
+                "recoverable": True,
+                "hint": "ollama serve",
+            },
+        ),
+    ]
+    assert [(r["role"], r["content"], r["status"]) for r in rows] == [
+        ("user", "Hi?", "complete"),
+        ("assistant", "partial", "errored"),
+    ]
+
+
+async def test_AC_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_stream_lost(
+    tmp_path: Path,
+) -> None:
+    fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
+    probe = StubRuntimeStatusProbe(
+        [
+            LlmRuntimeStatus(
+                reachable=True,
+                start_command="ollama serve",
+                models=("phi3:mini",),
+            )
+        ]
+    )
+
+    async for client, _app in _client_with_fake(tmp_path, fake, probe=probe):
+        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        events = parse_sse_events(response.text)
+        message_id = events[0][1]["message_id"]
+        conversation_id = events[0][1]["conversation_id"]
+
+    assert response.status_code == 200
+    assert events == [
+        ("token", {"message_id": message_id, "token": "", "conversation_id": conversation_id}),
+        ("token", {"message_id": message_id, "token": "partial"}),
+        (
+            "error",
+            {
+                "code": "llm_stream_lost",
+                "message": "Local model stream was interrupted.",
+                "recoverable": True,
+                "hint": None,
+            },
+        ),
+    ]
 
 
 async def test_non_empty_history_passes_roles_and_content_in_order(tmp_path: Path) -> None:

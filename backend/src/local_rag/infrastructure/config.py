@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://ollama:11434"
     ollama_embed_model: str = "all-minilm:22m"
     ollama_chat_model: str = "phi3:mini"
+    # Why: shown to the user in the ollama_unreachable hint so they can start Ollama themselves.
+    ollama_start_command: str = "ollama serve"
     chroma_collection: str = "documents"
     retrieval_top_k: int = 4
     retrieval_min_similarity: float = 0.3

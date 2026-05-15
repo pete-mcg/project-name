@@ -27,78 +27,78 @@
 - **TDD notes:**
   - Integration tests with a stub Ollama client: reachable → status ok; unreachable → status error with command hint; chat against unreachable backend yields the new error event.
 - **Verification:**
-  - [ ] Tests green
-  - [ ] `docker compose stop ollama && curl /llm/status` shows unreachable
+  - [x] Tests green
+  - [x] `docker compose stop ollama && curl /llm/status` shows unreachable
 - **Out of scope:** UI (T4.3).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.1 — Detailed Plan
 
 Follow TDD per `.task/plan/00-conventions.md` §3. Clean-Architecture layering per §4. Conventional Commit per §10. SSE codes per §8 (use existing `ollama_unreachable`; do not invent new codes).
 
 Step 0 — Read deps
-- [ ] Re-read T4.1 spec, `.task/plan/00-conventions.md` §3a/§4/§8, and T2.x chat plumbing: `backend/src/local_rag/api/chat.py`, `backend/src/local_rag/application/use_cases/answer_question.py`, `backend/src/local_rag/infrastructure/llm/ollama_chat_model.py`, `backend/src/local_rag/api/deps.py`, `backend/src/local_rag/main.py`, `backend/src/local_rag/infrastructure/config.py`.
+- [x] Re-read T4.1 spec, `.task/plan/00-conventions.md` §3a/§4/§8, and T2.x chat plumbing: `backend/src/local_rag/api/chat.py`, `backend/src/local_rag/application/use_cases/answer_question.py`, `backend/src/local_rag/infrastructure/llm/ollama_chat_model.py`, `backend/src/local_rag/api/deps.py`, `backend/src/local_rag/main.py`, `backend/src/local_rag/infrastructure/config.py`.
 
 Step 1 — Domain/application port (failing test first)
-- [ ] Write `backend/tests/unit/application/test_llm_runtime_status.py` asserting an `LlmRuntimeStatus` value object with fields `reachable: bool`, `models: tuple[str, ...]`, `error_detail: str | None`, `start_command: str`. Frozen dataclass. Defaults: empty `models`, `error_detail=None` on reachable; `models=()`, `error_detail` populated on unreachable.
-- [ ] Add `backend/src/local_rag/application/ports/llm_runtime_status.py` containing the frozen dataclass `LlmRuntimeStatus` and `class LlmRuntimeStatusPort(Protocol)` with `def check(self) -> LlmRuntimeStatus: ...`. No I/O, no framework imports.
+- [x] Write `backend/tests/unit/application/test_llm_runtime_status.py` asserting an `LlmRuntimeStatus` value object with fields `reachable: bool`, `models: tuple[str, ...]`, `error_detail: str | None`, `start_command: str`. Frozen dataclass. Defaults: empty `models`, `error_detail=None` on reachable; `models=()`, `error_detail` populated on unreachable.
+- [x] Add `backend/src/local_rag/application/ports/llm_runtime_status.py` containing the frozen dataclass `LlmRuntimeStatus` and `class LlmRuntimeStatusPort(Protocol)` with `def check(self) -> LlmRuntimeStatus: ...`. No I/O, no framework imports.
 
 Step 2 — Infra adapter (Ollama probe) — TDD
-- [ ] Add `backend/tests/unit/infrastructure/llm/__init__.py` (if missing) and `backend/tests/unit/infrastructure/llm/test_ollama_runtime_status_probe.py`. Tests use `httpx.MockTransport`:
+- [x] Add `backend/tests/unit/infrastructure/llm/__init__.py` (if missing) and `backend/tests/unit/infrastructure/llm/test_ollama_runtime_status_probe.py`. Tests use `httpx.MockTransport`:
   - reachable → 200 JSON `{"models":[{"name":"phi3:mini"},{"name":"all-minilm:22m"}]}` → returns `LlmRuntimeStatus(reachable=True, models=("phi3:mini","all-minilm:22m"), error_detail=None, start_command="ollama serve")`.
   - non-200 → `reachable=False`, `error_detail` includes status code.
   - `httpx.ConnectError` → `reachable=False`, `error_detail` non-empty.
   - malformed JSON / missing `models` → `reachable=False`, `error_detail` mentions parse failure.
   - Each call hits transport again (no internal cache).
-- [ ] Add `backend/src/local_rag/infrastructure/llm/ollama_runtime_status_probe.py`:
+- [x] Add `backend/src/local_rag/infrastructure/llm/ollama_runtime_status_probe.py`:
   - `class OllamaRuntimeStatusProbe` with `__init__(self, *, base_url: str, start_command: str, timeout_s: float = 5.0, client: httpx.Client | None = None)`.
   - `check()` GETs `{base_url}/api/tags`, catches `httpx.HTTPError`, validates JSON shape, returns `LlmRuntimeStatus`. No state retained.
 
 Step 3 — Settings extension
-- [ ] Edit `backend/src/local_rag/infrastructure/config.py`: add `ollama_start_command: str = "ollama serve"` to `Settings`. Why-comment: shown to user in `ollama_unreachable` hint.
+- [x] Edit `backend/src/local_rag/infrastructure/config.py`: add `ollama_start_command: str = "ollama serve"` to `Settings`. Why-comment: shown to user in `ollama_unreachable` hint.
 
 Step 4 — Wiring
-- [ ] Edit `backend/src/local_rag/main.py`:
+- [x] Edit `backend/src/local_rag/main.py`:
   - In `create_app(...)` accept a new optional `llm_runtime_status_probe_override` kwarg.
   - In `lifespan`, build `app.state.llm_runtime_status_probe = llm_runtime_status_probe_override or OllamaRuntimeStatusProbe(base_url=settings.ollama_base_url, start_command=settings.ollama_start_command)`.
-- [ ] Edit `backend/src/local_rag/api/deps.py`: add `def get_llm_runtime_status_probe(request: Request) -> LlmRuntimeStatusPort: return request.app.state.llm_runtime_status_probe`.
+- [x] Edit `backend/src/local_rag/api/deps.py`: add `def get_llm_runtime_status_probe(request: Request) -> LlmRuntimeStatusPort: return request.app.state.llm_runtime_status_probe`.
 
 Step 5 — `GET /llm/status` API (failing test first)
-- [ ] Add `backend/tests/integration/test_llm_status_api.py` using `LifespanManager` + `AsyncClient` (mirror `test_chat_api.py` setup) with a stub probe injected via `llm_runtime_status_probe_override`:
+- [x] Add `backend/tests/integration/test_llm_status_api.py` using `LifespanManager` + `AsyncClient` (mirror `test_chat_api.py` setup) with a stub probe injected via `llm_runtime_status_probe_override`:
   - reachable → response `{"reachable": true, "models": ["phi3:mini"], "start_command": "ollama serve"}`, `error` omitted/null.
   - unreachable → response `{"reachable": false, "models": [], "start_command": "ollama serve", "error": "..."}`.
   - Two sequential GETs both invoke `probe.check()` (proves no stale cache).
-- [ ] Add `backend/src/local_rag/api/schemas/llm.py`: `class LlmStatusResponse(BaseModel)` with `reachable: bool`, `models: list[str]`, `start_command: str`, `error: str | None = None`.
-- [ ] Add `backend/src/local_rag/api/llm.py`: `router = APIRouter(prefix="/llm", tags=["llm"])`. `@router.get("/status", response_model=LlmStatusResponse)` reads probe via `Depends(get_llm_runtime_status_probe)`, calls `check()`, maps to response.
-- [ ] Register router in `create_app`: `app.include_router(llm_router)` after `chat_router`.
+- [x] Add `backend/src/local_rag/api/schemas/llm.py`: `class LlmStatusResponse(BaseModel)` with `reachable: bool`, `models: list[str]`, `start_command: str`, `error: str | None = None`.
+- [x] Add `backend/src/local_rag/api/llm.py`: `router = APIRouter(prefix="/llm", tags=["llm"])`. `@router.get("/status", response_model=LlmStatusResponse)` reads probe via `Depends(get_llm_runtime_status_probe)`, calls `check()`, maps to response.
+- [x] Register router in `create_app`: `app.include_router(llm_router)` after `chat_router`.
 
 Step 6 — Chat endpoint pre-check (failing test first)
-- [ ] In `backend/tests/integration/test_chat_api.py`, add tests:
+- [x] In `backend/tests/integration/test_chat_api.py`, add tests:
   - `test_AC_004_002_001_pre_request_ollama_unreachable_emits_error_event`: probe override returns unreachable. POST `/chat/messages` returns 200 SSE stream containing a single `error` event with `code=ollama_unreachable`, `message` mentioning "not reachable", `recoverable=True`, `hint` equal to the configured start command. No `token` event emitted. No user message persisted (assert conversation list unchanged — or assert persistence factory not invoked by spying via override).
   - `test_AC_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollama_unreachable`: chat model raises `ChatModelError` mid-stream; probe (re-checked at error-handling time) returns unreachable. Stream emits at least one `token`, then `error` with `code=ollama_unreachable` and `hint=start_command`. Assistant partial saved with status `errored`.
   - `test_AC_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_stream_lost`: same flow but probe returns reachable → keep existing `llm_stream_lost` behaviour (regression guard for §8 protocol).
-- [ ] Edit `backend/src/local_rag/api/chat.py`:
+- [x] Edit `backend/src/local_rag/api/chat.py`:
   - Add `LlmRuntimeStatusProbeDep = Annotated[LlmRuntimeStatusPort, Depends(get_llm_runtime_status_probe)]`.
   - In `create_chat_message`, after the `empty_input` and `indexing_in_progress` checks, call `status = probe.check()`. If `not status.reachable`, return a `StreamingResponse` whose body yields a single SSE `error` event: `ChatErrorEventPayload(code="ollama_unreachable", message="Ollama is not reachable.", recoverable=True, hint=status.start_command)`. Do NOT call `persistence_factory` or `registry.register` in that branch.
   - Pass the probe into `_stream_chat` (new kwarg `runtime_status_probe`). In the `except ChatModelError:` branch, re-check via `probe.check()` (after cancellation handling). If unreachable, emit `error` with `code=ollama_unreachable`, `recoverable=True`, `hint=status.start_command`; else keep the existing `llm_stream_lost` payload. Persist partial as today.
 
 Step 7 — Chat schema field
-- [ ] No schema change needed (`ChatErrorEventPayload.hint` already exists). Verify in `backend/src/local_rag/api/schemas/chat.py`.
+- [x] No schema change needed (`ChatErrorEventPayload.hint` already exists). Verify in `backend/src/local_rag/api/schemas/chat.py`.
 
 Step 8 — Run suite & lint
-- [ ] `uv run pytest backend/tests`
-- [ ] `uv run ruff check backend/src backend/tests`
-- [ ] `uv run ruff format --check backend/src backend/tests`
+- [x] `uv run pytest backend/tests`
+- [x] `uv run ruff check backend/src backend/tests`
+- [x] `uv run ruff format --check backend/src backend/tests`
 
 Step 9 — Manual verification (Verification block)
-- [ ] `task compose-smoke` still green.
-- [ ] `docker compose -f docker/docker-compose.yml stop ollama` then `curl http://localhost:5173/api/llm/status` → `reachable:false`, non-empty `error`, `start_command` populated.
-- [ ] Restart Ollama, repeat curl → `reachable:true`, `models` non-empty.
+- [x] `task compose-smoke` still green.
+- [x] `docker compose -f docker/docker-compose.yml stop ollama` then `curl http://localhost:5173/api/llm/status` → `reachable:false`, non-empty `error`, `start_command` populated.
+- [x] Restart Ollama, repeat curl → `reachable:true`, `models` non-empty.
 
 Step 10 — Tick boxes & PROGRESS
-- [ ] Tick all `[ ]` checkboxes inside this detailed plan and the two task Verification boxes once green.
-- [ ] Tick `**Task complete:** [x]`.
-- [ ] Append a caveman PROGRESS entry in `.task/progress/PROGRESS.md` per template — record: new port + probe + endpoint, chat pre-check, mid-stream re-probe split between `ollama_unreachable` vs `llm_stream_lost`, settings field added.
+- [x] Tick all `[ ]` checkboxes inside this detailed plan and the two task Verification boxes once green.
+- [x] Tick `**Task complete:** [x]`.
+- [x] Append a caveman PROGRESS entry in `.task/progress/PROGRESS.md` per template — record: new port + probe + endpoint, chat pre-check, mid-stream re-probe split between `ollama_unreachable` vs `llm_stream_lost`, settings field added.
 
 Out-of-scope reminders
 - No UI work (T4.3).
