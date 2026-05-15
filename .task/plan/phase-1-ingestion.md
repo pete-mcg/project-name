@@ -203,9 +203,9 @@
   - One Playwright spec that boots the stack (or runs against an already-up stack — implementer documents the choice), seeds a temp folder with two tiny test files, opens the app, configures the folder, triggers re-index, and asserts the final summary shows two indexed files and zero skipped.
 - **TDD notes:** Write the spec first; it must fail until the slice is wired end-to-end.
 - **Verification:**
-  - [ ] `npx playwright test` green
+  - [x] `npx playwright test` green
 - **Out of scope:** edge-case E2E coverage; those stay in unit/integration layers.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.8 — Detailed Plan
 1. **Document the execution model in code comments/config:**
