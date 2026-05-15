@@ -5,6 +5,8 @@ import { useChatSession } from "@features/send-message";
 import { StopGenerationButton } from "@features/stop-generation";
 import { Alert, AlertDescription, Button, Label, Textarea } from "@shared/ui";
 
+type ChatPanelSession = ReturnType<typeof useChatSession>;
+
 function CitationsRegion({ citations }: { citations: Citation[] }) {
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
@@ -152,11 +154,11 @@ function ChatInputBar({
   );
 }
 
-export function ChatPanel() {
-  const { messages, input, setInput, isStreaming, submit, stop } = useChatSession();
+function ChatPanelContent({ session }: { session: ChatPanelSession }) {
+  const { messages, input, setInput, isStreaming, submit, stop } = session;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 p-4">
+    <main className="flex min-h-0 w-full flex-1 flex-col gap-4 p-4">
       <header className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Chat</h1>
@@ -168,4 +170,14 @@ export function ChatPanel() {
       <ChatInputBar input={input} setInput={setInput} isStreaming={isStreaming} onSubmit={submit} />
     </main>
   );
+}
+
+function UncontrolledChatPanel() {
+  const session = useChatSession();
+  return <ChatPanelContent session={session} />;
+}
+
+export function ChatPanel({ session }: { session?: ChatPanelSession }) {
+  if (session) return <ChatPanelContent session={session} />;
+  return <UncontrolledChatPanel />;
 }

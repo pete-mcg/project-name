@@ -86,18 +86,18 @@
 - **TDD notes:**
   - Vitest tests for: list renders, open-flow loads messages + citations into the chat panel, empty state renders, per-row load error renders without breaking the list, save-unavailable banner renders on receiving the warning event.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Manual against compose
+  - [x] `npm test` green
+  - [x] Manual against compose
 - **Out of scope:** new-chat action (T3.4), delete (T3.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T3.3 - Detailed Plan
-- [ ] **Step 1 - Confirm contracts before tests**
+- [x] **Step 1 - Confirm contracts before tests**
   - Read `frontend/src/shared/api/conversations.ts` and `frontend/src/shared/api/chat.ts`.
   - Confirm `listConversations()`, `getConversation(id)`, `ConversationApiError`, `sendChatMessage()`, and `warning` stream events already exist from T3.2.
   - Do not change backend contracts in this task unless tests reveal a T3.2 regression.
 
-- [ ] **Step 2 - Add conversation UI entity helpers**
+- [x] **Step 2 - Add conversation UI entity helpers**
   - Create `frontend/src/entities/conversation/model/conversation.ts`.
   - Re-export it from `frontend/src/entities/conversation/index.ts` and `frontend/src/entities/index.ts`.
   - Add a mapper from `ConversationDetail` to existing `ChatMessage[]`, keeping one source of truth for loaded history conversion:
@@ -119,7 +119,7 @@
 
   - Add unit tests under `frontend/src/entities/conversation/__tests__/conversation.test.ts` for complete, stopped, errored, and citations mapping.
 
-- [ ] **Step 3 - Extend chat session model for loaded conversations and warnings**
+- [x] **Step 3 - Extend chat session model for loaded conversations and warnings**
   - In `frontend/src/features/send-message/model/chatSession.ts`, extend state with:
     - `conversationId: string | null`
     - `savingUnavailable: boolean`
@@ -136,13 +136,13 @@
     - Follow-up submit after a token containing `conversation_id` sends that id.
     - `AC-003-001-003`: warning `saving_unavailable` flips `savingUnavailable` while answer still completes.
 
-- [ ] **Step 4 - Make ChatPanel controlled by caller enough for history**
+- [x] **Step 4 - Make ChatPanel controlled by caller enough for history**
   - Update `ChatPanel` props to accept an optional existing session object or callbacks only if needed; simplest path is to keep `useChatSession()` in `ChatPage`, then pass session fields into `ChatPanel`.
   - Export and reuse existing message rendering inside the same file; avoid moving components unless tests require it.
   - Ensure loaded conversations render the same `MessageList`, `MessageBubble`, and `CitationsRegion` path as live chat.
   - Keep current empty chat copy for the main panel unchanged unless a test requires different text.
 
-- [ ] **Step 5 - Add history sidebar widget**
+- [x] **Step 5 - Add history sidebar widget**
   - Create `frontend/src/widgets/history-sidebar/ui/HistorySidebar.tsx` and `frontend/src/widgets/history-sidebar/index.ts`.
   - Export from `frontend/src/widgets/index.ts`.
   - Props should be explicit and easy to test:
@@ -170,7 +170,7 @@
     - `AC-003-002-003`: empty state renders.
     - row error renders while other rows remain clickable.
 
-- [ ] **Step 6 - Compose sidebar and chat in ChatPage**
+- [x] **Step 6 - Compose sidebar and chat in ChatPage**
   - Move `useChatSession()` ownership into `frontend/src/pages/chat/ui/ChatPage.tsx`.
   - On mount, call `listConversations()` and store summaries in local page state.
   - If list fails, show a small sidebar-level alert; this is not an AC but avoids a dead blank panel.
@@ -181,12 +181,12 @@
   - Layout: full-width shell with left sidebar and right chat panel, e.g. `grid min-h-0 flex-1 grid-cols-[18rem_1fr]`; collapse to stacked layout on small screens.
   - No "New chat" affordance in this task.
 
-- [ ] **Step 7 - Add save-unavailable banner**
+- [x] **Step 7 - Add save-unavailable banner**
   - In `ChatPage`, render top-level shadcn `Alert` above the chat/sidebar content when `chatSession.savingUnavailable` is true.
   - Banner text must tell user saving is unavailable and current session will not persist.
   - Source of truth is the `warning` SSE event handled by `useChatSession`; do not infer from failed history list/detail requests.
 
-- [ ] **Step 8 - Write page-level integration tests first**
+- [x] **Step 8 - Write page-level integration tests first**
   - Update `frontend/src/pages/chat/__tests__/ChatPage.test.tsx` to mock `@shared/api` functions.
   - Tests required:
     - `AC-003-002-001`: mount page, `listConversations` returns two summaries, sidebar lists title + latest message timestamp.
@@ -196,7 +196,7 @@
     - `AC-003-001-003`: mocked chat stream emits `warning saving_unavailable`, tokens, then done; banner renders and assistant answer remains visible.
   - Keep API mocked at `@shared/api` boundary per FSD/testing conventions.
 
-- [ ] **Step 9 - Implement minimum UI to pass tests**
+- [x] **Step 9 - Implement minimum UI to pass tests**
   - Implement entity mapper, chat session changes, sidebar widget, and page composition in that order.
   - Keep imports one-way by FSD:
     - `pages/chat` may import `widgets`, `features`, `entities`, `shared`.
@@ -204,7 +204,7 @@
     - `features/send-message` may import `entities` and `shared`, not `widgets` or `pages`.
   - No shadcn additions expected; use existing `Alert`, `Button`, and existing layout primitives.
 
-- [ ] **Step 10 - Regression checks**
+- [x] **Step 10 - Regression checks**
   - Run frontend focused tests while iterating:
 
     ```powershell
@@ -222,7 +222,7 @@
     npm run build
     ```
 
-- [ ] **Step 11 - Manual compose smoke**
+- [x] **Step 11 - Manual compose smoke**
   - From repo root, use the Taskfile wrapper, not bare Docker Compose:
 
     ```powershell
@@ -239,7 +239,7 @@
     task down
     ```
 
-- [ ] **Step 12 - Completion notes**
+- [x] **Step 12 - Completion notes**
   - Tick only the T3.3 verification boxes that passed.
   - Leave T3.4/T3.5 untouched.
   - Append `.task/progress/PROGRESS.md` with key decisions and any manual-smoke caveats.

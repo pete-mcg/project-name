@@ -1,5 +1,90 @@
+import { useCallback, useEffect, useState } from "react";
+import { useChatSession } from "@features/send-message";
+import {
+  ConversationApiError,
+  getConversation,
+  listConversations,
+  type ConversationSummary,
+} from "@shared/api";
+import { Alert, AlertDescription } from "@shared/ui";
 import { ChatPanel } from "@widgets/chat-panel";
+import { HistorySidebar } from "@widgets/history-sidebar";
 
 export function ChatPage() {
-  return <ChatPanel />;
+  const chatSession = useChatSession();
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadHistory() {
+      try {
+        const summaries = await listConversations();
+        if (!cancelled) setConversations(summaries);
+      } catch {
+        if (!cancelled) setHistoryError("Conversation history cannot be loaded.");
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
+      }
+    }
+    void loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openConversation = useCallback(
+    async (id: string) => {
+      try {
+        const detail = await getConversation(id);
+        chatSession.loadConversation(detail);
+        setSelectedConversationId(id);
+        setRowErrors((current) => {
+          const next = { ...current };
+          delete next[id];
+          return next;
+        });
+      } catch (error) {
+        const message =
+          error instanceof ConversationApiError &&
+          error.detail.includes("Conversation cannot be loaded")
+            ? error.detail
+            : "Conversation cannot be loaded.";
+        setRowErrors((current) => ({ ...current, [id]: message }));
+      }
+    },
+    [chatSession],
+  );
+
+  return (
+    <main className="flex min-h-0 flex-1 flex-col bg-background">
+      {chatSession.savingUnavailable ? (
+        <Alert variant="destructive" className="m-4 mb-0">
+          <AlertDescription>
+            Saving is unavailable. Current session will not persist.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
+        <div className="flex min-h-0 flex-col">
+          {historyError ? (
+            <Alert variant="destructive" className="m-4 mb-0">
+              <AlertDescription>{historyError}</AlertDescription>
+            </Alert>
+          ) : null}
+          <HistorySidebar
+            conversations={conversations}
+            loading={historyLoading}
+            selectedConversationId={selectedConversationId}
+            rowErrors={rowErrors}
+            onOpenConversation={(id) => void openConversation(id)}
+          />
+        </div>
+        <ChatPanel session={chatSession} />
+      </div>
+    </main>
+  );
 }

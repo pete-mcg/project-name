@@ -17,7 +17,7 @@ export type ChatMessageRequestInput = z.input<typeof ChatMessageRequestSchema>;
 export const ChatTokenEventPayloadSchema = z.object({
   message_id: z.string(),
   token: z.string(),
-  conversation_id: z.string().nullable().optional().default(null),
+  conversation_id: z.string().nullable().optional(),
 });
 export type ChatTokenEventPayload = z.infer<typeof ChatTokenEventPayloadSchema>;
 

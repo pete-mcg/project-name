@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useChatSession } from "../model/chatSession";
 import * as api from "@shared/api";
+import type { ConversationDetail } from "@shared/api";
 
 describe("useChatSession", () => {
   afterEach(() => {
@@ -77,6 +78,7 @@ describe("useChatSession", () => {
 
     expect(sendSpy).toHaveBeenLastCalledWith(
       {
+        conversation_id: null,
         question: "Follow-up?",
         history: [
           { role: "user", content: "First?" },
@@ -194,5 +196,101 @@ describe("useChatSession", () => {
     });
 
     expect(api.sendChatMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC-003-002-002: loadConversation replaces current messages with detail messages and citations", async () => {
+    const detail: ConversationDetail = {
+      id: "conv-1",
+      created_at: "2026-05-15T10:00:00Z",
+      last_message_at: "2026-05-15T10:01:00Z",
+      messages: [
+        {
+          id: "user-1",
+          role: "user",
+          content: "Saved question?",
+          created_at: "2026-05-15T10:00:00Z",
+          status: "complete",
+          citations: [],
+        },
+        {
+          id: "assistant-1",
+          role: "assistant",
+          content: "Saved answer.",
+          created_at: "2026-05-15T10:01:00Z",
+          status: "complete",
+          citations: [
+            {
+              source_filename: "guide.md",
+              snippet: "saved evidence",
+              source_path: "/docs/guide.md",
+              chunk_id: "chunk-1",
+              ordinal: 1,
+            },
+          ],
+        },
+      ],
+    };
+    const { result } = renderHook(() => useChatSession());
+
+    act(() => result.current.loadConversation(detail));
+
+    expect(result.current.conversationId).toBe("conv-1");
+    expect(result.current.messages).toEqual([
+      { id: "user-1", role: "user", content: "Saved question?", status: "complete" },
+      {
+        id: "assistant-1",
+        role: "assistant",
+        content: "Saved answer.",
+        status: "complete",
+        citations: detail.messages[1]!.citations,
+      },
+    ]);
+  });
+
+  it("sends the stored conversation id on follow-up submit", async () => {
+    const sendSpy = vi
+      .spyOn(api, "sendChatMessage")
+      .mockImplementation(async (_request, handlers) => {
+        handlers.onEvent({
+          type: "token",
+          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        });
+        handlers.onEvent({
+          type: "done",
+          payload: { message_id: "assistant-1", status: "complete" },
+        });
+      });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("First?");
+    });
+    await act(async () => {
+      await result.current.submit("Second?");
+    });
+
+    expect(sendSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ conversation_id: "conv-1", question: "Second?" }),
+      expect.any(Object),
+    );
+  });
+
+  it("AC-003-001-003: saving_unavailable warning flips flag while answer completes", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "warning",
+        payload: { code: "saving_unavailable", message: "Saving unavailable." },
+      });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.savingUnavailable).toBe(true);
+    expect(result.current.messages.at(-1)).toMatchObject({ content: "Answer", status: "complete" });
   });
 });

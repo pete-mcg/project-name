@@ -122,8 +122,8 @@ describe("chat API contract", () => {
     );
 
     expect(events).toEqual([
-      { type: "token", payload: { message_id: "m1", token: "Hello", conversation_id: null } },
-      { type: "token", payload: { message_id: "m1", token: " world", conversation_id: null } },
+      { type: "token", payload: { message_id: "m1", token: "Hello" } },
+      { type: "token", payload: { message_id: "m1", token: " world" } },
     ]);
   });
 

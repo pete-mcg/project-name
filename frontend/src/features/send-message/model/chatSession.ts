@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { conversationDetailToChatMessages } from "@entities/conversation";
 import type { ChatMessage } from "@entities/message";
 import {
   ChatApiError,
@@ -6,11 +7,14 @@ import {
   stopChatMessage,
   type ChatHistoryMessage,
   type ChatStreamEvent,
+  type ConversationDetail,
 } from "@shared/api";
 
 type ChatSessionState = {
   messages: ChatMessage[];
   activeMessageId: string | null;
+  conversationId: string | null;
+  savingUnavailable: boolean;
 };
 
 type SubmitAction = {
@@ -23,7 +27,8 @@ type SubmitAction = {
 type StreamAction =
   | SubmitAction
   | { type: "stream-event"; event: ChatStreamEvent }
-  | { type: "request-failed"; assistantMessageId: string; message: string };
+  | { type: "request-failed"; assistantMessageId: string; message: string }
+  | { type: "load-conversation"; conversationId: string; messages: ChatMessage[] };
 
 function replaceActiveAssistant(
   state: ChatSessionState,
@@ -44,6 +49,8 @@ export function chatSessionReducer(
   if (action.type === "submit") {
     return {
       activeMessageId: null,
+      conversationId: state.conversationId,
+      savingUnavailable: state.savingUnavailable,
       messages: [
         ...state.messages,
         {
@@ -62,8 +69,18 @@ export function chatSessionReducer(
     };
   }
 
+  if (action.type === "load-conversation") {
+    return {
+      messages: action.messages,
+      activeMessageId: null,
+      conversationId: action.conversationId,
+      savingUnavailable: state.savingUnavailable,
+    };
+  }
+
   if (action.type === "request-failed") {
     return {
+      ...state,
       activeMessageId: null,
       messages: state.messages.map((message) =>
         message.id === action.assistantMessageId
@@ -75,11 +92,14 @@ export function chatSessionReducer(
 
   const { event } = action;
   if (event.type === "token") {
-    return replaceActiveAssistant(state, (message) => ({
-      ...message,
-      id: event.payload.message_id,
-      content: message.content + event.payload.token,
-    }));
+    return {
+      ...replaceActiveAssistant(state, (message) => ({
+        ...message,
+        id: event.payload.message_id,
+        content: message.content + event.payload.token,
+      })),
+      conversationId: event.payload.conversation_id ?? state.conversationId,
+    };
   }
   if (event.type === "citation") {
     const { message_id, ...rest } = event.payload;
@@ -94,6 +114,7 @@ export function chatSessionReducer(
   }
   if (event.type === "done") {
     return {
+      ...state,
       activeMessageId: null,
       messages: state.messages.map((message) =>
         message.id === event.payload.message_id
@@ -104,6 +125,7 @@ export function chatSessionReducer(
   }
   if (event.type === "error") {
     return {
+      ...state,
       activeMessageId: null,
       messages: state.messages.map((message) =>
         message.role === "assistant" && message.status === "streaming"
@@ -111,6 +133,9 @@ export function chatSessionReducer(
           : message,
       ),
     };
+  }
+  if (event.type === "warning" && event.payload.code === "saving_unavailable") {
+    return { ...state, savingUnavailable: true };
   }
   return state;
 }
@@ -135,7 +160,12 @@ function failureMessage(error: unknown) {
 }
 
 export function useChatSession() {
-  const [state, setState] = useState<ChatSessionState>({ messages: [], activeMessageId: null });
+  const [state, setState] = useState<ChatSessionState>({
+    messages: [],
+    activeMessageId: null,
+    conversationId: null,
+    savingUnavailable: false,
+  });
   const [input, setInput] = useState("");
   const isStreaming = useMemo(
     () => state.messages.some((message) => message.status === "streaming"),
@@ -161,7 +191,7 @@ export function useChatSession() {
 
       try {
         await sendChatMessage(
-          { question: trimmed, history },
+          { question: trimmed, history, conversation_id: state.conversationId },
           {
             onEvent: (event) => {
               if (event.type === "token") {
@@ -185,8 +215,19 @@ export function useChatSession() {
         );
       }
     },
-    [isStreaming, state.messages],
+    [isStreaming, state.conversationId, state.messages],
   );
+
+  const loadConversation = useCallback((detail: ConversationDetail) => {
+    setState((current) =>
+      chatSessionReducer(current, {
+        type: "load-conversation",
+        conversationId: detail.id,
+        messages: conversationDetailToChatMessages(detail),
+      }),
+    );
+    setInput("");
+  }, []);
 
   const stop = useCallback(async () => {
     if (!state.activeMessageId) return;
@@ -199,6 +240,9 @@ export function useChatSession() {
     setInput,
     isStreaming,
     activeMessageId: state.activeMessageId,
+    conversationId: state.conversationId,
+    savingUnavailable: state.savingUnavailable,
+    loadConversation,
     submit,
     stop,
   };

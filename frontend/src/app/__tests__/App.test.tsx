@@ -8,14 +8,16 @@ describe("App", () => {
     window.history.pushState(null, "", "/");
     vi.restoreAllMocks();
     vi.spyOn(api, "listFolders").mockResolvedValue({ folders: [], recoveryFailed: false });
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "getCurrentIndexingRun").mockResolvedValue(null);
     vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
   });
 
-  it("default route renders Chat", () => {
+  it("default route renders Chat", async () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /chat/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no saved conversations/i)).toBeInTheDocument();
   });
 
   it("/settings route renders Settings", async () => {

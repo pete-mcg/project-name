@@ -1,11 +1,154 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatPage } from "../ui/ChatPage";
+import * as api from "@shared/api";
+import type { ConversationDetail, ConversationSummary } from "@shared/api";
 
 describe("ChatPage", () => {
-  it("renders chat input and message list", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders chat input and message list", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
     render(<ChatPage />);
     expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/messages/i)).toBeInTheDocument();
+    await screen.findByText(/no saved conversations/i);
+  });
+
+  it("AC-003-002-001: lists conversation title and latest timestamp", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+
+    render(<ChatPage />);
+
+    expect(await screen.findByText("First saved question")).toBeInTheDocument();
+    expect(screen.getByText("Second saved question")).toBeInTheDocument();
+    expect(screen.getAllByText(/2026/)).toHaveLength(2);
+  });
+
+  it("AC-003-002-002: opening history row loads messages and citations", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "getConversation").mockResolvedValue(detail());
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /open conversation: first saved question/i }),
+    );
+
+    expect(await screen.findByText("Saved question?")).toBeInTheDocument();
+    expect(screen.getByText("Saved answer.")).toBeInTheDocument();
+    const marker = screen.getByRole("button", { name: /citation 1: guide\.md/i });
+    await userEvent.click(marker);
+    expect(screen.getByText("saved evidence")).toBeInTheDocument();
+  });
+
+  it("AC-003-002-003: empty list renders empty state", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+
+    render(<ChatPage />);
+
+    expect(
+      await screen.findByText("No saved conversations - start a new chat"),
+    ).toBeInTheDocument();
+  });
+
+  it("AC-003-002-004: failed row shows inline error and another row still opens", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "getConversation")
+      .mockRejectedValueOnce(
+        new api.ConversationApiError(
+          500,
+          "conversation_cannot_be_loaded",
+          "Conversation cannot be loaded.",
+        ),
+      )
+      .mockResolvedValueOnce(
+        detail({ id: "conv-2", first: "Second question?", answer: "Second answer." }),
+      );
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /open conversation: first saved question/i }),
+    );
+    const failedRow = await screen.findByRole("listitem", { name: /first saved question/i });
+    expect(within(failedRow).getByText(/conversation cannot be loaded/i)).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /open conversation: second saved question/i }),
+    );
+    expect(await screen.findByText("Second answer.")).toBeInTheDocument();
+  });
+
+  it("AC-003-001-003: saving warning renders banner and answer stays visible", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "warning",
+        payload: { code: "saving_unavailable", message: "Saving unavailable." },
+      });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+
+    render(<ChatPage />);
+    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    await waitFor(() => expect(screen.getByText("Answer")).toBeInTheDocument());
+    expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/current session will not persist/i);
   });
 });
+
+function summaries(): ConversationSummary[] {
+  return [
+    {
+      id: "conv-1",
+      title: "First saved question",
+      last_message_at: "2026-05-15T10:30:00Z",
+    },
+    {
+      id: "conv-2",
+      title: "Second saved question",
+      last_message_at: "2026-05-14T09:15:00Z",
+    },
+  ];
+}
+
+function detail(opts: { id?: string; first?: string; answer?: string } = {}): ConversationDetail {
+  return {
+    id: opts.id ?? "conv-1",
+    created_at: "2026-05-15T10:00:00Z",
+    last_message_at: "2026-05-15T10:01:00Z",
+    messages: [
+      {
+        id: "user-1",
+        role: "user",
+        content: opts.first ?? "Saved question?",
+        created_at: "2026-05-15T10:00:00Z",
+        status: "complete",
+        citations: [],
+      },
+      {
+        id: "assistant-1",
+        role: "assistant",
+        content: opts.answer ?? "Saved answer.",
+        created_at: "2026-05-15T10:01:00Z",
+        status: "complete",
+        citations: [
+          {
+            source_filename: "guide.md",
+            snippet: "saved evidence",
+            source_path: "/docs/guide.md",
+            chunk_id: "chunk-1",
+            ordinal: 1,
+          },
+        ],
+      },
+    ],
+  };
+}
