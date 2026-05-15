@@ -144,3 +144,26 @@ Session notes are appended here after each agent session.
 - Verify pass: `npm test -- history-sidebar`, `npm test -- ChatPage`, `npm test` 101/101, `npm run lint`, `npm run format:check`, `npm run build`, `task compose-smoke`.
 - Build needs escalation in sandbox. Same Vite/esbuild `Access is denied` as T3.4.
 - `task compose-smoke`: first curl `Empty reply from server`; retry -> `{"status":"ok"}`; task exit 0.
+
+---
+
+# 2026-05-15 - T3.6 - Agent Session 28
+
+## What was done
+- **History E2E spec** - `frontend/tests/e2e/history.spec.ts` add. Full UI path: seed doc -> index -> ask -> history row -> new chat empty -> reopen -> reload persists -> delete -> reload absent.
+- **History refresh fix** - `ChatPage` reloads conv list after saved chat completes. E2E red found stale sidebar after first Q+A.
+- **Regression test** - `ChatPage` test covers refresh after new saved conv completes.
+- **Plan boxes** - T3.6 verification + task complete ticked.
+
+## Key decisions
+- **Fixture via real UI** - no DB/API seed. Unique `sample-docs/e2e-history-*` folder, mapped to `/docs/sample/<id>`, deleted in `finally`.
+- **Accessible selectors only** - roles/labels: `Conversation history`, `Open conversation: <title>`, `Delete conversation: <title>`, `Messages`, `Citation 1: <file>`.
+- **Reload persistence check** - use `page.reload()`, not Compose restart. Harness owns Compose lifecycle.
+- **PROGRESS update timing** - task-execute said no progress write; user later asked, so note appended.
+
+## Handover notes
+- Verify pass: `npx playwright test tests/e2e/history.spec.ts` 1/1, `npx playwright test` 3/3, `npm test` 102/102, `npm run lint`, `npm run format:check`, `npm run build`.
+- Build first sandbox fail: Vite/esbuild `Access is denied`; escalated build passed.
+- First E2E run failed as intended: sidebar stale after save. Fixed with post-stream history refresh.
+- E2E startup slow: Ollama model pull took ~10-15 min. After pull, specs ran fast.
+- Backend checks skipped per user.

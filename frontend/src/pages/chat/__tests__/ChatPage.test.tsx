@@ -162,6 +162,35 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
   });
 
+  it("refreshes history after a new saved conversation completes", async () => {
+    vi.spyOn(api, "listConversations")
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          id: "conv-1",
+          title: "Fresh saved question",
+          last_message_at: "2026-05-15T10:30:00Z",
+        },
+      ]);
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+      });
+      handlers.onEvent({
+        type: "done",
+        payload: { message_id: "assistant-1", status: "complete" },
+      });
+    });
+
+    render(<ChatPage />);
+    await screen.findByText("No saved conversations - start a new chat");
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Fresh saved?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    expect(await screen.findByText("Fresh saved question")).toBeInTheDocument();
+  });
+
   it("AC-003-003-003: New chat stops active streaming before opening an empty chat", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {

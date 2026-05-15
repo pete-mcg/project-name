@@ -130,17 +130,17 @@
   - Playwright spec asks one question, starts a new chat, returns to the first conversation via the sidebar, confirms its messages render, deletes it, confirms it disappears.
 - **TDD notes:** Spec-first.
 - **Verification:**
-  - [ ] `npx playwright test` green
+  - [x] `npx playwright test` green
 - **Out of scope:** edge-case E2E.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T3.6 — Detailed Plan
-- [ ] **Confirm current E2E harness before editing.**
+- [x] **Confirm current E2E harness before editing.**
   - Read `frontend/playwright.config.ts`, `frontend/tests/e2e/global-setup.ts`, `frontend/tests/e2e/global-teardown.ts`, `frontend/tests/e2e/chat.spec.ts`, and `frontend/tests/e2e/ingestion.spec.ts`.
   - Preserve the current pattern: Playwright owns a clean Docker Compose project named `local-rag-e2e`, runs specs serially with one worker, and uses `http://localhost:5173` as `baseURL`.
   - Do not add new test frameworks, browser projects, or backend-only fixtures.
 
-- [ ] **Write the failing Playwright spec first.**
+- [x] **Write the failing Playwright spec first.**
   - Add `frontend/tests/e2e/history.spec.ts`.
   - Use the existing E2E fixture pattern:
     - Create a unique folder under repo `sample-docs` with `Date.now()` and `testInfo.workerIndex`.
@@ -155,14 +155,14 @@
     });
     ```
 
-- [ ] **Seed a queryable document through the real UI.**
+- [x] **Seed a queryable document through the real UI.**
   - Navigate to `/settings`.
   - Add the unique folder via the existing "Add folder" dialog.
   - Click "Re-index".
   - Wait for "Indexed files: 1" and "Queryable documents: 1" or, if prior E2E specs may already have indexed documents in the same run, read the baseline queryable count first and assert it increments by one, matching `ingestion.spec.ts`.
   - This keeps the test full-stack and avoids direct DB/API setup.
 
-- [ ] **Ask the first question and wait for persistence-worthy completion.**
+- [x] **Ask the first question and wait for persistence-worthy completion.**
   - Navigate to chat with the "Chat" nav button or `/chat`.
   - Fill the "Question" textarea with a unique first question, for example:
 
@@ -177,7 +177,7 @@
   - Assert article 1 contains expected subject text, using a case-insensitive regexp if the model wording varies.
   - Expand `Citation 1: <filename>.txt` and assert the citation panel shows the file name and a stable snippet from the fixture document.
 
-- [ ] **Verify the conversation appears in history with title and timestamp.**
+- [x] **Verify the conversation appears in history with title and timestamp.**
   - In `Conversation history`, find the row by accessible name or button label:
 
     ```ts
@@ -191,27 +191,27 @@
     - timestamp text is present under the title; assert with a broad date/time regex or non-empty text from the row container rather than locale-specific full formatting.
   - Keep the first question under 80 chars if possible so the title assertion can be exact.
 
-- [ ] **Start a new chat and assert it opens empty while preserving history.**
+- [x] **Start a new chat and assert it opens empty while preserving history.**
   - Click "New chat".
   - Assert the `Messages` region shows the empty prompt "Ask a question about your indexed documents." and has no `article` elements.
   - Assert the first conversation row remains visible in history.
   - This covers AC-003-003-001 and AC-003-003-002 without needing a second submitted chat.
 
-- [ ] **Reopen the saved conversation and verify full detail.**
+- [x] **Reopen the saved conversation and verify full detail.**
   - Click the first conversation row.
   - Assert `Messages` has two `article` elements again.
   - Assert the user question, assistant answer subject text, and citation marker render in order.
   - Expand the citation if needed and assert the source file/snippet render.
   - This covers AC-003-002-002 through the real `GET /conversations/{id}` UI flow.
 
-- [ ] **Verify persistence across frontend reload.**
+- [x] **Verify persistence across frontend reload.**
   - Call `await page.reload()`.
   - Wait for the history sidebar to finish loading.
   - Assert the first conversation row is still visible.
   - Open it and re-assert the two messages and citation.
   - This is the practical E2E check for AC-003-001-001 within the current harness. Do not restart Compose inside the spec; `global-setup.ts` owns stack lifecycle.
 
-- [ ] **Delete the saved conversation through the confirm dialog.**
+- [x] **Delete the saved conversation through the confirm dialog.**
   - Click the row delete button:
 
     ```ts
@@ -224,7 +224,7 @@
   - Optionally reload and assert the row is still absent, proving storage deletion through the real backend.
   - This covers AC-003-004-001.
 
-- [ ] **Keep selectors robust and accessible.**
+- [x] **Keep selectors robust and accessible.**
   - Use roles/labels already exposed by the UI:
     - nav buttons: "Chat", "Settings"
     - textarea label: "Question"
@@ -236,7 +236,7 @@
   - Add a tiny local `escapeRegExp` helper only if a regex selector needs dynamic user text.
   - Do not change production UI solely for test selectors unless an accessibility gap blocks reliable selection.
 
-- [ ] **Run the E2E spec and then the required verification.**
+- [x] **Run the E2E spec and then the required verification.**
   - From `frontend/`, run the new spec first:
 
     ```powershell
@@ -252,7 +252,7 @@
   - If Playwright uses the interactive `playwright-cli` skill/tool for diagnosis, spawn a subagent per the phase note to avoid context pollution.
   - If Docker or Playwright commands fail due sandbox/network/daemon permission, rerun with the required escalation instead of changing the test design.
 
-- [ ] **Run normal frontend quality checks because this task touches frontend tests.**
+- [x] **Run normal frontend quality checks because this task touches frontend tests.**
   - From `frontend/`:
 
     ```powershell
@@ -264,7 +264,7 @@
 
   - Build may need escalation in this environment because prior sessions hit Vite/esbuild `Access is denied`.
 
-- [ ] **Mark task completion only after verification passes.**
+- [x] **Mark task completion only after verification passes.**
   - In this file, tick T3.6 verification and task complete only after `npx playwright test` passes.
   - Append `.task/progress/PROGRESS.md` with a T3.6 session note summarizing:
     - spec file added,

@@ -39,6 +39,23 @@ export function ChatPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!chatSession.conversationId || chatSession.isStreaming) return;
+    let cancelled = false;
+    async function refreshHistory() {
+      try {
+        const summaries = await listConversations();
+        if (!cancelled) setConversations(summaries);
+      } catch {
+        if (!cancelled) setHistoryError("Conversation history cannot be loaded.");
+      }
+    }
+    void refreshHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [chatSession.conversationId, chatSession.isStreaming]);
+
   const openConversation = useCallback(
     async (id: string) => {
       try {
