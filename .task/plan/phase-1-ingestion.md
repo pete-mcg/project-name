@@ -35,116 +35,116 @@
   - Integration tests against real temp SQLite and real temp filesystem covering the three AC-001-001 cases.
   - Integration test for the corrupt-row case: seed a row that fails to deserialise, assert `GET /folders` returns remaining valid rows and `recoveryFailed: true`.
 - **Verification:**
-  - [ ] Four ACs covered by named tests
-  - [ ] `curl POST /folders` against a running backend returns the new folder
-  - [ ] Restart preserves the folder
+  - [x] Four ACs covered by named tests
+  - [x] `curl POST /folders` against a running backend returns the new folder
+  - [x] Restart preserves the folder
 - **Out of scope:** any UI, indexing.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.1 — Detailed Plan
 
 > **TDD mandatory.** Write tests RED first per step, then minimum impl → GREEN. Order: domain → application → infrastructure → api.
 
 ##### 1. Pre-flight
-- [ ] Re-read `00-conventions.md` §3 (TDD), §4 (Clean Arch), §6 (Pydantic contract).
-- [ ] Confirm `backend/.devdata/` writable; lifespan from T0.4 boots clean (`uv run pytest -q` baseline 3/3).
-- [ ] No frontend changes this task. Do NOT touch `frontend/`.
+- [x] Re-read `00-conventions.md` §3 (TDD), §4 (Clean Arch), §6 (Pydantic contract).
+- [x] Confirm `backend/.devdata/` writable; lifespan from T0.4 boots clean (`uv run pytest -q` baseline 3/3).
+- [x] No frontend changes this task. Do NOT touch `frontend/`.
 
 ##### 2. Domain layer — `backend/src/local_rag/domain/folder.py`
-- [ ] **RED:** create `backend/tests/unit/domain/test_folder.py`:
+- [x] **RED:** create `backend/tests/unit/domain/test_folder.py`:
   - `test_folder_construct_valid` — `Folder(id=..., path="/abs/path", added_at=datetime.utcnow())` returns frozen entity with expected fields.
   - `test_folder_rejects_empty_path` — `pytest.raises(ValueError)` on `path=""` and `path="   "`.
-- [ ] **GREEN:** implement `Folder` as `@dataclass(frozen=True, slots=True)` with `__post_init__` validating `path.strip() != ""`. Fields: `id: str`, `path: str`, `added_at: datetime`. No FS calls here — purely structural validation.
-- [ ] No infra/framework imports. No `from pydantic …`.
+- [x] **GREEN:** implement `Folder` as `@dataclass(frozen=True, slots=True)` with `__post_init__` validating `path.strip() != ""`. Fields: `id: str`, `path: str`, `added_at: datetime`. No FS calls here — purely structural validation.
+- [x] No infra/framework imports. No `from pydantic …`.
 
 ##### 3. Application ports — `backend/src/local_rag/application/ports/folder_repository.py`
-- [ ] Define `FolderRepositoryPort(Protocol)` with kw-only methods:
+- [x] Define `FolderRepositoryPort(Protocol)` with kw-only methods:
   - `add(*, folder: Folder) -> None`
   - `list(*) -> FolderListResult`
   - `get(*, folder_id: str) -> Folder | None`
   - `delete(*, folder_id: str) -> bool` (returns True if a row was deleted).
-- [ ] Define `FolderListResult` (frozen dataclass) with fields `folders: tuple[Folder, ...]`, `recovery_failed: bool`. Domain-flavoured; **no Pydantic** here.
-- [ ] Define `FilesystemProbePort(Protocol)`: `is_readable_directory(*, path: str) -> bool`. (Wraps `Path.is_dir()` + `os.access(R_OK)` so use cases stay testable.)
+- [x] Define `FolderListResult` (frozen dataclass) with fields `folders: tuple[Folder, ...]`, `recovery_failed: bool`. Domain-flavoured; **no Pydantic** here.
+- [x] Define `FilesystemProbePort(Protocol)`: `is_readable_directory(*, path: str) -> bool`. (Wraps `Path.is_dir()` + `os.access(R_OK)` so use cases stay testable.)
 
 ##### 4. Application use cases — `backend/src/local_rag/application/use_cases/`
 Create three files: `add_folder.py`, `list_folders.py`, `remove_folder.py`. Each is a small class taking ports via constructor (DI). Use cases own ID generation (`uuid4().hex`) and timestamp (`datetime.now(tz=timezone.utc)`).
 
-- [ ] **AddFolder**
+- [x] **AddFolder**
   - Inputs: raw `path: str`.
   - Steps: trim, resolve absolute (`Path(path).expanduser().resolve(strict=False)`), call `FilesystemProbePort.is_readable_directory` → if False raise domain error `FolderNotUsableError(path, reason)`. Build `Folder(...)`, call `repo.add`. Return the persisted entity.
-- [ ] **ListFolders** — pure delegation to `repo.list()`; return `FolderListResult`.
-- [ ] **RemoveFolder** — delegate to `repo.delete`; raise `FolderNotFoundError(folder_id)` when delete returns False.
-- [ ] Error classes live in `application/errors.py`: `FolderNotUsableError(path, reason)`, `FolderNotFoundError(folder_id)`. Plain exceptions, carry message attributes for the API layer.
+- [x] **ListFolders** — pure delegation to `repo.list()`; return `FolderListResult`.
+- [x] **RemoveFolder** — delegate to `repo.delete`; raise `FolderNotFoundError(folder_id)` when delete returns False.
+- [x] Error classes live in `application/errors.py`: `FolderNotUsableError(path, reason)`, `FolderNotFoundError(folder_id)`. Plain exceptions, carry message attributes for the API layer.
 
-- [ ] **RED:** `backend/tests/unit/application/test_folder_use_cases.py` using an in-memory `FakeFolderRepository` + `FakeProbe` (configurable readable set):
+- [x] **RED:** `backend/tests/unit/application/test_folder_use_cases.py` using an in-memory `FakeFolderRepository` + `FakeProbe` (configurable readable set):
   - `test_AC_001_001_001_add_valid_folder_persists_and_returns`
   - `test_AC_001_001_002_add_two_folders_both_returned_by_list`
   - `test_AC_001_001_003_add_nonexistent_path_raises_FolderNotUsableError` (probe → False).
   - `test_AC_001_001_003_add_unreadable_path_raises_FolderNotUsableError` (probe → False, separate reason).
   - `test_remove_unknown_id_raises_FolderNotFoundError`.
   - `test_list_propagates_recovery_failed_flag` (fake set to `recovery_failed=True`).
-- [ ] **GREEN:** implement use cases minimally to pass.
+- [x] **GREEN:** implement use cases minimally to pass.
 
 ##### 5. SQLite migration — `backend/src/local_rag/infrastructure/db/migrations/0002_create_folders.sql`
-- [ ] Single `CREATE TABLE folders (id TEXT PRIMARY KEY NOT NULL, path TEXT NOT NULL UNIQUE, added_at TEXT NOT NULL);`
-- [ ] Ordinal `0002_` after T0.4's `0001_create_schema_bootstrap.sql`.
-- [ ] Verify yoyo picks it up: `LOCAL_RAG_DATA_DIR=./.devdata uv run python -c "from local_rag.infrastructure.config import Settings; from local_rag.infrastructure.db.migrator import apply_migrations; apply_migrations(Settings())"` then `sqlite3 .devdata/app.db ".schema folders"`.
+- [x] Single `CREATE TABLE folders (id TEXT PRIMARY KEY NOT NULL, path TEXT NOT NULL UNIQUE, added_at TEXT NOT NULL);`
+- [x] Ordinal `0002_` after T0.4's `0001_create_schema_bootstrap.sql`.
+- [x] Verify yoyo picks it up: `LOCAL_RAG_DATA_DIR=./.devdata uv run python -c "from local_rag.infrastructure.config import Settings; from local_rag.infrastructure.db.migrator import apply_migrations; apply_migrations(Settings())"` then `sqlite3 .devdata/app.db ".schema folders"`.
 
 ##### 6. Infrastructure repository — `backend/src/local_rag/infrastructure/repositories/sqlite_folder_repository.py`
-- [ ] Class `SqliteFolderRepository(FolderRepositoryPort)` taking a `sqlite3.Connection` (or a connection factory callable — pick callable for test isolation).
-- [ ] `add`: `INSERT INTO folders(id, path, added_at) VALUES(?,?,?)` with `added_at` as ISO-8601 UTC string. Wrap `sqlite3.IntegrityError` (UNIQUE) into a domain-level `FolderAlreadyExistsError(path)` in `application/errors.py`. Use case re-raises; API maps to 409.
-- [ ] `list`: `SELECT id, path, added_at FROM folders ORDER BY added_at ASC`. Iterate rows; for each, try to build `Folder(...)` — on `ValueError` (empty path) or `datetime.fromisoformat` failure, increment a `recovery_failed` flag, **continue** (the row is treated as missing). Return `FolderListResult(folders=tuple(valid), recovery_failed=bool(failures))`.
-- [ ] `get`: `SELECT … WHERE id = ?` → row or None. Same per-row deser-tolerance is **not** required here; only `list` carries the AC-004-003-003 contract.
-- [ ] `delete`: `DELETE FROM folders WHERE id = ?` → return `cur.rowcount == 1`.
-- [ ] **Filesystem probe adapter** `infrastructure/fs/filesystem_probe.py`: real `Path.is_dir() and os.access(path, os.R_OK)`.
+- [x] Class `SqliteFolderRepository(FolderRepositoryPort)` taking a `sqlite3.Connection` (or a connection factory callable — pick callable for test isolation).
+- [x] `add`: `INSERT INTO folders(id, path, added_at) VALUES(?,?,?)` with `added_at` as ISO-8601 UTC string. Wrap `sqlite3.IntegrityError` (UNIQUE) into a domain-level `FolderAlreadyExistsError(path)` in `application/errors.py`. Use case re-raises; API maps to 409.
+- [x] `list`: `SELECT id, path, added_at FROM folders ORDER BY added_at ASC`. Iterate rows; for each, try to build `Folder(...)` — on `ValueError` (empty path) or `datetime.fromisoformat` failure, increment a `recovery_failed` flag, **continue** (the row is treated as missing). Return `FolderListResult(folders=tuple(valid), recovery_failed=bool(failures))`.
+- [x] `get`: `SELECT … WHERE id = ?` → row or None. Same per-row deser-tolerance is **not** required here; only `list` carries the AC-004-003-003 contract.
+- [x] `delete`: `DELETE FROM folders WHERE id = ?` → return `cur.rowcount == 1`.
+- [x] **Filesystem probe adapter** `infrastructure/fs/filesystem_probe.py`: real `Path.is_dir() and os.access(path, os.R_OK)`.
 
 ##### 7. Infrastructure integration tests — `backend/tests/integration/test_sqlite_folder_repository.py`
-- [ ] Fixture: temp dir → `LOCAL_RAG_DATA_DIR` → run migrations → yield sqlite connection.
-- [ ] Tests:
+- [x] Fixture: temp dir → `LOCAL_RAG_DATA_DIR` → run migrations → yield sqlite connection.
+- [x] Tests:
   - `test_add_then_list_roundtrip`
   - `test_add_duplicate_path_raises_FolderAlreadyExistsError`
   - `test_delete_removes_row_and_returns_true`
   - `test_AC_004_003_003_corrupt_row_is_skipped_and_flag_set` — insert a raw row with `path=""` (or invalid ISO `added_at` like `"not-a-date"`) via direct SQL bypassing repo; assert `list()` returns the *valid* rows and `recovery_failed is True`.
 
 ##### 8. API layer — `backend/src/local_rag/api/folders.py` + Pydantic schemas
-- [ ] Schemas in `api/schemas/folders.py`:
+- [x] Schemas in `api/schemas/folders.py`:
   - `AddFolderRequest(BaseModel)`: `path: str` (min_length=1, strip_whitespace=True via `StringConstraints`).
   - `FolderResponse(BaseModel)`: `id: str`, `path: str`, `added_at: datetime`.
   - `ListFoldersResponse(BaseModel)`: `folders: list[FolderResponse]`, `recoveryFailed: bool` (use `Field(alias="recoveryFailed")` + `model_config = ConfigDict(populate_by_name=True)`; serialize with `by_alias=True` — frontend contract specifies camelCase per task spec).
   - `ErrorResponse(BaseModel)`: `detail: str` (FastAPI-standard shape; sufficient for the "human-readable message" requirement).
-- [ ] Router `api/folders.py` (`APIRouter(prefix="/folders", tags=["folders"])`):
+- [x] Router `api/folders.py` (`APIRouter(prefix="/folders", tags=["folders"])`):
   - `POST ""` → 201, body `FolderResponse`. Maps:
     - `FolderNotUsableError` → 400 `ErrorResponse(detail=…)`.
     - `FolderAlreadyExistsError` → 409.
   - `GET ""` → 200, body `ListFoldersResponse` (return with `by_alias=True`).
   - `DELETE "/{folder_id}"` → 204 on success; `FolderNotFoundError` → 404.
-- [ ] Dependency wiring in `api/deps.py`: `get_folder_repository(request)` reads `app.state` (set in lifespan) to hand back a `SqliteFolderRepository` bound to the per-request connection (open new connection per request via context manager — simpler than threading shared conn). `get_add_folder_use_case`, etc., wire repo + probe.
-- [ ] Register router in `main.py`: `app.include_router(folders.router)`.
-- [ ] Lifespan: open/cache a connection factory in `app.state.sqlite_connect` (callable returning a new `sqlite3.Connection`); register `SqliteFolderRepository` factory.
+- [x] Dependency wiring in `api/deps.py`: `get_folder_repository(request)` reads `app.state` (set in lifespan) to hand back a `SqliteFolderRepository` bound to the per-request connection (open new connection per request via context manager — simpler than threading shared conn). `get_add_folder_use_case`, etc., wire repo + probe.
+- [x] Register router in `main.py`: `app.include_router(folders.router)`.
+- [x] Lifespan: open/cache a connection factory in `app.state.sqlite_connect` (callable returning a new `sqlite3.Connection`); register `SqliteFolderRepository` factory.
 
 ##### 9. API integration tests — `backend/tests/integration/test_folders_api.py`
 Use `LifespanManager(app)` + `httpx.AsyncClient(transport=ASGITransport(app))` (T0.4 pattern). Each test sets `LOCAL_RAG_DATA_DIR` to a fresh tmp via `monkeypatch.setenv`.
 
-- [ ] `test_AC_001_001_001_post_valid_folder_returns_201_and_get_lists_it` (uses `tmp_path` for an actually-existing dir).
-- [ ] `test_AC_001_001_002_post_two_folders_get_returns_both`.
-- [ ] `test_AC_001_001_003_post_missing_path_returns_400_and_not_listed` (path under `tmp_path` that doesn't exist).
-- [ ] `test_post_duplicate_path_returns_409`.
-- [ ] `test_delete_returns_204_and_list_no_longer_contains_it`.
-- [ ] `test_delete_unknown_id_returns_404`.
-- [ ] `test_AC_004_003_003_corrupt_row_yields_recovery_failed_true_in_get` — open the migrated sqlite directly, insert a row with `path=""`, then `GET /folders` → JSON has `"recoveryFailed": true` and valid rows still present.
-- [ ] `test_get_response_uses_camelCase_recoveryFailed_key` — explicit contract guard.
+- [x] `test_AC_001_001_001_post_valid_folder_returns_201_and_get_lists_it` (uses `tmp_path` for an actually-existing dir).
+- [x] `test_AC_001_001_002_post_two_folders_get_returns_both`.
+- [x] `test_AC_001_001_003_post_missing_path_returns_400_and_not_listed` (path under `tmp_path` that doesn't exist).
+- [x] `test_post_duplicate_path_returns_409`.
+- [x] `test_delete_returns_204_and_list_no_longer_contains_it`.
+- [x] `test_delete_unknown_id_returns_404`.
+- [x] `test_AC_004_003_003_corrupt_row_yields_recovery_failed_true_in_get` — open the migrated sqlite directly, insert a row with `path=""`, then `GET /folders` → JSON has `"recoveryFailed": true` and valid rows still present.
+- [x] `test_get_response_uses_camelCase_recoveryFailed_key` — explicit contract guard.
 
 ##### 10. Verification block
-- [ ] `cd backend && uv run pytest -q` → all new + prior tests green.
-- [ ] `cd backend && uv run ruff format --check . && uv run ruff check .` → clean.
-- [ ] Manual smoke (per task Verification): start backend (`LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn local_rag.main:app --port 8000`) then:
+- [x] `cd backend && uv run pytest -q` → all new + prior tests green.
+- [x] `cd backend && uv run ruff format --check . && uv run ruff check .` → clean.
+- [x] Manual smoke (per task Verification): start backend (`LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn local_rag.main:app --port 8000`) then:
   ```
   curl -X POST http://localhost:8000/folders -H "content-type: application/json" -d "{\"path\":\"./sample-docs\"}"
   curl http://localhost:8000/folders
   ```
   Stop+restart server, `curl http://localhost:8000/folders` → folder still present.
-- [ ] `docker compose -f docker/docker-compose.yml up -d --build backend` → `/health` still 200; `POST /folders` against a path that exists *inside* the container (`/docs/sample`) works. Tear down with `down` (no `-v`).
-- [ ] Tick all four `[ ]` checkboxes in §Verification and `**Task complete:** [x]`.
+- [x] `docker compose -f docker/docker-compose.yml up -d --build backend` → `/health` still 200; `POST /folders` against a path that exists *inside* the container (`/docs/sample`) works. Tear down with `down` (no `-v`).
+- [x] Tick all four `[ ]` checkboxes in §Verification and `**Task complete:** [x]`.
 
 ##### 11. Out-of-scope reminders
 - No frontend code. No `entities/folder/` Zod yet (T1.2 owns it).
@@ -153,7 +153,7 @@ Use `LifespanManager(app)` + `httpx.AsyncClient(transport=ASGITransport(app))` (
 - Do not delete old `.devdata/app.db` from prior tasks; migrations are additive.
 
 ##### 12. Progress notes
-- [ ] Append a `# 2026-05-15 — T1.1 — Agent Session N` block to `.task/progress/PROGRESS.md` in full caveman per template.
+- [x] Append a `# 2026-05-15 — T1.1 — Agent Session N` block to `.task/progress/PROGRESS.md` in full caveman per template.
 
 ---
 

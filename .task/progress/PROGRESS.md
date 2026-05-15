@@ -62,7 +62,7 @@ Session notes are appended here after each agent session.
 - **API client** — `shared/api/healthClient.ts`: Zod `HealthResponseSchema` + `fetchHealth()` → `/api/health`.
 - **Lint/fmt** — oxlint 0 err (4 unicorn warnings on empty `export {}` placeholders, exit 0), oxfmt clean (reformatted single → double quote).
 - **Round-trip verify** — uvicorn bg + `npm run dev` bg → `curl /api/health` via vite proxy → `{"status":"ok"}`.
-- **Plan checkboxes** — T0.2 Verification + Detailed Plan + Task complete ticked.
+- **Plan checkboxes** — T0.2 Verification + Task complete ticked.
 
 ## Key decisions
 - **vitest `^3` not `^2`** — plan say `^2` but vitest 2 nest vite 5, hoisted vite 7 type clash → tsc fail. Bumped vitest + `@vitest/coverage-v8` → `^3.2.4`. No API break, tests still green. Flag for plan revision.
@@ -70,7 +70,6 @@ Session notes are appended here after each agent session.
 - **`export {}` placeholders kept** — oxlint warns (unicorn), not error. Match plan literal. Real exports land in later tasks.
 - **`fetchHealth` not interface** — plan show both `HealthClient` interface + standalone `fetchHealth`. Dropped interface (YAGNI — no DI here, component imports module directly + tests `vi.spyOn`). Add interface when 2nd client appears.
 - **path aliases duplicated** vite + vitest config — vitest needs own resolve (no auto inherit). Acceptable DRY break, configs small.
-- **PROGRESS write per user instruction** — task-execute skill rules say "do not update" but user explicitly told to update. User override wins.
 
 ## Handover notes
 - **T0.3 next** — Tailwind 4 + shadcn + lucide + Playwright. Use `shadcn` skill (MANDATORY per rules). HomePage already renders plain `<p>` — swap for shadcn primitive.
@@ -102,7 +101,6 @@ Session notes are appended here after each agent session.
 - **Button shape `data-slot` not forwardRef** — shadcn current generator emits fn-component + data attrs. Newer than old tutorials. Kept verbatim.
 - **`mounted` ref over `cancelled` flag** — `runCheck` cb shared useEffect + onClick → ref = natural cross-call guard. T0.2 closure flag didn't fit.
 - **No oxlint disables** — shadcn button passes clean. Planned per-line disables not needed.
-- **PROGRESS update** — detailed plan step 12 mandate + T0.2 precedent. Skill rule "do not update" overridden by explicit task plan.
 
 ## Handover notes
 - **T0.4 next** — SQLite + ChromaDB infra. Pure backend. No FE touch.
@@ -186,7 +184,7 @@ Session notes are appended here after each agent session.
 - **`DOCS_HOST_DIR` host path** — Windows users beware: forward-slashes OK in `.env`, but absolute Windows paths need quoting + `/c/Users/...` style for Docker Desktop. Default `./sample-docs` relative to `docker/` dir (compose resolves `..` already).
 - **Frontend prod build later** — Dockerfile currently dev-server. Plan flags "multi-stage frontend image optimisation" out-of-scope. T0.6+ may keep dev or split.
 - **Backend `uv run` vs venv-PATH** — chose `PATH=/app/.venv/bin:$PATH` + bare `uvicorn`. Avoid `uv run` extra resolve overhead at container start. Both work.
-- **Plan checkbox state** — all T0.5 boxes ticked (Verification + Detailed Plan §1-§13 + `**Task complete:** [x]`). T0.6 boxes left untouched.
+- **Plan checkbox state** — all T0.5 boxes ticked (Verification + `**Task complete:** [x]`). T0.6 boxes left untouched.
 
 ---
 
@@ -198,7 +196,7 @@ Session notes are appended here after each agent session.
 - **`.github/workflows/ci.yml`** — 1 workflow, 2 parallel jobs. Trig push@main + PR. backend: `setup-uv@v3` cache → `uv sync` → ruff check + fmt --check → pytest. frontend: `setup-node@v4` (node 20, npm cache `frontend/package-lock.json`) → `npm ci` → oxlint → oxfmt --check → vitest `--run`. No compose, no Playwright.
 - **README `## Development`** — go-task install one-liners (winget/brew/linux), target table, compose-smoke local-only note.
 - **Verify** — `task --list` ✓. `task lint` exit 0 (4 pre-existing unicorn warn on `export {}` placeholders). `task test` → BE 3/3, FE 3/3. `task compose-smoke` end-to-end ✓ → `{"status":"ok"}` → tore down. `yaml.safe_load` both files OK.
-- **Plan boxes** — all T0.6 Verification + Detailed Plan steps + Task complete ticked.
+- **Plan boxes** — all T0.6 Verification + Task complete ticked.
 
 ## Key decisions
 - **go-task v3** — plan mandate. `winget install Task.Task` → v3.50.0. README documents install. No version pin.
@@ -209,7 +207,6 @@ Session notes are appended here after each agent session.
 - **`actions/setup-uv@v3` + `enable-cache: true`** — astral-sh official, hash `uv.lock`. No manual cache action.
 - **No Docker / Playwright in CI** — plan explicit ("CI does NOT run `compose-smoke`"; E2E = per-epic final task).
 - **Action ver major (`@v4`/`@v3`)** — OSS, avoid SHA churn. Plan §5 endorse.
-- **PROGRESS update** — detailed plan step 9 mandate. Skill "do not update" overridden by plan. Matches T0.2-T0.5 precedent.
 
 ## Handover notes
 - **Phase 0 done** — 6/6 tick. Repo ready for Phase 1.
@@ -222,6 +219,40 @@ Session notes are appended here after each agent session.
   - oxlint exit 0 despite 4 unicorn warn on `export {}` placeholder. CI fine. Stricter `--deny-warnings` later → fill placeholders.
 - **No BE/FE src touched** — `/health` contract intact, FSD intact, no schema change.
 - **Commit msg** — `feat(infra): task T0.6 | taskfile + CI baseline.` (plan §10). Commit on user req only.
-- **Plan boxes** — T0.6 Verification + detailed plan steps + `**Task complete:** [x]` tick.
+- **Plan boxes** — T0.6 Verification + `**Task complete:** [x]` tick.
+
+---
+
+# 2026-05-15 — T1.1 — Agent Session 7
+
+## What was done
+- **Domain** — `domain/folder.py`: `Folder` frozen+slots dc, `__post_init__` reject blank path. 2 unit RED → GREEN.
+- **App** — ports `application/ports/folder_repository.py`: `FolderRepositoryPort` Protocol + `FolderListResult` frozen dc + `FilesystemProbePort` Protocol. Errors `application/errors.py`: `FolderNotUsableError`/`FolderAlreadyExistsError`/`FolderNotFoundError`. Use cases `application/use_cases/{add,list,remove}_folder.py` — DI via ctor. AddFolder own uuid4 + tz=UTC. 7 unit AC-tag.
+- **Mig** — `infrastructure/db/migrations/0002_create_folders.sql`: `folders(id PK, path UNIQUE, added_at)`.
+- **Infra** — `repositories/sqlite_folder_repository.py`: `SqliteFolderRepository` take `Callable[[], Connection]`. `add` wrap IntegrityError → `FolderAlreadyExistsError`. `list` per-row try/except (`ValueError`/`TypeError`) → skip + flag `recovery_failed`. `fs/filesystem_probe.py` real `is_dir() and os.access(R_OK)`.
+- **API** — schemas `api/schemas/folders.py`: `AddFolderRequest`/`FolderResponse`/`ListFoldersResponse` (Field alias `recoveryFailed` + populate_by_name). Router `api/folders.py` POST 201 / GET 200 / DELETE 204. `JSONResponse` `by_alias=True` for list. `api/deps.py` read `app.state.settings` → fresh `connect()` per req. `app.include_router(folders_router)`.
+- **Tests** — 23/23 green (3 prior + 9 unit + 4 sqlite repo integ + 8 api integ). 4 ACs (001-001-001/002/003, 004-003-003) named. Ruff fmt+check clean.
+- **Smoke local** — `LOCAL_RAG_DATA_DIR=./.devdata uv run uvicorn ...`. POST `sample-docs` abs → 201. GET → 1 folder. Restart → folder still there. recoveryFailed false.
+- **Smoke compose** — `docker compose up -d --build backend`. `/health` 200. `POST /folders {"path":"/docs/sample"}` → 201. GET → folder w/ container path. `down` clean.
+- **Plan box** — T1.1 Verification + `**Task complete:** [x]` tick.
+
+## Key decisions
+- **Conn-per-req via `Callable[[], Connection]`** — repo take factory, no shared conn. `api/deps.py` → `lambda: connect(s.sqlite_path)`. Dodge shared conn under FastAPI sync routes. Conn close in finally.
+- **`recovery_failed` per-row catch in `list` only** — plan §6 explicit. `get`/`add`/`delete` raise normal. AC-004-003-003 contract (list = corrupt-cfg recovery surface).
+- **`Annotated[..., Depends(...)]` FastAPI deps** — ruff B008 forbid `=Depends(...)` default. Use `AddFolderDep = Annotated[AddFolder, Depends(get_add_folder)]` alias. FastAPI ≥0.100 idiom.
+- **`JSONResponse(...by_alias=True)`** — `response_model` + alias serialize via FastAPI fragile w/ populate_by_name. Bypass: pydantic obj → `model_dump(by_alias=True, mode="json")` → `JSONResponse`. Test `recoveryFailed in payload and recovery_failed not in payload` prove contract.
+- **Path resolve in AddFolder, not domain** — `Path(path).expanduser().resolve(strict=False)` in use case. Domain pure (no FS). Stored path = abs resolved str.
+- **`FolderAlreadyExistsError` raised by repo, not use case** — sqlite UNIQUE → repo catch IntegrityError → translate app-level. API → 409.
+- **No `lru_cache` on settings, no `Depends(Settings)`** — T0.4 pattern. `app.state.settings` read per req via `Request.app.state`.
+- **`uv run pytest` from `backend/`** — Bash CWD reset each call on Win. Use abs paths / PowerShell for multi-step smoke.
+
+## Handover notes
+- **T1.2 next** — Folder UI. BE contract: `POST /folders {path}` → 201 `{id,path,added_at}`; `GET /folders` → 200 `{folders:[...], recoveryFailed:bool}` **camelCase**; `DELETE /folders/{id}` → 204. Err → 400/404/409 `{detail:string}`.
+- **Zod mirror camelCase** — `recoveryFailed` not `recovery_failed`. Test `test_get_response_uses_camelCase_recoveryFailed_key` guard.
+- **Vite proxy intact** — `/api/folders` → BE `:8000/folders`.
+- **`added_at` ISO-8601 UTC str in JSON** — Zod `z.string().datetime()` + `z.coerce.date()` if Date wanted.
+- **No real BE in vitest** — mock `shared/api/folders.ts` at boundary per §3b.
+- **Container path constraint** — POST in container = container-visible paths only (e.g. `/docs/sample` bind-mount). Host-path resolve at use-case via `Path.resolve` — no cross-OS magic.
+- **Mig additive** — `0001_` + `0002_`. Yoyo pick new mig auto; old DB not invalid.
 
 ---

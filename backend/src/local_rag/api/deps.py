@@ -1,0 +1,27 @@
+from fastapi import Request
+
+from local_rag.application.use_cases.add_folder import AddFolder
+from local_rag.application.use_cases.list_folders import ListFolders
+from local_rag.application.use_cases.remove_folder import RemoveFolder
+from local_rag.infrastructure.db.sqlite import connect
+from local_rag.infrastructure.fs.filesystem_probe import FilesystemProbe
+from local_rag.infrastructure.repositories.sqlite_folder_repository import (
+    SqliteFolderRepository,
+)
+
+
+def _repo(request: Request) -> SqliteFolderRepository:
+    settings = request.app.state.settings
+    return SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
+
+
+def get_add_folder(request: Request) -> AddFolder:
+    return AddFolder(repo=_repo(request), probe=FilesystemProbe())
+
+
+def get_list_folders(request: Request) -> ListFolders:
+    return ListFolders(repo=_repo(request))
+
+
+def get_remove_folder(request: Request) -> RemoveFolder:
+    return RemoveFolder(repo=_repo(request))

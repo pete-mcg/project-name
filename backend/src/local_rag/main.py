@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
 from local_rag.infrastructure.config import Settings
 from local_rag.infrastructure.db.migrator import run_migrations
@@ -28,3 +29,4 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="local-rag", lifespan=lifespan)
 app.include_router(health_router)
+app.include_router(folders_router)
