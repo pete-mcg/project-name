@@ -24,30 +24,6 @@ Session notes are appended here after each agent session.
 ---
 ```
 
-# 2026-05-15 - T1.7 - Agent Session 13
-
-## What was done
-- **Indexing API client** - `shared/api/indexing.ts` added Zod schemas, typed errors, current-run/count/start-run calls.
-- **Status widget** - `widgets/indexing-status` added live progress, terminal summary, zero-file state, failed-run retry guidance, and 2s active-run polling.
-- **Re-index feature** - `features/reindex` added button with pending state, already-running notice, and generic error alert.
-- **Settings composition** - Settings page now shows Indexing section, Re-index button, and status widget; refresh key bumps after start/already-running.
-- **shadcn progress** - `@shadcn/progress` added to `shared/ui`; shared barrels now export real surfaces.
-- **Tests** - API client, widget, feature, and Settings tests added for AC-001-003 and AC-001-004 UI behaviours.
-
-## Key decisions
-- **Polling cadence = 2000ms** - fresh enough for local indexing, low request noise. Widget polls only while `status === "running"`, stops on terminal states.
-- **No run yet = document-count summary** - `GET /indexing/runs/current` 404/204 treated as `null`; widget still fetches count for empty initial UI.
-- **409 handling** - `IndexingAlreadyRunningError` exposes `runId`; button shows non-blocking `role="status"` notice text `indexing is already underway`.
-- **Summary count source** - completed state shows run `processed`/`skipped` plus live document count from `/indexing/documents/count`.
-
-## Handover notes
-- Verify passed: `npm test` 8 files / 39 tests, `npm run build`, `npm run lint`, `npm run format:check`, `uv run pytest` 89 tests, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
-- Compose smoke passed: frontend `/` 200, backend `/health` ok, current indexing run succeeded with `processed=1`, document count `1`, manual POST started a run and it completed.
-- Stack started for smoke was stopped with `docker compose -f docker/docker-compose.yml down`.
-- API contract assumed from T1.6: status fields use snake_case timestamps/error fields; 409 body is `{detail, run_id}`.
-
----
-
 # 2026-05-15 - T1.8 - Agent Session 14
 
 ## What was done
