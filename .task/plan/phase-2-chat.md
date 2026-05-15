@@ -154,17 +154,17 @@
 - **TDD notes:**
   - Vitest tests for: rendering N citations; click-to-expand; same-source multiple-snippets stays as N items; refusal payload renders no citation block.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Visual check against compose
+  - [x] `npm test` green
+  - [x] Visual check against compose
 - **Out of scope:** persistence (Phase 3).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T2.5 — Detailed Plan
 
 **Scope guardrails:** UI-only. Do not touch backend, Pydantic schemas, or `shared/api/chat.ts` Zod schemas (citation event already validated in T2.2). Stay within FSD: `entities/citation`, extend `entities/message`, `features/send-message` reducer, `widgets/chat-panel` UI. No new shadcn primitives unless missing — check `shared/ui/index.ts` first.
 
 ##### 1. Citation entity (Zod + type)
-- [ ] Create `frontend/src/entities/citation/model/citation.ts`:
+- [x] Create `frontend/src/entities/citation/model/citation.ts`:
   - `CitationSchema` mirrors backend `ChatCitationEventPayload` minus `message_id`:
     ```ts
     import { z } from "zod";
@@ -177,47 +177,47 @@
     });
     export type Citation = z.infer<typeof CitationSchema>;
     ```
-- [ ] Create `frontend/src/entities/citation/index.ts` exporting `CitationSchema`, `Citation` (match `entities/folder/index.ts` pattern).
-- [ ] Unit test `frontend/src/entities/citation/__tests__/citation.test.ts`: schema parses valid payload; rejects missing `source_filename`.
+- [x] Create `frontend/src/entities/citation/index.ts` exporting `CitationSchema`, `Citation` (match `entities/folder/index.ts` pattern).
+- [x] Unit test `frontend/src/entities/citation/__tests__/citation.test.ts`: schema parses valid payload; rejects missing `source_filename`.
 
 ##### 2. Extend message entity
-- [ ] In `frontend/src/entities/message/model/message.ts`, add optional `citations?: Citation[]` to `ChatMessage`. Import `Citation` from `@entities/citation`.
-- [ ] Update `frontend/src/entities/message/index.ts` if needed (type-only re-export already covers).
+- [x] In `frontend/src/entities/message/model/message.ts`, add optional `citations?: Citation[]` to `ChatMessage`. Import `Citation` from `@entities/citation`.
+- [x] Update `frontend/src/entities/message/index.ts` if needed (type-only re-export already covers).
 
 ##### 3. Reducer: attach citations to assistant message
-- [ ] In `frontend/src/features/send-message/model/chatSession.ts`, extend `chatSessionReducer` to handle `event.type === "citation"`:
+- [x] In `frontend/src/features/send-message/model/chatSession.ts`, extend `chatSessionReducer` to handle `event.type === "citation"`:
   - Append `{ source_filename, snippet, source_path, chunk_id, ordinal }` to the message whose `id === event.payload.message_id` (assistant). Initialise `citations` array if missing.
   - Each citation event = one entry. Do NOT dedupe by `source_filename` — distinct `chunk_id`/`ordinal` stay as separate items (AC-002-003-003).
-- [ ] Update existing tests in `frontend/src/features/send-message/__tests__/chatSession.test.tsx` (or add new cases) for: single citation appended; two citations with same `source_filename` but different `chunk_id` stay as two; refusal stream (no citation events) leaves `citations` undefined/empty.
+- [x] Update existing tests in `frontend/src/features/send-message/__tests__/chatSession.test.tsx` (or add new cases) for: single citation appended; two citations with same `source_filename` but different `chunk_id` stay as two; refusal stream (no citation events) leaves `citations` undefined/empty.
 
 ##### 4. UI: inline markers + expandable snippet panel
-- [ ] Edit `frontend/src/widgets/chat-panel/ui/ChatPanel.tsx` — extend `MessageBubble`:
+- [x] Edit `frontend/src/widgets/chat-panel/ui/ChatPanel.tsx` — extend `MessageBubble`:
   - When `message.role === "assistant"` AND `message.citations?.length > 0`, render a citations region below the answer text (and above stopped/error notices for layout consistency).
   - Each citation = a clickable marker numbered `[1]`, `[2]`, … in the order they were appended. Use shadcn `Button` variant `"link"` or `"ghost"` size `"sm"` (whichever already exists in `shared/ui`). Marker `aria-expanded` toggles.
   - Click marker → toggles an inline panel under the markers row showing `source_filename` (heading) and full `snippet` (pre-wrapped). Multiple panels may be open at once (independent toggle state per citation index).
   - Local state via `useState<Set<number>>` of expanded indices, scoped to `MessageBubble` (component remounts per message; no global state needed).
   - Refusal path: when `citations` is empty/undefined, render NO citations region at all (no header, no empty list) — AC-002-003-004.
-- [ ] Use only existing `@shared/ui` exports (`Button`, etc.). If a collapsible-like primitive is needed and absent, do NOT install new shadcn components; use a plain `<div>` toggle.
+- [x] Use only existing `@shared/ui` exports (`Button`, etc.). If a collapsible-like primitive is needed and absent, do NOT install new shadcn components; use a plain `<div>` toggle.
 
 ##### 5. Tests (Vitest + RTL)
-- [ ] Extend `frontend/src/widgets/chat-panel/ui/ChatPanel.test.tsx` with new cases (each name references AC id):
+- [x] Extend `frontend/src/widgets/chat-panel/ui/ChatPanel.test.tsx` with new cases (each name references AC id):
   - `AC-002-003-001`: stub `sendChatMessage` to emit token + one citation + done; submit a question; assert citation marker visible.
   - `AC-002-003-002`: same setup; click marker; assert snippet text appears in document.
   - `AC-002-003-003`: emit two citation events sharing `source_filename` but different `chunk_id`; assert TWO markers rendered (e.g. `[1]` and `[2]`).
   - `AC-002-003-004`: emit token + done with NO citation events; assert no citation marker present (use `queryByRole`/`queryByText`).
-- [ ] Reducer tests covering same behaviours at unit level (see §3).
+- [x] Reducer tests covering same behaviours at unit level (see §3).
 
 ##### 6. Verification (run from `frontend/`)
-- [ ] `npm test` → all green (existing 60 + new). 
-- [ ] `npm run lint`
-- [ ] `npm run format:check`
-- [ ] `npm run build` (escalation may be needed for Vite config read per prior handover).
-- [ ] Manual visual check against compose stack: submit a question that hits indexed docs, citations appear with markers, click expands snippet. If compose stack unavailable, drive via mocked SSE in Playwright browser (per T2.4 precedent) and record outcome in PROGRESS.md.
-- [ ] Tick `[x]` on `npm test` and visual check verification boxes in T2.5 once green.
-- [ ] Tick `**Task complete:** [x]`.
+- [x] `npm test` → all green (existing 60 + new). 
+- [x] `npm run lint`
+- [x] `npm run format:check`
+- [x] `npm run build` (escalation may be needed for Vite config read per prior handover).
+- [x] Manual visual check against compose stack: submit a question that hits indexed docs, citations appear with markers, click expands snippet. If compose stack unavailable, drive via mocked SSE in Playwright browser (per T2.4 precedent) and record outcome in PROGRESS.md.
+- [x] Tick `[x]` on `npm test` and visual check verification boxes in T2.5 once green.
+- [x] Tick `**Task complete:** [x]`.
 
 ##### 7. PROGRESS.md
-- [ ] Append a caveman session note under `.task/progress/PROGRESS.md` covering: entity added, reducer extension, UI design (markers + toggle state scope), test additions, decisions (e.g. no dedupe, no new shadcn primitive), verify status.
+- [x] Append a caveman session note under `.task/progress/PROGRESS.md` covering: entity added, reducer extension, UI design (markers + toggle state scope), test additions, decisions (e.g. no dedupe, no new shadcn primitive), verify status.
 
 ---
 

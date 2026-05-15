@@ -147,3 +147,26 @@ Session notes are appended here after each agent session.
 - `git status` still blocked by dubious ownership. Configure safe.directory before commit if needed.
 
 ---
+
+# 2026-05-15 - T2.5 - Agent Session 20
+
+## What was done
+- **Citation entity** - `entities/citation` add. Zod schema mirror backend payload minus `message_id`. Re-export via `entities/index.ts`.
+- **Message extend** - `ChatMessage.citations?: Citation[]` add. Re-export untouched (type-only spread already cover).
+- **Reducer** - `chatSessionReducer` handle `citation` event. Append payload (strip `message_id`) to assistant msg whose `id === message_id`. Init array if absent. No dedupe.
+- **UI** - `MessageBubble` render `CitationsRegion` when assistant + `citations.length > 0`. Markers = numbered `[n]` shadcn `Button variant="outline" size="sm"`, `aria-expanded` toggle, `aria-label="Citation N: filename"`. Per-marker expand panel show filename heading + full snippet pre-wrapped. Independent toggle via `useState<Set<number>>` scoped to bubble.
+- **Refusal path** - No citations region rendered when `citations` undefined/empty.
+- **Tests** - Citation schema unit tests (valid + null ordinal + missing/empty filename reject). Reducer tests (single append / same-source distinct / refusal undefined). ChatPanel tests for AC-002-003-001/002/003/004.
+
+## Key decisions
+- **No dedupe** - Each citation event = one entry. AC-002-003-003 keep distinct snippets.
+- **No new shadcn primitive** - Use existing `Button` outline variant; plain `<div>` panel. Avoid adding Collapsible.
+- **Toggle state local to bubble** - `useState<Set<number>>` per `MessageBubble` instance; remount per message id, no global store needed.
+- **Marker aria-label include filename** - Disambiguates buttons in RTL queries; passes screen reader needs.
+- **Strip `message_id` at reducer** - `ChatMessage.citations` shape matches `Citation` entity (no `message_id`).
+
+## Handover notes
+- Verify passed: `npm test` 71/71, `npm run lint`, `npm run format:check`, `npm run build`. Playwright smoke (mocked SSE) confirm markers visible, click expand snippets independently.
+- Smoke screenshot: `.task/evidence/t2.5-citations-smoke.png`.
+- Vite preview + build still need escalation for config read (same as T2.4 handover).
+- T2.6 next - multi-turn context with window-trim. Backend-heavy; frontend already pass full history via `useChatSession.buildHistory`.

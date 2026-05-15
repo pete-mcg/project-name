@@ -1,11 +1,63 @@
 import { useState, type FormEvent } from "react";
+import type { Citation } from "@entities/citation";
 import type { ChatMessage } from "@entities/message";
 import { useChatSession } from "@features/send-message";
 import { StopGenerationButton } from "@features/stop-generation";
 import { Alert, AlertDescription, Button, Label, Textarea } from "@shared/ui";
 
+function CitationsRegion({ citations }: { citations: Citation[] }) {
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+
+  function toggle(index: number) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  return (
+    <section aria-label="Citations" className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-wrap gap-1">
+        {citations.map((citation, index) => {
+          const isOpen = expanded.has(index);
+          return (
+            <Button
+              key={`${citation.chunk_id}-${index}`}
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={isOpen}
+              aria-label={`Citation ${index + 1}: ${citation.source_filename}`}
+              onClick={() => toggle(index)}
+              className="h-6 px-2 py-0 text-xs"
+            >
+              [{index + 1}]
+            </Button>
+          );
+        })}
+      </div>
+      {citations.map((citation, index) =>
+        expanded.has(index) ? (
+          <div
+            key={`panel-${citation.chunk_id}-${index}`}
+            className="rounded-md border bg-background p-2 text-xs"
+          >
+            <p className="font-semibold">{citation.source_filename}</p>
+            <pre className="mt-1 whitespace-pre-wrap break-words font-sans text-xs text-muted-foreground">
+              {citation.snippet}
+            </pre>
+          </div>
+        ) : null,
+      )}
+    </section>
+  );
+}
+
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
+  const hasCitations = message.role === "assistant" && (message.citations?.length ?? 0) > 0;
 
   return (
     <article
@@ -18,6 +70,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
       <p className="whitespace-pre-wrap break-words text-sm leading-6">
         {message.content || (message.status === "streaming" ? " " : "")}
       </p>
+      {hasCitations ? <CitationsRegion citations={message.citations ?? []} /> : null}
       {message.status === "error" && message.error ? (
         <Alert variant="destructive" className="mt-2">
           <AlertDescription>{message.error}</AlertDescription>

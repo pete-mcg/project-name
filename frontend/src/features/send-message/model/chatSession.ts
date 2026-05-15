@@ -81,6 +81,17 @@ export function chatSessionReducer(
       content: message.content + event.payload.token,
     }));
   }
+  if (event.type === "citation") {
+    const { message_id, ...rest } = event.payload;
+    return {
+      ...state,
+      messages: state.messages.map((message) =>
+        message.id === message_id && message.role === "assistant"
+          ? { ...message, citations: [...(message.citations ?? []), rest] }
+          : message,
+      ),
+    };
+  }
   if (event.type === "done") {
     return {
       activeMessageId: null,

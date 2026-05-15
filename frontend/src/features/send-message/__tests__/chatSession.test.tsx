@@ -87,6 +87,97 @@ describe("useChatSession", () => {
     );
   });
 
+  it("AC-002-003-001: citation event appends a citation to the assistant message", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "evidence",
+          source_path: "/docs/guide.md",
+          chunk_id: "c1",
+          ordinal: 0,
+        },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)?.citations).toEqual([
+      {
+        source_filename: "guide.md",
+        snippet: "evidence",
+        source_path: "/docs/guide.md",
+        chunk_id: "c1",
+        ordinal: 0,
+      },
+    ]);
+  });
+
+  it("AC-002-003-003: same-source citations stay as distinct entries", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "first",
+          source_path: "/docs/guide.md",
+          chunk_id: "c1",
+          ordinal: 0,
+        },
+      });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "second",
+          source_path: "/docs/guide.md",
+          chunk_id: "c2",
+          ordinal: 1,
+        },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    const citations = result.current.messages.at(-1)?.citations ?? [];
+    expect(citations).toHaveLength(2);
+    expect(citations.map((c) => c.chunk_id)).toEqual(["c1", "c2"]);
+  });
+
+  it("AC-002-003-004: refusal stream leaves citations undefined", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "m1", token: "I cannot answer from the available documents." },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)?.citations).toBeUndefined();
+  });
+
   it("does not send a second message while streaming", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Partial" } });

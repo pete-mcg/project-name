@@ -68,6 +68,115 @@ describe("ChatPanel", () => {
     expect(screen.getByText("Partial")).toBeInTheDocument();
   });
 
+  it("AC-002-003-001: assistant message renders citation marker", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "evidence one",
+          source_path: "/docs/guide.md",
+          chunk_id: "c1",
+          ordinal: 0,
+        },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    render(<ChatPanel />);
+
+    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    await screen.findByRole("button", { name: /citation 1: guide\.md/i });
+    expect(screen.queryByText("evidence one")).not.toBeInTheDocument();
+  });
+
+  it("AC-002-003-002: clicking a citation marker expands the snippet", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "evidence one",
+          source_path: "/docs/guide.md",
+          chunk_id: "c1",
+          ordinal: 0,
+        },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    render(<ChatPanel />);
+
+    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    const marker = await screen.findByRole("button", { name: /citation 1: guide\.md/i });
+    await userEvent.click(marker);
+    expect(screen.getByText("evidence one")).toBeInTheDocument();
+  });
+
+  it("AC-002-003-003: same-source citations render as separate markers", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "first snippet",
+          source_path: "/docs/guide.md",
+          chunk_id: "c1",
+          ordinal: 0,
+        },
+      });
+      handlers.onEvent({
+        type: "citation",
+        payload: {
+          message_id: "m1",
+          source_filename: "guide.md",
+          snippet: "second snippet",
+          source_path: "/docs/guide.md",
+          chunk_id: "c2",
+          ordinal: 1,
+        },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    render(<ChatPanel />);
+
+    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    await screen.findByRole("button", { name: /citation 1: guide\.md/i });
+    expect(screen.getByRole("button", { name: /citation 2: guide\.md/i })).toBeInTheDocument();
+  });
+
+  it("AC-002-003-004: refusal stream renders no citation markers", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "m1", token: "I cannot answer from the available documents." },
+      });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    render(<ChatPanel />);
+
+    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    await screen.findByText(/I cannot answer/i);
+    expect(screen.queryByRole("region", { name: /citations/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /citation/i })).not.toBeInTheDocument();
+  });
+
   it("AC-002-002-003: stream error keeps partial answer and renders inline error", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
