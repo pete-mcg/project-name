@@ -169,7 +169,12 @@ function failureMessage(error: unknown) {
   return "Message could not be sent.";
 }
 
-export function useChatSession() {
+export type UseChatSessionOptions = {
+  onOllamaUnreachable?: (hint: string) => void;
+};
+
+export function useChatSession(options: UseChatSessionOptions = {}) {
+  const { onOllamaUnreachable } = options;
   const [state, setState] = useState<ChatSessionState>({
     messages: [],
     activeMessageId: null,
@@ -204,6 +209,9 @@ export function useChatSession() {
           { question: trimmed, history, conversation_id: state.conversationId },
           {
             onEvent: (event) => {
+              if (event.type === "error" && event.payload.code === "ollama_unreachable") {
+                onOllamaUnreachable?.(event.payload.hint ?? "ollama serve");
+              }
               if (event.type === "token") {
                 setState((current) => ({
                   ...chatSessionReducer(current, { type: "stream-event", event }),
@@ -225,7 +233,7 @@ export function useChatSession() {
         );
       }
     },
-    [isStreaming, state.conversationId, state.messages],
+    [isStreaming, state.conversationId, state.messages, onOllamaUnreachable],
   );
 
   const loadConversation = useCallback((detail: ConversationDetail) => {

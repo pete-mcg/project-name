@@ -42,6 +42,8 @@ export type {
   ChatDoneEventPayload,
   ChatStreamEvent,
 } from "./chat";
+export { fetchLlmStatus, LlmStatusApiError, LlmStatusResponseSchema } from "./llmStatus";
+export type { LlmStatusResponse } from "./llmStatus";
 export {
   conversationSummarySchema,
   conversationCitationSchema,

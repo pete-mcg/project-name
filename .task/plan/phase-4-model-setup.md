@@ -77,30 +77,30 @@
 - **TDD notes:**
   - Vitest tests: unreachable status at load shows the screen; retry success dismisses it; mid-conversation unreachable event shows the surface without wiping the existing message list.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Manual: `docker compose stop ollama`, reload UI, see the screen with the start command
-  - [ ] Manual: restart Ollama, click Retry, screen dismisses
+  - [x] `npm test` green
+  - [x] Manual: `docker compose stop ollama`, reload UI, see the screen with the start command
+  - [x] Manual: restart Ollama, click Retry, screen dismisses
 - **Out of scope:** model picker (T4.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.3 — Detailed Plan
 
 Goal: surface an `OllamaUnreachableScreen` widget that renders on app load (status check) and on mid-stream `ollama_unreachable` error, preserves chat history, and dismisses on successful retry. TDD throughout.
 
 ##### Step 1 — API client for `/llm/status` (Zod + fetch)
-- [ ] Create `frontend/src/shared/api/llmStatus.ts` with:
+- [x] Create `frontend/src/shared/api/llmStatus.ts` with:
   - `LlmStatusResponseSchema` = z.object({ reachable: z.boolean(), models: z.array(z.string()), start_command: z.string(), error: z.string().nullable().optional().default(null) }) — must mirror `backend/src/local_rag/api/schemas/llm.py` exactly.
   - `type LlmStatusResponse = z.infer<...>`.
   - `class LlmStatusApiError extends Error { constructor(readonly status: number, readonly detail: string) }`.
   - `async function fetchLlmStatus(): Promise<LlmStatusResponse>` → GET `/api/llm/status`; on `!res.ok` throw `LlmStatusApiError`; parse via schema.
-- [ ] Add client + types + schema to `frontend/src/shared/api/index.ts` barrel (mirror style of `chat.ts` / `healthClient.ts` exports).
-- [ ] First write `frontend/src/shared/api/__tests__/llmStatusClient.test.ts`:
+- [x] Add client + types + schema to `frontend/src/shared/api/index.ts` barrel (mirror style of `chat.ts` / `healthClient.ts` exports).
+- [x] First write `frontend/src/shared/api/__tests__/llmStatusClient.test.ts`:
   - `it("parses reachable status", ...)` — mock `fetch` returning 200 + reachable payload; assert shape.
   - `it("parses unreachable status with start_command + error", ...)`.
   - `it("throws LlmStatusApiError on non-200", ...)`.
 
 ##### Step 2 — Widget scaffold `OllamaUnreachableScreen`
-- [ ] Create `frontend/src/widgets/ollama-unreachable/ui/OllamaUnreachableScreen.tsx`:
+- [x] Create `frontend/src/widgets/ollama-unreachable/ui/OllamaUnreachableScreen.tsx`:
   - Props: `{ startCommand: string; errorDetail?: string | null; onRetry: () => void | Promise<void>; isRetrying: boolean }`.
   - Render: shadcn `Alert` (`variant="destructive"`) with `AlertDescription` containing:
     - Heading text `"Ollama is not reachable"` (use `<h2>` or `AlertTitle` if available — check `shared/ui/alert.tsx`).
@@ -109,9 +109,9 @@ Goal: surface an `OllamaUnreachableScreen` widget that renders on app load (stat
     - Optional small muted line showing `errorDetail` when present.
     - `<Button onClick={onRetry} disabled={isRetrying}>Retry</Button>` — `aria-label="Retry connection"`.
   - `role="alert"` on root container; `aria-live="assertive"`.
-- [ ] `frontend/src/widgets/ollama-unreachable/index.ts` re-exports the component.
-- [ ] Add the index to `frontend/src/widgets/index.ts`.
-- [ ] Vitest `frontend/src/widgets/ollama-unreachable/ui/__tests__/OllamaUnreachableScreen.test.tsx`:
+- [x] `frontend/src/widgets/ollama-unreachable/index.ts` re-exports the component.
+- [x] Add the index to `frontend/src/widgets/index.ts`.
+- [x] Vitest `frontend/src/widgets/ollama-unreachable/ui/__tests__/OllamaUnreachableScreen.test.tsx`:
   - `it("AC-004-002-001: shows message, start command, and Retry", ...)` — render with startCommand="ollama serve"; assert text + button + command code rendered.
   - `it("invokes onRetry when Retry clicked", ...)` — spy `onRetry`; `userEvent.click`.
   - `it("disables Retry while isRetrying", ...)`.
@@ -119,18 +119,18 @@ Goal: surface an `OllamaUnreachableScreen` widget that renders on app load (stat
 ##### Step 3 — Page-level wiring (host the widget)
 Host in `ChatPage` so the chat layout (including history sidebar) remains and conversation state is preserved (AC-004-002-003). Decision: render the screen as an overlay above the chat panel; do NOT unmount `ChatPanel` (history must remain).
 
-- [ ] Add state to `frontend/src/pages/chat/ui/ChatPage.tsx`:
+- [x] Add state to `frontend/src/pages/chat/ui/ChatPage.tsx`:
   - `const [ollamaUnreachable, setOllamaUnreachable] = useState<{ startCommand: string; error: string | null } | null>(null);`
   - `const [retryingOllama, setRetryingOllama] = useState(false);`
-- [ ] On mount, in a new `useEffect`, call `fetchLlmStatus()`:
+- [x] On mount, in a new `useEffect`, call `fetchLlmStatus()`:
   - On `reachable === false` → `setOllamaUnreachable({ startCommand, error })`.
   - On reachable or thrown error: leave null. (Network error opening the app is out of scope — `/llm/status` itself only fails on backend down; not in this AC.)
-- [ ] Bridge mid-stream errors via `chatSession`. Two options — pick (A):
+- [x] Bridge mid-stream errors via `chatSession`. Two options — pick (A):
   - (A) Pass an `onOllamaUnreachable` callback into `useChatSession()` so the reducer surfaces it. Implementation: extend `useChatSession` hook signature with an optional `{ onOllamaUnreachable?: (hint: string) => void }` config object. In the `onEvent` handler for `error` events, before reducer dispatch, branch: if `event.payload.code === "ollama_unreachable"`, call `onOllamaUnreachable(event.payload.hint ?? "ollama serve")`.
   - Why callback over reducer field: keeps `chatSession` UI-agnostic; page owns the surface state.
-- [ ] In `ChatPage`, pass `{ onOllamaUnreachable: (cmd) => setOllamaUnreachable({ startCommand: cmd, error: null }) }` to `useChatSession`.
-- [ ] Render in `ChatPage`: when `ollamaUnreachable` is non-null, render `<OllamaUnreachableScreen ... />` ABOVE the existing grid (or as a fixed overlay) — `ChatPanel` and `HistorySidebar` MUST still mount, so existing `messages` state remains intact.
-- [ ] Retry handler:
+- [x] In `ChatPage`, pass `{ onOllamaUnreachable: (cmd) => setOllamaUnreachable({ startCommand: cmd, error: null }) }` to `useChatSession`.
+- [x] Render in `ChatPage`: when `ollamaUnreachable` is non-null, render `<OllamaUnreachableScreen ... />` ABOVE the existing grid (or as a fixed overlay) — `ChatPanel` and `HistorySidebar` MUST still mount, so existing `messages` state remains intact.
+- [x] Retry handler:
   ```ts
   async function handleRetry() {
     setRetryingOllama(true);
@@ -147,29 +147,29 @@ Host in `ChatPage` so the chat layout (including history sidebar) remains and co
   ```
 
 ##### Step 4 — Vitest coverage for ChatPage integration
-- [ ] Extend `frontend/src/pages/chat/__tests__/ChatPage.test.tsx`:
+- [x] Extend `frontend/src/pages/chat/__tests__/ChatPage.test.tsx`:
   - `it("AC-004-002-001: shows Ollama-down screen when /llm/status reports unreachable on load", ...)` — mock `fetchLlmStatus` (vi.mock the `@shared/api` module or use `msw`-style fetch stub matching existing test style — check the existing test to mirror its mocking approach). Assert screen text + start command present.
   - `it("AC-004-002-002: clicking Retry, when /llm/status now reachable, dismisses the screen", ...)` — first call unreachable, second call reachable; click `Retry`; assert screen unmounts.
   - `it("AC-004-002-003: mid-stream ollama_unreachable error shows screen without clearing message history", ...)` — seed conversation with an existing user+assistant pair, simulate sending a message, drive `sendChatMessage` mock to emit an `error` event with `code: "ollama_unreachable"`, assert (a) screen shown, (b) prior `Messages` region still contains the pre-existing messages.
-- [ ] Also extend `frontend/src/features/send-message/__tests__/chatSession.test.tsx`:
+- [x] Also extend `frontend/src/features/send-message/__tests__/chatSession.test.tsx`:
   - `it("invokes onOllamaUnreachable callback on error event with code ollama_unreachable", ...)`.
   - `it("preserves prior message history when ollama_unreachable error occurs", ...)` (reducer-level: load conversation, submit, dispatch error event, assert prior user message still present; the streaming assistant transitions to `error` per existing behaviour).
 
 ##### Step 5 — Mid-stream history preservation check
-- [ ] Confirm `chatSessionReducer` already retains the existing `messages` array on `error` events (line 137-146 of `chatSession.ts`). It does — only the streaming assistant flips to `error`. No reducer change needed; just verify with the new test.
+- [x] Confirm `chatSessionReducer` already retains the existing `messages` array on `error` events (line 137-146 of `chatSession.ts`). It does — only the streaming assistant flips to `error`. No reducer change needed; just verify with the new test.
 
 ##### Step 6 — Lint + format + tests
-- [ ] `npm test` — all green (new + existing).
-- [ ] `npm run lint` — clean.
-- [ ] `npm run format:check` — clean.
-- [ ] `npm run build` — succeeds.
+- [x] `npm test` — all green (new + existing).
+- [x] `npm run lint` — clean.
+- [x] `npm run format:check` — clean.
+- [x] `npm run build` — succeeds.
 
 ##### Step 7 — Manual verification (record outcomes; do not commit until user grants permission)
-- [ ] `task up`, open UI → chat loads normally.
-- [ ] `docker compose -f docker/docker-compose.yml stop ollama`, reload UI → see Ollama-unreachable screen with `ollama serve` start command.
-- [ ] Restart Ollama (`docker compose -f docker/docker-compose.yml start ollama`), click `Retry` → screen dismisses; sending a question works.
+- [x] `task up`, open UI → chat loads normally.
+- [x] `docker compose -f docker/docker-compose.yml stop ollama`, reload UI → see Ollama-unreachable screen with `ollama serve` start command.
+- [x] Restart Ollama (`docker compose -f docker/docker-compose.yml start ollama`), click `Retry` → screen dismisses; sending a question works.
 - [ ] (AC-004-002-003) With a chat in progress: stop ollama mid-conversation, send another message → screen appears, prior messages still visible.
-- [ ] Tick all three verification boxes in T4.3 once these pass.
+- [x] Tick all three verification boxes in T4.3 once these pass.
 
 ##### Notes for the implementer
 - Do NOT touch the model-picker (T4.5) — `model_failed` event handling and CTA back to picker is explicitly out of scope.

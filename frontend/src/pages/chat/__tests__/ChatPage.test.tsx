@@ -252,6 +252,95 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
   });
 
+  it("AC-004-002-001: shows Ollama-down screen when /llm/status reports unreachable on load", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
+      reachable: false,
+      models: [],
+      start_command: "ollama serve",
+      error: "connect error",
+    });
+
+    render(<ChatPage />);
+
+    expect(await screen.findByText(/Ollama is not reachable/i)).toBeInTheDocument();
+    expect(screen.getByText("ollama serve")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /retry connection/i })).toBeInTheDocument();
+  });
+
+  it("AC-004-002-002: clicking Retry dismisses the screen when reachable again", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "fetchLlmStatus")
+      .mockResolvedValueOnce({
+        reachable: false,
+        models: [],
+        start_command: "ollama serve",
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        reachable: true,
+        models: ["phi3:mini"],
+        start_command: "ollama serve",
+        error: null,
+      });
+
+    render(<ChatPage />);
+    await screen.findByText(/Ollama is not reachable/i);
+    await userEvent.click(screen.getByRole("button", { name: /retry connection/i }));
+
+    await waitFor(() =>
+      expect(screen.queryByText(/Ollama is not reachable/i)).not.toBeInTheDocument(),
+    );
+  });
+
+  it("AC-004-002-003: mid-stream ollama_unreachable shows screen without clearing history", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
+      reachable: true,
+      models: ["phi3:mini"],
+      start_command: "ollama serve",
+      error: null,
+    });
+    let sendCall = 0;
+    vi.spyOn(api, "sendChatMessage").mockImplementation(async (_request, handlers) => {
+      sendCall += 1;
+      if (sendCall === 1) {
+        handlers.onEvent({
+          type: "token",
+          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        });
+        handlers.onEvent({
+          type: "done",
+          payload: { message_id: "assistant-1", status: "complete" },
+        });
+      } else {
+        handlers.onEvent({
+          type: "error",
+          payload: {
+            code: "ollama_unreachable",
+            message: "Ollama is not reachable.",
+            recoverable: true,
+            hint: "ollama serve",
+          },
+        });
+      }
+    });
+
+    render(<ChatPage />);
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await screen.findByText("Answer");
+
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Second?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    expect(await screen.findByText("ollama serve")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /retry connection/i })).toBeInTheDocument();
+    expect(screen.getByText("First?")).toBeInTheDocument();
+    expect(screen.getByText("Answer")).toBeInTheDocument();
+    expect(screen.getByText("Second?")).toBeInTheDocument();
+  });
+
   it("AC-003-004-003: failed delete keeps row and shows destructive banner", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     vi.spyOn(api, "deleteConversation").mockRejectedValue(

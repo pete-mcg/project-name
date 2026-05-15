@@ -3,6 +3,7 @@ import { useChatSession } from "@features/send-message";
 import {
   ConversationApiError,
   deleteConversation,
+  fetchLlmStatus,
   getConversation,
   listConversations,
   type ConversationSummary,
@@ -10,9 +11,19 @@ import {
 import { Alert, AlertDescription } from "@shared/ui";
 import { ChatPanel } from "@widgets/chat-panel";
 import { HistorySidebar } from "@widgets/history-sidebar";
+import { OllamaUnreachableScreen } from "@widgets/ollama-unreachable";
+
+type OllamaUnreachableState = {
+  startCommand: string;
+  error: string | null;
+};
 
 export function ChatPage() {
-  const chatSession = useChatSession();
+  const [ollamaUnreachable, setOllamaUnreachable] = useState<OllamaUnreachableState | null>(null);
+  const [retryingOllama, setRetryingOllama] = useState(false);
+  const chatSession = useChatSession({
+    onOllamaUnreachable: (hint) => setOllamaUnreachable({ startCommand: hint, error: null }),
+  });
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -37,6 +48,47 @@ export function ChatPage() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function checkOllama() {
+      try {
+        const status = await fetchLlmStatus();
+        if (cancelled) return;
+        if (!status.reachable) {
+          setOllamaUnreachable({
+            startCommand: status.start_command,
+            error: status.error ?? null,
+          });
+        }
+      } catch {
+        // Backend itself is down — out of scope for this AC.
+      }
+    }
+    void checkOllama();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleRetryOllama = useCallback(async () => {
+    setRetryingOllama(true);
+    try {
+      const status = await fetchLlmStatus();
+      if (status.reachable) {
+        setOllamaUnreachable(null);
+      } else {
+        setOllamaUnreachable({
+          startCommand: status.start_command,
+          error: status.error ?? null,
+        });
+      }
+    } catch {
+      // keep surface visible
+    } finally {
+      setRetryingOllama(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -107,6 +159,16 @@ export function ChatPage() {
 
   return (
     <main className="flex min-h-0 flex-1 flex-col bg-background">
+      {ollamaUnreachable ? (
+        <div className="m-4 mb-0">
+          <OllamaUnreachableScreen
+            startCommand={ollamaUnreachable.startCommand}
+            errorDetail={ollamaUnreachable.error}
+            onRetry={handleRetryOllama}
+            isRetrying={retryingOllama}
+          />
+        </div>
+      ) : null}
       {chatSession.savingUnavailable ? (
         <Alert variant="destructive" className="m-4 mb-0">
           <AlertDescription>

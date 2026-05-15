@@ -149,3 +149,29 @@ Session notes are appended here after each agent session.
 - Default chat model still `settings.ollama_chat_model` ("phi3:mini"). Persisted selection overrides per-req.
 - T4.3 (UI Ollama-down) + T4.5 (model picker UI) next. T4.5 wires `/api/settings/chat-model*` + handles `model_failed` SSE w/ `hint`=model name -> CTA back to picker.
 - Frontend Zod schemas for settings endpoints NOT added (no UI task assigned this slice). T4.5 owns Zod + client.
+
+---
+
+# 2026-05-15 - T4.3 - Agent Session 31
+
+## What was done
+- **`llmStatus` client** - `shared/api/llmStatus.ts` + Zod schema mirror `api/schemas/llm.py`. `LlmStatusApiError` on non-200. Barrel export.
+- **Widget** - `widgets/ollama-unreachable/OllamaUnreachableScreen.tsx`. shadcn `Alert` destructive + `AlertTitle` "Ollama is not reachable" + `<code>{startCommand}` block + opt `errorDetail` line + `Button` `aria-label="Retry connection"`. `aria-live="assertive"`.
+- **`useChatSession` opt callback** - `{ onOllamaUnreachable?(hint) }`. Fires in `onEvent` when `error.code === "ollama_unreachable"`, `hint ?? "ollama serve"`. Reducer untouched -> prior msgs survive (only streaming assistant flips to `error`).
+- **`ChatPage` wire** - mount `useEffect` calls `fetchLlmStatus`; `reachable:false` -> set surface state. Retry handler re-probes; reachable -> dismiss. Screen rendered ABOVE grid so `ChatPanel`+`HistorySidebar` stay mounted -> history preserved.
+- **Tests** - 3 client, 4 widget, 3 ChatPage AC (load/retry/mid-stream), 2 chatSession (cb + history preserve). 114/114 green.
+
+## Key decisions
+- **Callback over reducer field** - keeps `chatSession` UI-agnostic, page owns surface state. Matches detailed-plan option (A).
+- **Screen as overlay, not replace** - `ChatPanel` MUST stay mounted for AC-004-002-003 (history preservation). Render screen in `m-4 mb-0` block above existing grid.
+- **Test selector fix** - `findByText(/Ollama is not reachable/i)` collided w/ assistant inline error msg ("Ollama is not reachable."). Used `findByText("ollama serve")` + retry button role; unique to widget.
+- **`hint` fallback** - backend should always send hint, but `?? "ollama serve"` keeps UI safe if missing.
+- **Backend `/llm/status` failure left to silently swallow** - per detailed plan, network/backend-down opening app is out of scope for this AC.
+
+## Handover notes
+- Verify pass: `npm test` 114/114, `npm run lint`, `npm run format:check`, `npm run build`, `task up`, manual curl unreachable/reachable cycle, Playwright UI verify (subagent) both manual checks PASS.
+- **Compose gotcha** - frontend container served pre-T4.3 bundle on first `task up`. Subagent had to `docker compose ... up -d --build frontend` to rebuild before UI checks worked. Future UI agents: `--build frontend` after FE changes OR add bind-mount/rebuild-on-up to compose.
+- **Detailed plan Step 7 mid-stream manual** left unticked - covered by AC-004-002-003 vitest. Real-browser walk-through optional.
+- T4.4 next - no-folders empty state + corrupt-folder-config recovery. UI only; backend recoveryFailed signal already wired in T1.1.
+- T4.5 (model picker UI) will need Zod schemas for `/settings/chat-model*` endpoints (T4.2 left them unshipped per its handover).
+- Compose left running w/ ollama up after manual checks. `task down` if next agent needs clean slate.

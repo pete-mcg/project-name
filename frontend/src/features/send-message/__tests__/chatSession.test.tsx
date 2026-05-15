@@ -364,6 +364,66 @@ describe("useChatSession", () => {
     expect(result.current.isStreaming).toBe(false);
   });
 
+  it("invokes onOllamaUnreachable callback on error event with code ollama_unreachable", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "error",
+        payload: {
+          code: "ollama_unreachable",
+          message: "Ollama is not reachable.",
+          recoverable: true,
+          hint: "ollama serve",
+        },
+      });
+    });
+    const onOllamaUnreachable = vi.fn();
+    const { result } = renderHook(() => useChatSession({ onOllamaUnreachable }));
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(onOllamaUnreachable).toHaveBeenCalledWith("ollama serve");
+  });
+
+  it("preserves prior message history when ollama_unreachable error occurs", async () => {
+    let call = 0;
+    vi.spyOn(api, "sendChatMessage").mockImplementation(async (_request, handlers) => {
+      call += 1;
+      if (call === 1) {
+        handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+        handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      } else {
+        handlers.onEvent({
+          type: "error",
+          payload: {
+            code: "ollama_unreachable",
+            message: "Ollama is not reachable.",
+            recoverable: true,
+            hint: "ollama serve",
+          },
+        });
+      }
+    });
+    const { result } = renderHook(() => useChatSession({ onOllamaUnreachable: () => {} }));
+
+    await act(async () => {
+      await result.current.submit("First?");
+    });
+    await act(async () => {
+      await result.current.submit("Second?");
+    });
+
+    const contents = result.current.messages.map((m) => m.content);
+    expect(contents).toContain("First?");
+    expect(contents).toContain("Answer");
+    expect(contents).toContain("Second?");
+    expect(result.current.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      status: "error",
+    });
+  });
+
   it("AC-003-003-004: startNewChat keeps saving-unavailable state for in-memory chats", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
