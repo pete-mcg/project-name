@@ -113,6 +113,60 @@
 - **Out of scope:** none beyond this task.
 - **Task complete:** [ ]
 
+#### T3.5 — Detailed Plan
+- [ ] Re-read T3.2 and T3.3 outputs before coding so delete UI uses the existing `deleteConversation(id)` client, history list state in `ChatPage`, and current `HistorySidebar` composition instead of adding a new API path or backend behavior.
+- [ ] Confirm shadcn `AlertDialog` is installed before importing it. If `frontend/src/shared/ui/alert-dialog.tsx` is missing, run:
+  ```bash
+  cd frontend
+  npx shadcn@latest add @shadcn/alert-dialog
+  ```
+  Then export the new alert-dialog components from `frontend/src/shared/ui/index.ts`.
+- [ ] Add Vitest coverage first in `frontend/src/widgets/history-sidebar/ui/HistorySidebar.test.tsx` for `AC-003-004-002`: render one or more conversations, click the row delete control, verify a confirmation dialog opens, click cancel, assert the row remains and no delete callback fired.
+- [ ] Add Vitest coverage first in `frontend/src/widgets/history-sidebar/ui/HistorySidebar.test.tsx` for the confirm path: click the row delete control, confirm in the dialog, assert the sidebar calls a new `onDeleteConversation(id)` prop with the correct conversation id. Keep this component test focused on user intent and dialog behavior; API mutation belongs in `ChatPage` tests.
+- [ ] Add Vitest coverage first in `frontend/src/pages/chat/__tests__/ChatPage.test.tsx` for `AC-003-004-001`: mock `listConversations()` with at least two rows, mock `deleteConversation()` resolved, delete and confirm the first row, assert `deleteConversation("conv-1")` was called and the first row disappears while the second remains.
+- [ ] Add Vitest coverage first in `frontend/src/pages/chat/__tests__/ChatPage.test.tsx` for `AC-003-004-003`: mock `deleteConversation()` rejected with `ConversationApiError(500, "conversation_delete_failed", "Deletion failed.")`, delete and confirm a row, assert the row remains and a destructive error banner states the deletion failed. Prefer text that includes the backend failure reason when present.
+- [ ] Update `HistorySidebar` props to accept `onDeleteConversation: (id: string) => void | Promise<void>` plus optional per-row deleting state if useful, while keeping `onOpenConversation` unchanged.
+- [ ] In each history row, add a compact icon-only shadcn `Button` with `variant="ghost"` and `size="icon"` using lucide `Trash2Icon` (or the closest installed trash/delete icon). Give it an accessible name like `Delete conversation: ${conversation.title}`. Stop event propagation if the row layout makes the delete button nested near the open button.
+- [ ] Wrap the delete button in shadcn `AlertDialog`:
+  - `AlertDialogTrigger asChild` around the delete button.
+  - `AlertDialogTitle` such as `Delete conversation?`.
+  - `AlertDialogDescription` warning that the conversation will be removed from local history.
+  - `AlertDialogCancel` for cancel.
+  - `AlertDialogAction` for confirm, wired to call `onDeleteConversation(conversation.id)`.
+  Keep dialog text accessible and deterministic for tests.
+- [ ] Preserve existing sidebar behavior: history loading text, empty state, open-row buttons, selected row styling, timestamps, and per-row load errors must keep passing existing T3.3 tests.
+- [ ] In `ChatPage`, import `deleteConversation` from `@shared/api` and add state for `deleteError: string | null` and optionally `deletingConversationId: string | null`.
+- [ ] Implement `handleDeleteConversation(id)` in `ChatPage`:
+  - Clear any previous delete error before attempting delete.
+  - Await `deleteConversation(id)`.
+  - On success, remove the deleted summary from `conversations` with a functional state update.
+  - On success, remove any stale `rowErrors[id]`.
+  - If `selectedConversationId === id`, set `selectedConversationId` to `null` and call `chatSession.startNewChat()` so the deleted conversation is no longer displayed. This may call the stop endpoint if a stream is active; that is acceptable because it uses the existing new-chat behavior.
+  - On failure, keep the row in `conversations` and set `deleteError` to `Conversation could not be deleted. ${reason}` or equivalent stable copy containing `delete failed` / `deletion failed`.
+- [ ] Render `deleteError` as a shadcn destructive `Alert` in the history/sidebar column near the existing history load error banner, without replacing the save-unavailable banner owned by chat persistence.
+- [ ] Pass `handleDeleteConversation` and deleting state into `HistorySidebar`. If disabling during delete, disable only the active row's delete/open controls and keep labels testable.
+- [ ] Keep frontend FSD boundaries intact: `HistorySidebar` stays in `widgets`, page-level mutation and API calls stay in `pages/chat`, shared API schemas/client stay in `shared/api`. Do not add backend code; T3.2 already owns the endpoint.
+- [ ] Run targeted tests while developing:
+  ```bash
+  cd frontend
+  npm test -- history-sidebar
+  npm test -- ChatPage
+  ```
+- [ ] Run full frontend verification:
+  ```bash
+  cd frontend
+  npm test
+  npm run lint
+  npm run format:check
+  npm run build
+  ```
+- [ ] Run manual compose smoke from the repo root after tests pass:
+  ```bash
+  task compose-smoke
+  ```
+  Then manually create or use an existing saved conversation, open the app, delete a sidebar row, confirm it disappears, refresh, and confirm it stays gone.
+- [ ] Update this T3.5 verification checkboxes and task-complete checkbox only after tests and manual verification pass. Append a new T3.5 entry to `.task/progress/PROGRESS.md` with key decisions and any caveats for T3.6.
+
 ---
 
 ### T3.6 — E2E golden-path for history (Playwright)
