@@ -37,6 +37,134 @@
 - **Out of scope:** HTTP streaming transport (T2.2), conversation persistence (Phase 3), context windowing (T2.6 — keep history handling minimal here).
 - **Task complete:** [ ]
 
+#### T2.1 — Detailed Plan
+1. **Confirm existing retrieval shape before editing.**
+   - Read `backend/src/local_rag/application/ports/vector_store.py`, `backend/src/local_rag/infrastructure/vector/chroma_client.py`, `backend/src/local_rag/application/ports/embedder.py`, `backend/src/local_rag/infrastructure/config.py`, and `backend/src/local_rag/main.py`.
+   - Keep this task backend-only. Do not add HTTP routes, SSE events, frontend code, persistence, or conversation trimming.
+
+2. **Write unit tests first for the application use case.**
+   - Add `backend/tests/unit/application/use_cases/test_answer_question.py`.
+   - Use fakes for embedder, vector store, and LLM; do not call Chroma or Ollama in unit tests.
+   - Cover these named tests:
+     - `test_AC_002_001_001_relevant_result_returns_grounded_answer_and_citations`
+     - `test_AC_002_001_002_no_result_above_threshold_returns_refusal_without_citations`
+     - `test_AC_002_003_003_same_source_distinct_snippets_remain_distinct_citations`
+   - Fake vector results must deterministically cross/fail threshold. Use cosine-distance semantics where lower distance is better, similarity is `1.0 - distance`, and threshold comparison is `similarity >= min_similarity`.
+   - Assert query embedding text equals the user question, vector search uses configured `top_k`, the LLM prompt contains retrieved snippets, refusal path does not call the LLM, and citations preserve source filename/snippet/metadata.
+
+3. **Add answer-domain/application models.**
+   - Create `backend/src/local_rag/domain/citation.py` with frozen, slotted dataclass:
+     ```python
+     @dataclass(frozen=True, slots=True)
+     class Citation:
+         source_filename: str
+         snippet: str
+         source_path: str
+         chunk_id: str
+         ordinal: int | None
+     ```
+   - Create `backend/src/local_rag/application/use_cases/answer_question.py` with:
+     ```python
+     @dataclass(frozen=True, slots=True)
+     class ChatMessage:
+         role: Literal["user", "assistant"]
+         content: str
+
+     @dataclass(frozen=True, slots=True)
+     class AnswerQuestionResult:
+         answer_tokens_stream: Iterable[str]
+         citations: list[Citation]
+     ```
+   - Keep history handling minimal: accept `conversation_history: list[ChatMessage] | None = None`, include it verbatim in the prompt only when non-empty, and do not trim or persist it.
+
+4. **Define the LLM port in the application layer.**
+   - Add `backend/src/local_rag/application/ports/chat_model.py`.
+   - Define:
+     ```python
+     class ChatModelError(Exception):
+         ...
+
+     class ChatModelPort(Protocol):
+         def stream(self, *, prompt: str) -> Iterable[str]: ...
+     ```
+   - Do not implement the Ollama chat adapter yet unless needed by tests; this task can be completed with the port and use case. If adding the adapter, put it in `infrastructure/llm/ollama_chat_model.py` and cover it with `httpx.MockTransport` unit tests only.
+
+5. **Extend vector query data to include metadata.**
+   - Update `QueryResult` in `application/ports/vector_store.py` to include:
+     ```python
+     metadatas: list[list[dict[str, str]]]
+     ```
+   - Update `ChromaVectorStore.query(...)` to call:
+     ```python
+     collection.query(
+         query_embeddings=query_embeddings,
+         n_results=n_results,
+         include=["documents", "distances", "metadatas"],
+     )
+     ```
+   - Return `metadatas=raw.get("metadatas", [])`.
+   - Check all existing fake vector stores/tests still construct `QueryResult` correctly or never instantiate it.
+
+6. **Implement `AnswerQuestion` minimum behavior.**
+   - Constructor dependencies:
+     - `embedder: EmbedderPort`
+     - `vector_store: VectorStorePort`
+     - `chat_model: ChatModelPort`
+     - `collection_name: str`
+     - `top_k: int`
+     - `min_similarity: float`
+     - `refusal_message: str = "I cannot answer from the available documents."`
+   - Call flow:
+     1. Embed `[question]`.
+     2. Get Chroma collection by configured name.
+     3. Query vector store with one query embedding and `top_k`.
+     4. Flatten only the first query result set (`ids[0]`, `documents[0]`, `distances[0]`, `metadatas[0]`).
+     5. Convert each distance to similarity as `1.0 - distance`.
+     6. Keep rows where `similarity >= min_similarity`.
+     7. If none remain, return `AnswerQuestionResult(answer_tokens_stream=iter([refusal_message]), citations=[])`.
+     8. Build one citation per retained row, not one per source file. Use `Path(source_path).name` for `source_filename`; snippet is the document text; `ordinal` parses metadata `"ordinal"` to `int` when possible, otherwise `None`.
+     9. Build a prompt containing: grounding instruction, retrieved context blocks with citation numbers/source filenames/snippets, optional conversation history, and the question.
+     10. Return the chat model token iterable and the citations list.
+   - Keep the use case synchronous to match existing ports. T2.2 owns async/SSE adaptation.
+
+7. **Add settings for retrieval config.**
+   - In `infrastructure/config.py`, add:
+     ```python
+     retrieval_top_k: int = 4
+     retrieval_min_similarity: float = 0.3
+     ollama_chat_model: str = "phi3:mini"
+     ```
+   - Environment variable names become `LOCAL_RAG_RETRIEVAL_TOP_K`, `LOCAL_RAG_RETRIEVAL_MIN_SIMILARITY`, and `LOCAL_RAG_OLLAMA_CHAT_MODEL`.
+   - Add matching entries to `.env.example` if that file exists.
+
+8. **Write integration test against real Chroma.**
+   - Add `backend/tests/integration/test_answer_question_chroma.py`.
+   - Use `ChromaVectorStore(tmp_path / "chroma")` and seed a temp collection directly with known embeddings/documents/metadata. Do not use real Ollama.
+   - Use a stub embedder returning the exact query vector and a stub chat model that yields the assembled prompt as one token.
+   - Cover prompt assembly and citation attribution in a named test:
+     - `test_AC_002_001_001_real_chroma_retrieval_builds_prompt_and_citations`
+   - Seed at least two rows from the same file with different snippets and assert citations remain distinct if both pass threshold.
+
+9. **Wire use case into app state for T2.2 without exposing an endpoint.**
+   - In `main.py`, build `AnswerQuestion` during lifespan using existing `embedder`, `vector_store`, and settings.
+   - If an Ollama chat adapter was not added in this task, create a tiny private placeholder only if required by typing/tests is not acceptable; otherwise leave wiring until T2.2. Prefer not to add unreachable runtime paths.
+   - If wiring is added, store as `app.state.answer_question` and do not include any router.
+
+10. **Run verification.**
+    - Run:
+      ```powershell
+      uv run pytest
+      uv run ruff check src tests
+      uv run ruff format --check src tests
+      ```
+    - Do not run frontend tests unless frontend files were touched.
+    - Tick T2.1 verification boxes and task complete only after the implementation agent has passing verification.
+
+11. **Append progress notes after implementation.**
+    - Add a new section to `.task/progress/PROGRESS.md` for T2.1.
+    - Record threshold metric decision: cosine-distance style over L2-normalised embeddings, `similarity = 1.0 - distance`, lower Chroma distance means more relevant.
+    - Record any adapter/wiring choice so T2.2 can reuse it.
+
 ---
 
 ### T2.2 — Chat endpoint with SSE streaming, history pass-through, basic guardrails
