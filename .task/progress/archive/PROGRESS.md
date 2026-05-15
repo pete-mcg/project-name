@@ -356,3 +356,30 @@
 - **Plan boxes** — T1.4 ticked. T1.5+ untouched.
 
 ---
+
+# 2026-05-15 — T1.5 — Agent Session 11
+
+## What was done
+- **Run schema** — `indexing_runs` + `indexing_run_items` mig. SQLite repo persists run status, counts, item outcomes.
+- **Run domain/ports** — `IndexingRun`, `IndexingRunItem`, status/outcome enums, clock port, run repo port.
+- **LangGraph orchestration** — `RunIndexing` graph: discover → process → finalize. Discover sets total before file ingest. Process updates counts after each file.
+- **Failure cleanup** — per-run `run_id` metadata tagging. On catastrophic fail, delete `where={"run_id": run_id}` then restore pre-ingest source snapshots, so prior successful vectors survive same-ID upserts.
+- **IngestOne compat** — `run_id: str | None = None` added. `None` keeps T1.4 behaviour. Set value writes metadata.
+- **Vector store** — `delete_by_run_id`, source snapshot, restore snapshot.
+- **Tests** — unit AC coverage for unsupported, corrupt, missing folder, progress total, summary counts, empty folder, catastrophic fail, counts invariant. Integration covers real SQLite + Chroma + loaders happy path and failed-run vector cleanup.
+- **Verify** — `uv run pytest` 74/74. `uv run ruff check src tests` clean. `uv run ruff format --check src tests` clean. Compose backend build + `/health` 200 via `curl.exe`.
+
+## Key decisions
+- **Per-run tagging kept** — matches locked plan. Snapshot/restore added because fixed chunk IDs + upsert can overwrite prior run metadata before fail cleanup. AC needs previous success queryable after fail.
+- **Counts contract** — `total = supported files + walker rejected files`; folder missing not in total. `processed + skipped + failed == total` on completion.
+- **Folder errors** — missing/unreadable folder saved as `folder_missing` item with `folder_missing_or_unreadable`, run continues.
+- **Walker parse errors** — persisted as item outcome `failed`; run status still `succeeded` unless catastrophic exception escapes graph.
+- **No API/scheduler/UI** — T1.6/T1.7 own trigger lifecycle and display.
+
+## Handover notes
+- T1.6 wire `RunIndexing` into composition root. Need build `IngestOne`, `SqliteIndexingRunRepository`, `ChromaVectorStore`, `SystemClock`, `default_walker`, `FilesystemProbe`.
+- Status endpoint can read current/last run from new repo, but repo only has `get(run_id)` today. T1.6 may need `latest()` or scheduler-held current id.
+- Document count endpoint likely use Chroma distinct `source_path`; no helper exists yet.
+- `Invoke-RestMethod` first health smoke got transient closed connection while backend warming; backend logs + `curl.exe -fsS http://localhost:8000/health` returned `{"status":"ok"}`.
+
+---
