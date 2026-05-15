@@ -207,3 +207,51 @@ Session notes are appended here after each agent session.
 - **Plan boxes** — T1.3 Verification + `**Task complete:** [x]`.
 
 ---
+
+# 2026-05-15 — T1.4 — Agent Session 10
+
+## What was done
+- **Deps** — `httpx>=0.27` runtime (was dev-only). `uv sync` OK.
+- **Settings** — `ollama_base_url`/`ollama_embed_model`/`chroma_collection` add to `infrastructure/config.py`. Env `LOCAL_RAG_OLLAMA_BASE_URL`/`_EMBED_MODEL`/`_CHROMA_COLLECTION`. Defaults: `http://ollama:11434`, `all-minilm:22m`, `documents`.
+- **Domain** — `domain/chunk.py` `Chunk` frozen+slots dc `(id, source_path, ordinal, text)`. 2 unit (round-trip + frozen).
+- **App ports** — `ports/chunker.py` `ChunkerPort`. `ports/embedder.py` `EmbedderPort` + `EmbedderError(reason=...)`. Extend `ports/vector_store.py` w/ `upsert(...)` + `delete_by_source_path(...)`. `add` kept (back-compat).
+- **Infra chunker** — `infrastructure/chunking/recursive_chunker.py` `RecursiveCharacterChunker(chunk_size=800, chunk_overlap=100)`. Recursive split `["\n\n","\n",". "," ",""]` → merge w/ overlap carryover. Chunk ID = `sha256(f"{path}\x00{ord}\x00{normalised}")[:32]` where normalised = `" ".join(text.split())`.
+- **Infra embedder** — `infrastructure/embedding/ollama_embedder.py` `OllamaEmbedder(*, base_url, model, timeout_s=60, client=None)`. POST `/api/embed` `{model,input}` → resp `{embeddings:[[...]]}`. Empty `texts` → `[]` no HTTP. `httpx.HTTPError` → `EmbedderError("http_error:")`. Non-200 → `EmbedderError("status_NNN:")`. Len mismatch → `EmbedderError("invalid_response:")`. `httpx.MockTransport` DI for tests.
+- **Chroma** — `chroma_client.py` `upsert(...)` → `collection.upsert(...)`. `delete_by_source_path(...)` → `collection.delete(where={"source_path": path})`.
+- **App use case** — `application/use_cases/ingest_one.py` `IngestOne` + `IngestResult(path,status,chunks_written,reason)` + `IngestStatus{SUCCESS,SKIP,FAIL}`. Flow: suffix → SKIP(unsupported_type) | load → FAIL(parse_error) | chunk → SUCCESS 0 if empty | embed → FAIL(embed_error) | get_or_create → delete_by_source_path → upsert. Metadata `{source_path, ordinal:str}`.
+- **Tests** — `unit/domain/test_chunk.py` (2). `unit/infrastructure/chunking/test_recursive_chunker.py` (7: empty/short/long-overlap/id-stable/id-changes/id-whitespace-norm/ordinals-seq). `unit/infrastructure/embedding/test_ollama_embedder.py` (5: empty-no-http/post-body/http-err/non-200/len-mismatch). `unit/application/use_cases/test_ingest_one.py` (5: skip/parse/embed/empty/happy-path-call-order). `integration/test_ingest_one_chroma.py` (5: writes-queryable/re-ingest-no-dup/modified-replace/png-skip-no-write/corrupted-pdf-fail-no-write).
+- **Verify** — `uv run pytest` 58/58 green (was 34/34 pre-T1.4 → +24). `ruff check` clean. `ruff format` reformat 4 files → clean. No new compose svc.
+- **`.env.example`** — add `LOCAL_RAG_OLLAMA_EMBED_MODEL=all-minilm:22m` (LOCAL_RAG_OLLAMA_BASE_URL already there from T0.5).
+- **Plan boxes** — T1.4 Verification + Task complete + all 32 Detailed Plan items `[x]`. Lines 100-232 ticked via py regex.
+
+## Key decisions
+- **Chunk ID = `sha256(...)[:32]`** — plan-recommended formula. 32 hex chars = 128 bits, collision-safe. Hash input includes whitespace-normalised text → trivial reformatting no-op on upsert.
+- **Whitespace normalisation in ID hash but NOT in `Chunk.text`** — preserve original text for retrieval display; normalise only for dedupe key. Test `test_chunk_id_normalises_whitespace` lock contract.
+- **Recursive split hand-rolled (no LangChain)** — LangGraph slated T1.5, full langchain dep YAGNI for chunker alone. ~35 LOC algo, separators `["\n\n","\n",". "," ",""]` standard LC-style.
+- **`chunk_overlap >= chunk_size` raises** — ctor guard. Bad config → fail-fast not silent infinite loop.
+- **`delete_by_source_path` BEFORE upsert** — plan §7.3 step 6. Matches "updated source content replaces existing vectors". Chroma `delete(where={...})` + `upsert` not atomic — acceptable for single-writer per-run model.
+- **Metadata `ordinal: str(...)`** — Chroma metadata accepts `str|int|float|bool`. Used `str` for FE-side stable JSON parse (matches existing `metadatas: list[dict[str,str]]` port signature). T1.5 retrieval may revisit.
+- **`EmbedderError.reason` prefixed** — `http_error:`/`status_500:`/`invalid_response:` discriminator for orchestrator (T1.5) to classify failures.
+- **`status_code != 200` not `>= 400`** — Ollama only returns 200 on success per API contract. Stricter check, easier debug on 3xx redirects.
+- **`text[:200]` truncate in status err** — avoid blowing up logs on HTML 500 pages.
+- **Stub embedder = `[len(t), 0, 0]`** — integration test deterministic + 3-dim small → fast Chroma. Real Ollama emit 384-dim; not relevant to upsert semantics.
+- **No `add()` removal** — old `VectorStorePort.add` left; protocol additive. T1.5 will migrate retrieval consumer to `upsert`.
+- **No FastAPI wiring** — plan §10 explicit. Composition root untouched (`api/`, `main.py`, FE 0 change). T1.5/T1.6 will wire.
+- **Settings defaults match compose env** — no `.env.example` add needed for `BASE_URL` (T0.5 already). Added `EMBED_MODEL` per plan §11.4 (plan said "if missing, add" — was missing the `LOCAL_RAG_`-prefixed form).
+- **`pyproject.toml` move `httpx`** — was `[dependency-groups].dev`. Removed from dev (kept once in runtime, no duplicate). pytest-side import works fine via runtime dep.
+
+## Handover notes
+- **T1.5 next** — `RunIndexing` LangGraph orchestrator. Discover pass (walker → total) + Process pass (IngestOne per file → counters). Folder-level missing/unreadable handling. Partial-progress discard (staging collection OR run-id tagging) on catastrophic fail. New SQLite migration `0003_create_indexing_runs.sql` w/ `indexing_runs` + `indexing_run_items` tables.
+- **`IngestOne` ready for orchestrator** — DI ctor accepts loader map + ports. T1.5 composition: build once at app boot, reuse per file. Stateless across calls.
+- **`collection_name: str` injected, not config-read** — orchestrator passes per-run name (staging strategy) or default (`settings.chroma_collection`). Don't hardcode.
+- **Chunk ID stability prerequisite** — T1.5 staging-swap strategy needs IDs deterministic so re-ingest into new collection produce identical IDs. Confirmed by `test_chunk_id_stable_for_same_content`.
+- **`delete_by_source_path` semantics** — purges ALL chunks for that path in a single collection. If T1.5 picks staging-collection strategy, delete unneeded (fresh collection). If run-id tag strategy, replace `delete_by_source_path` w/ `delete(where={"run_id": old, "source_path": path})` — IngestOne would need a `run_id` parameter. Decide at T1.5 start, may refactor `IngestOne` signature.
+- **Removed-file cleanup OUT OF SCOPE** — plan repeats this. T1.5 may add as a separate pass (compare walker output vs distinct `source_path` in Chroma → delete missing). Do not bolt onto IngestOne.
+- **Real Ollama NEVER in tests** — `httpx.MockTransport` for embedder unit tests. Integration uses stub embedder. T1.8 Playwright = only place real Ollama runs.
+- **`IngestResult.chunks_written`** — counts chunks for THIS call. For run summary, orchestrator sums. SUCCESS w/ 0 chunks = empty file (AC-001-004-003 zero-file folder relies on this not being an error).
+- **Reason string format** — `unsupported_type: .png` | `parse_error: <loader-msg>` | `embed_error: <embedder-reason>`. Stable for T1.5 indexing_run_items.reason column.
+- **httpx now runtime dep** — FE `npm`/dockerfile unaffected. BE Dockerfile `uv sync --frozen --no-dev` picks it up auto on rebuild.
+- **3 deprec warns persist** — same as T1.3 session. Not new, leave.
+- **Plan boxes** — T1.4 row 91-94 ticked + Detailed Plan rows 101-232 ticked. T1.5+ untouched.
+
+---

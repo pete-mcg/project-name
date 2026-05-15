@@ -22,6 +22,18 @@ class VectorStorePort(Protocol):
         metadatas: list[dict[str, str]],
     ) -> None: ...
 
+    def upsert(
+        self,
+        collection: Any,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None: ...
+
+    def delete_by_source_path(self, collection: Any, *, source_path: str) -> None: ...
+
     def query(
         self,
         collection: Any,
