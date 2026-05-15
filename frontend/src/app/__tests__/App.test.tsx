@@ -7,7 +7,10 @@ describe("App", () => {
   beforeEach(() => {
     window.history.pushState(null, "", "/");
     vi.restoreAllMocks();
-    vi.spyOn(api, "listFolders").mockResolvedValue({ folders: [], recoveryFailed: false });
+    vi.spyOn(api, "listFolders").mockResolvedValue({
+      folders: [{ id: "folder-1", path: "/docs", added_at: "2026-05-15T10:00:00Z" }],
+      recoveryFailed: false,
+    });
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "getCurrentIndexingRun").mockResolvedValue(null);
     vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
@@ -15,7 +18,7 @@ describe("App", () => {
 
   it("default route renders Chat", async () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: /chat/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /chat/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
     expect(await screen.findByText(/no saved conversations/i)).toBeInTheDocument();
   });

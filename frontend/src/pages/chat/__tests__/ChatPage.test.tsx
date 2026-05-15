@@ -1,11 +1,18 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatPage } from "../ui/ChatPage";
 import * as api from "@shared/api";
 import type { ConversationDetail, ConversationSummary } from "@shared/api";
 
 describe("ChatPage", () => {
+  beforeEach(() => {
+    vi.spyOn(api, "listFolders").mockResolvedValue({
+      folders: [folder()],
+      recoveryFailed: false,
+    });
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -13,7 +20,7 @@ describe("ChatPage", () => {
   it("renders chat input and message list", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     render(<ChatPage />);
-    expect(screen.getByRole("textbox", { name: /^Question$/ })).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: /^Question$/ })).toBeInTheDocument();
     expect(screen.getByLabelText(/messages/i)).toBeInTheDocument();
     await screen.findByText(/no saved conversations/i);
   });
@@ -95,7 +102,7 @@ describe("ChatPage", () => {
     });
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Q?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "Q?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     await waitFor(() => expect(screen.getByText("Answer")).toBeInTheDocument());
@@ -119,7 +126,7 @@ describe("ChatPage", () => {
       });
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "First?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     await screen.findByText("Answer");
@@ -129,7 +136,7 @@ describe("ChatPage", () => {
     expect(screen.queryByText("Answer")).not.toBeInTheDocument();
     expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
 
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Second?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "Second?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     expect(sendSpy).toHaveBeenLastCalledWith(
@@ -153,7 +160,7 @@ describe("ChatPage", () => {
 
     render(<ChatPage />);
     expect(await screen.findByText("First saved question")).toBeInTheDocument();
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "First?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
     await screen.findByText("Answer");
     await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
@@ -185,7 +192,10 @@ describe("ChatPage", () => {
 
     render(<ChatPage />);
     await screen.findByText("No saved conversations - start a new chat");
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Fresh saved?");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: /^Question$/ }),
+      "Fresh saved?",
+    );
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     expect(await screen.findByText("Fresh saved question")).toBeInTheDocument();
@@ -203,7 +213,7 @@ describe("ChatPage", () => {
     const stopSpy = vi.spyOn(api, "stopChatMessage").mockResolvedValue();
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "First?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
     await screen.findByRole("button", { name: /stop/i });
     await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
@@ -224,7 +234,7 @@ describe("ChatPage", () => {
     });
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Q?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "Q?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i),
@@ -327,11 +337,11 @@ describe("ChatPage", () => {
     });
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "First?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
     await screen.findByText("Answer");
 
-    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Second?");
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "Second?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     expect(await screen.findByText("ollama serve")).toBeInTheDocument();
@@ -339,6 +349,52 @@ describe("ChatPage", () => {
     expect(screen.getByText("First?")).toBeInTheDocument();
     expect(screen.getByText("Answer")).toBeInTheDocument();
     expect(screen.getByText("Second?")).toBeInTheDocument();
+  });
+
+  it("AC-004-003-001: no folders shows empty state and opens Add folder dialog", async () => {
+    vi.mocked(api.listFolders).mockResolvedValueOnce({
+      folders: [],
+      recoveryFailed: false,
+    });
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+
+    render(<ChatPage />);
+
+    expect(await screen.findByText("No folders configured")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /add folder/i }));
+
+    expect(screen.getByRole("dialog", { name: /add folder/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/folder path/i)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Question$/ })).not.toBeInTheDocument();
+  });
+
+  it("AC-004-003-002: returning after last folder removal shows empty state again", async () => {
+    vi.mocked(api.listFolders).mockResolvedValueOnce({
+      folders: [],
+      recoveryFailed: false,
+    });
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+
+    render(<ChatPage />);
+
+    expect(await screen.findByRole("button", { name: /add folder/i })).toBeInTheDocument();
+    expect(screen.getByText(/add a folder before chatting/i)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Question$/ })).not.toBeInTheDocument();
+  });
+
+  it("AC-004-003-003: corrupted folder config shows recovery notice with empty state", async () => {
+    vi.mocked(api.listFolders).mockResolvedValueOnce({
+      folders: [],
+      recoveryFailed: true,
+    });
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+
+    render(<ChatPage />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /previous folder settings could not be recovered/i,
+    );
+    expect(screen.getByRole("button", { name: /add folder/i })).toBeInTheDocument();
   });
 
   it("AC-003-004-003: failed delete keeps row and shows destructive banner", async () => {
@@ -360,6 +416,14 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
   });
 });
+
+function folder() {
+  return {
+    id: "folder-1",
+    path: "/docs",
+    added_at: "2026-05-15T10:00:00Z",
+  };
+}
 
 function summaries(): ConversationSummary[] {
   return [

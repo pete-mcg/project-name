@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
+import { AddFolderDialog } from "@features/add-folder";
 import { useChatSession } from "@features/send-message";
 import {
   ConversationApiError,
   deleteConversation,
   fetchLlmStatus,
   getConversation,
+  listFolders,
   listConversations,
   type ConversationSummary,
 } from "@shared/api";
+import type { Folder } from "@entities/folder";
 import { Alert, AlertDescription } from "@shared/ui";
 import { ChatPanel } from "@widgets/chat-panel";
 import { HistorySidebar } from "@widgets/history-sidebar";
+import { NoFoldersEmptyState } from "@widgets/no-folders-empty-state";
 import { OllamaUnreachableScreen } from "@widgets/ollama-unreachable";
 
 type OllamaUnreachableState = {
@@ -31,6 +35,9 @@ export function ChatPage() {
   const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  const [folders, setFolders] = useState<Folder[] | null>(null);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
+  const [addFolderDialogOpen, setAddFolderDialogOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +52,27 @@ export function ChatPage() {
       }
     }
     void loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadFolders() {
+      try {
+        const result = await listFolders();
+        if (cancelled) return;
+        setFolders(result.folders);
+        setRecoveryFailed(result.recoveryFailed);
+      } catch {
+        if (!cancelled) {
+          setFolders([]);
+          setRecoveryFailed(true);
+        }
+      }
+    }
+    void loadFolders();
     return () => {
       cancelled = true;
     };
@@ -176,30 +204,42 @@ export function ChatPage() {
           </AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
-        <div className="flex min-h-0 flex-col">
-          {historyError ? (
-            <Alert variant="destructive" className="m-4 mb-0">
-              <AlertDescription>{historyError}</AlertDescription>
-            </Alert>
-          ) : null}
-          {deleteError ? (
-            <Alert variant="destructive" className="m-4 mb-0">
-              <AlertDescription>{deleteError}</AlertDescription>
-            </Alert>
-          ) : null}
-          <HistorySidebar
-            conversations={conversations}
-            loading={historyLoading}
-            selectedConversationId={selectedConversationId}
-            rowErrors={rowErrors}
-            deletingConversationId={deletingConversationId}
-            onOpenConversation={(id) => void openConversation(id)}
-            onDeleteConversation={(id) => void handleDeleteConversation(id)}
-          />
+      {folders === null ? null : folders.length === 0 ? (
+        <NoFoldersEmptyState
+          recoveryFailed={recoveryFailed}
+          onAddFolder={() => setAddFolderDialogOpen(true)}
+        />
+      ) : (
+        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
+          <div className="flex min-h-0 flex-col">
+            {historyError ? (
+              <Alert variant="destructive" className="m-4 mb-0">
+                <AlertDescription>{historyError}</AlertDescription>
+              </Alert>
+            ) : null}
+            {deleteError ? (
+              <Alert variant="destructive" className="m-4 mb-0">
+                <AlertDescription>{deleteError}</AlertDescription>
+              </Alert>
+            ) : null}
+            <HistorySidebar
+              conversations={conversations}
+              loading={historyLoading}
+              selectedConversationId={selectedConversationId}
+              rowErrors={rowErrors}
+              deletingConversationId={deletingConversationId}
+              onOpenConversation={(id) => void openConversation(id)}
+              onDeleteConversation={(id) => void handleDeleteConversation(id)}
+            />
+          </div>
+          <ChatPanel session={chatSession} />
         </div>
-        <ChatPanel session={chatSession} />
-      </div>
+      )}
+      <AddFolderDialog
+        open={addFolderDialogOpen}
+        onOpenChange={setAddFolderDialogOpen}
+        onAdded={(folder) => setFolders((current) => [...(current ?? []), folder])}
+      />
     </main>
   );
 }

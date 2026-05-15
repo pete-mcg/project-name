@@ -152,3 +152,27 @@ Session notes are appended here after each agent session.
 - T4.4 next - no-folders empty state + corrupt-folder-config recovery. UI only; backend recoveryFailed signal already wired in T1.1.
 - T4.5 (model picker UI) will need Zod schemas for `/settings/chat-model*` endpoints (T4.2 left them unshipped per its handover).
 - Compose left running w/ ollama up after manual checks. `task down` if next agent needs clean slate.
+
+---
+
+# 2026-05-15 - T4.4 - Agent Session 32
+
+## What was done
+- **No-folders empty widget** - shadcn `Empty` + `Alert` + `Button`. CTA opens existing `AddFolderDialog`.
+- **Chat page folder gate** - `ChatPage` calls `listFolders()` on mount. Zero folders -> setup empty state replaces history + chat grid. Add success pushes folder into state -> chat returns.
+- **Recovery notice** - `recoveryFailed:true` shows destructive status alert above empty state.
+- **Tests** - widget tests + ChatPage AC tests for first-run empty, last-folder removed return, corrupt config notice. App test default mock now has one folder.
+- **Plan boxes** - T4.4 verify + task complete ticked.
+
+## Key decisions
+- **Use `Empty` component** - shadcn rule says empty states use `Empty`, not custom card.
+- **Hide whole chat grid** - sidebar + chat panel both gone when no folders. Matches "single primary button" AC.
+- **Folder fetch null = loading** - render nothing briefly until `listFolders()` resolves. Tests now await chat controls.
+- **No PROGRESS until user asked** - task-execute rule said wait. User then asked, so note appended.
+
+## Handover notes
+- Verify pass: `npm test` 120/120, `npm run lint`, `npm run format:check`, escalated `npm run build`.
+- Manual pass: rebuilt frontend container, wiped folders -> empty state + Add folder dialog visible. Corrupt `folders.added_at` -> recovery notice + empty state visible.
+- Backend checks skipped per user after abort. `uv run ruff check .` and `uv run ruff format --check .` already passed before skip; `uv run pytest` was aborted.
+- Compose left up. DB folders table cleaned empty after manual corrupt check.
+- T4.5 trap: ChatPage/App tests need default `listFolders` mock with >=1 folder when asserting chat panel.

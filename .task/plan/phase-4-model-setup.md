@@ -101,11 +101,11 @@
   - Vitest tests for both empty-state variants.
   - Backend corruption-signal coverage already lives in T1.1's tests; do not duplicate.
 - **Verification:**
-  - [ ] Tests green
-  - [ ] Manual: wipe folders → empty state appears
-  - [ ] Manual: corrupt the DB row manually → notice appears
+- [x] Tests green
+- [x] Manual: wipe folders → empty state appears
+- [x] Manual: corrupt the DB row manually → notice appears
 - **Out of scope:** none.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T4.4 — Detailed Plan
 
@@ -126,33 +126,33 @@
 
 **Steps**
 
-- [ ] **Step 1 — Widget skeleton (failing test first).**
+- [x] **Step 1 — Widget skeleton (failing test first).**
   Write `NoFoldersEmptyState.test.tsx` with three tests:
   1. `AC-004-003-001`: renders an `Add folder` primary CTA (`role="button"`, name `/add folder/i`); clicking it invokes `onAddFolder` prop. Assert empty-state body text mentions adding a folder before chatting.
   2. `AC-004-003-003`: when `recoveryFailed` prop is `true`, renders an additional notice (`role="status"` or destructive `Alert` with text matching `/previous folder settings could not be recovered/i`).
   3. When `recoveryFailed` is `false`, that notice is **not** present.
 
-- [ ] **Step 2 — Implement `NoFoldersEmptyState`.**
+- [x] **Step 2 — Implement `NoFoldersEmptyState`.**
   Props: `{ recoveryFailed: boolean; onAddFolder: () => void }`.
   Use shadcn primitives already in `@shared/ui`: `Button` for the CTA, `Alert`/`AlertTitle`/`AlertDescription` for the recovery notice. Layout: centred card with a short heading ("No folders configured"), a one-sentence explanation, single primary `Button` that calls `onAddFolder`. Recovery notice (when `recoveryFailed`) rendered above the heading using `<Alert variant="destructive" role="status">` so AC-004-003-003 has an accessible landmark.
   No `useState`, no fetching inside the widget — parent owns data.
 
-- [ ] **Step 3 — Barrel export.**
+- [x] **Step 3 — Barrel export.**
   Add `export * from "./no-folders-empty-state";` to `widgets/index.ts`.
   Add `index.ts` re-exporting the component.
 
-- [ ] **Step 4 — Page-level test scaffolding.**
+- [x] **Step 4 — Page-level test scaffolding.**
   In `ChatPage.test.tsx`:
   - Add a top-level `beforeEach` (or per-test default) that `vi.spyOn(api, "listFolders").mockResolvedValue({ folders: [{ id: "f1", path: "/x", ... }], recoveryFailed: false });` — pick any minimal `Folder` shape matching `@entities/folder` `FolderSchema`. This keeps existing tests rendering the chat panel as before.
   - Confirm existing tests still pass conceptually before writing new ones.
 
-- [ ] **Step 5 — Failing AC tests on the page.**
+- [x] **Step 5 — Failing AC tests on the page.**
   Add three tests to `ChatPage.test.tsx`:
   1. `AC-004-003-001`: mock `listFolders` → `{ folders: [], recoveryFailed: false }`. Render. Await empty-state heading. Click the `Add folder` CTA. Assert the existing add-folder dialog opens (look for the dialog's `Folder path` label / `Add folder` dialog title — match the role/name used in `AddFolderDialog`). Assert `ChatPanel`'s question textbox is **not** in the document.
   2. `AC-004-003-002`: simulate the "last folder removed" path by mocking `listFolders` → `{ folders: [], recoveryFailed: false }` on this render (mount = "return to chat screen"). Assert the empty-state CTA is visible and the chat panel is absent. (This is functionally identical to test 1; keep both with distinct names referencing each AC id, per conventions §3.)
   3. `AC-004-003-003`: mock `listFolders` → `{ folders: [], recoveryFailed: true }`. Assert the recovery notice text is present *together with* the empty-state CTA.
 
-- [ ] **Step 6 — Wire `ChatPage`.**
+- [x] **Step 6 — Wire `ChatPage`.**
   In `ChatPage.tsx`:
   - Import `listFolders` from `@shared/api` and the new `NoFoldersEmptyState` from `@widgets/no-folders-empty-state`.
   - Add state: `const [folders, setFolders] = useState<Folder[] | null>(null);` and `const [recoveryFailed, setRecoveryFailed] = useState(false);` (null = loading).
@@ -164,7 +164,7 @@
     - While loading (`folders === null`) render nothing in the grid area (no spinner — keeps scope minimal; matches existing loading patterns elsewhere).
   - Render `<AddFolderDialog open={addFolderDialogOpen} onOpenChange={setAddFolderDialogOpen} onAdded={(f) => { setFolders((prev) => [...(prev ?? []), f]); }} />` at the bottom of the main `<main>` element so it overlays correctly. Adding a folder flips `folders.length > 0` → empty state hides → chat panel restored.
 
-- [ ] **Step 7 — Verify all suites green.**
+- [x] **Step 7 — Verify all suites green.**
   Run:
   - `npm test` — full vitest suite (expect new AC tests + widget tests + prior 114 still green).
   - `npm run lint`.
@@ -172,12 +172,12 @@
   - `npm run build`.
   If sandbox blocks `npm run build` with the same Vite/esbuild `Access is denied` flagged in prior progress notes, escalate exactly like prior sessions; do not work around.
 
-- [ ] **Step 8 — Manual checks (verification block).**
+- [x] **Step 8 — Manual checks (verification block).**
   - `task up`; wipe folders (DELETE each via UI or fresh SQLite) → chat screen shows empty state with the CTA.
   - Manually corrupt the `folders` table row (e.g. set `path` to `NULL` so the row fails Pydantic validation per T1.1's recovery-failed signal) → reload → empty state + recovery notice visible.
   - Tick the three verification checkboxes in the task header on success.
 
-- [ ] **Step 9 — Progress note.**
+- [x] **Step 9 — Progress note.**
   Append a caveman-style session note under `.task/progress/PROGRESS.md` per the template at the top of that file. Flag: existing tests need a default `listFolders` mock (subtle regression trap for next agent).
 
 **Edge cases / things to avoid**
