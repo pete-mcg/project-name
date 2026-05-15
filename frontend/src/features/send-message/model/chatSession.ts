@@ -28,7 +28,8 @@ type StreamAction =
   | SubmitAction
   | { type: "stream-event"; event: ChatStreamEvent }
   | { type: "request-failed"; assistantMessageId: string; message: string }
-  | { type: "load-conversation"; conversationId: string; messages: ChatMessage[] };
+  | { type: "load-conversation"; conversationId: string; messages: ChatMessage[] }
+  | { type: "start-new-chat" };
 
 function replaceActiveAssistant(
   state: ChatSessionState,
@@ -74,6 +75,15 @@ export function chatSessionReducer(
       messages: action.messages,
       activeMessageId: null,
       conversationId: action.conversationId,
+      savingUnavailable: state.savingUnavailable,
+    };
+  }
+
+  if (action.type === "start-new-chat") {
+    return {
+      messages: [],
+      activeMessageId: null,
+      conversationId: null,
       savingUnavailable: state.savingUnavailable,
     };
   }
@@ -234,6 +244,15 @@ export function useChatSession() {
     await stopChatMessage(state.activeMessageId);
   }, [state.activeMessageId]);
 
+  const startNewChat = useCallback(async () => {
+    const messageIdToStop = state.activeMessageId;
+    if (messageIdToStop) {
+      await stopChatMessage(messageIdToStop);
+    }
+    setState((current) => chatSessionReducer(current, { type: "start-new-chat" }));
+    setInput("");
+  }, [state.activeMessageId]);
+
   return {
     messages: state.messages,
     input,
@@ -245,5 +264,6 @@ export function useChatSession() {
     loadConversation,
     submit,
     stop,
+    startNewChat,
   };
 }

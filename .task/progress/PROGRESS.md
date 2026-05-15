@@ -155,3 +155,26 @@ Session notes are appended here after each agent session.
 - Verify passed: `npm test` 90/90, `npm run lint`, `npm run format:check`, `npm run build` (build needed escalation due esbuild sandbox access denied).
 - Manual compose passed after rebuild: initial `task up` used stale image and `/conversations` 404; `docker compose -f docker/docker-compose.yml up -d --build` fixed. `/api/health` ok, `/api/conversations` showed saved alpha conv, detail endpoint returned user/assistant/citation, `/chat` returned 200. `task down` passed with escalation.
 - T3.4 next can use `chatSession.conversationId`, `loadConversation`, and save-unavailable flag. It must add reset/new-chat semantics itself.
+
+---
+
+# 2026-05-15 - T3.4 - Agent Session 26
+
+## What was done
+- **New chat hook** - `startNewChat` add. Clears msgs/input/conv id/active id. Next req history = `[]`.
+- **Active stream reset** - `activeMessageId` exists -> call `stopChatMessage(activeMessageId)` before reset. Prior partial stays backend-owned.
+- **Save warning carry** - `savingUnavailable` survives reset. In-memory new chat keeps banner.
+- **Header action** - shadcn `Button` `New chat` add beside Stop. Always visible. No delete UI.
+- **Tests** - hook + page AC tests for reset, history preserve, stream stop, save-unavailable banner.
+- **Plan boxes** - T3.4 verification + task complete ticked.
+
+## Key decisions
+- **Reset local only** - no history list mutation. Saved prior conv remains sidebar/server-owned.
+- **Stop before clear** - preserves T2.3/T3.1 partial-save path; UI triggers stop then blank view.
+- **Banner sticky** - storage outage = app/session state, not per-chat state.
+- **No T3.5 bleed** - no delete controls/dialog.
+
+## Handover notes
+- Verify passed: `npm test` 97/97, `npm run lint`, `npm run format:check`, `npm run build`.
+- Build first failed in sandbox: Vite/esbuild `Access is denied` resolving `vite.config.ts`; escalated run passed.
+- Page tests use `getByRole("textbox", { name: /^Question$/ })`; sidebar rows contain "question", so broad label regex can collide.

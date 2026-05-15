@@ -293,4 +293,98 @@ describe("useChatSession", () => {
     expect(result.current.savingUnavailable).toBe(true);
     expect(result.current.messages.at(-1)).toMatchObject({ content: "Answer", status: "complete" });
   });
+
+  it("AC-003-003-001: startNewChat opens a fresh empty conversation with no prior context", async () => {
+    const sendSpy = vi
+      .spyOn(api, "sendChatMessage")
+      .mockImplementation(async (_request, handlers) => {
+        handlers.onEvent({
+          type: "token",
+          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        });
+        handlers.onEvent({
+          type: "done",
+          payload: { message_id: "assistant-1", status: "complete" },
+        });
+      });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("First?");
+    });
+    act(() => result.current.setInput("draft"));
+    await act(async () => {
+      await result.current.startNewChat();
+    });
+
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.conversationId).toBeNull();
+    expect(result.current.input).toBe("");
+    expect(result.current.isStreaming).toBe(false);
+
+    await act(async () => {
+      await result.current.submit("Second?");
+    });
+
+    expect(sendSpy).toHaveBeenLastCalledWith(
+      {
+        conversation_id: null,
+        question: "Second?",
+        history: [],
+      },
+      expect.any(Object),
+    );
+  });
+
+  it("AC-003-003-003: startNewChat stops an active stream and clears the current view", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "assistant-1", token: "Partial", conversation_id: "conv-1" },
+      });
+      await new Promise(() => {});
+    });
+    const stopSpy = vi.spyOn(api, "stopChatMessage").mockResolvedValue();
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      void result.current.submit("First?");
+    });
+    await waitFor(() => expect(result.current.isStreaming).toBe(true));
+    await waitFor(() => expect(result.current.activeMessageId).toBe("assistant-1"));
+    await act(async () => {
+      await result.current.startNewChat();
+    });
+
+    expect(stopSpy).toHaveBeenCalledOnce();
+    expect(stopSpy).toHaveBeenCalledWith("assistant-1");
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.conversationId).toBeNull();
+    expect(result.current.activeMessageId).toBeNull();
+    expect(result.current.isStreaming).toBe(false);
+  });
+
+  it("AC-003-003-004: startNewChat keeps saving-unavailable state for in-memory chats", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "warning",
+        payload: { code: "saving_unavailable", message: "Saving unavailable." },
+      });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+    expect(result.current.savingUnavailable).toBe(true);
+    await act(async () => {
+      await result.current.startNewChat();
+    });
+
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.conversationId).toBeNull();
+    expect(result.current.savingUnavailable).toBe(true);
+  });
 });

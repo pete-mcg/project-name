@@ -155,7 +155,7 @@ function ChatInputBar({
 }
 
 function ChatPanelContent({ session }: { session: ChatPanelSession }) {
-  const { messages, input, setInput, isStreaming, submit, stop } = session;
+  const { messages, input, setInput, isStreaming, submit, stop, startNewChat } = session;
 
   return (
     <main className="flex min-h-0 w-full flex-1 flex-col gap-4 p-4">
@@ -164,7 +164,12 @@ function ChatPanelContent({ session }: { session: ChatPanelSession }) {
           <h1 className="text-2xl font-semibold">Chat</h1>
           <p className="text-sm text-muted-foreground">Local answers from indexed documents.</p>
         </div>
-        <StopGenerationButton visible={isStreaming} onStop={() => void stop()} />
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => void startNewChat()}>
+            New chat
+          </Button>
+          <StopGenerationButton visible={isStreaming} onStop={() => void stop()} />
+        </div>
       </header>
       <MessageList messages={messages} />
       <ChatInputBar input={input} setInput={setInput} isStreaming={isStreaming} onSubmit={submit} />

@@ -13,7 +13,7 @@ describe("ChatPage", () => {
   it("renders chat input and message list", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     render(<ChatPage />);
-    expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /^Question$/ })).toBeInTheDocument();
     expect(screen.getByLabelText(/messages/i)).toBeInTheDocument();
     await screen.findByText(/no saved conversations/i);
   });
@@ -95,12 +95,116 @@ describe("ChatPage", () => {
     });
 
     render(<ChatPage />);
-    await userEvent.type(screen.getByLabelText(/question/i), "Q?");
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Q?");
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     await waitFor(() => expect(screen.getByText("Answer")).toBeInTheDocument());
     expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i);
     expect(screen.getByRole("alert")).toHaveTextContent(/current session will not persist/i);
+  });
+
+  it("AC-003-003-001: New chat opens an empty chat without prior context", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    const sendSpy = vi
+      .spyOn(api, "sendChatMessage")
+      .mockImplementation(async (_request, handlers) => {
+        handlers.onEvent({
+          type: "token",
+          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        });
+        handlers.onEvent({
+          type: "done",
+          payload: { message_id: "assistant-1", status: "complete" },
+        });
+      });
+
+    render(<ChatPage />);
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    await screen.findByText("Answer");
+    await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
+
+    expect(screen.queryByText("First?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Answer")).not.toBeInTheDocument();
+    expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Second?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    expect(sendSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ conversation_id: null, history: [], question: "Second?" }),
+      expect.any(Object),
+    );
+  });
+
+  it("AC-003-003-002: New chat preserves a saved prior conversation in history", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+      });
+      handlers.onEvent({
+        type: "done",
+        payload: { message_id: "assistant-1", status: "complete" },
+      });
+    });
+
+    render(<ChatPage />);
+    expect(await screen.findByText("First saved question")).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await screen.findByText("Answer");
+    await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
+
+    expect(screen.getByText("First saved question")).toBeInTheDocument();
+    expect(screen.getByText("Second saved question")).toBeInTheDocument();
+  });
+
+  it("AC-003-003-003: New chat stops active streaming before opening an empty chat", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "token",
+        payload: { message_id: "assistant-1", token: "Partial", conversation_id: "conv-1" },
+      });
+      await new Promise(() => {});
+    });
+    const stopSpy = vi.spyOn(api, "stopChatMessage").mockResolvedValue();
+
+    render(<ChatPage />);
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "First?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await screen.findByRole("button", { name: /stop/i });
+    await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
+
+    expect(stopSpy).toHaveBeenCalledWith("assistant-1");
+    expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
+  });
+
+  it("AC-003-003-004: New chat keeps save-unavailable banner", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "warning",
+        payload: { code: "saving_unavailable", message: "Saving unavailable." },
+      });
+      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+    });
+
+    render(<ChatPage />);
+    await userEvent.type(screen.getByRole("textbox", { name: /^Question$/ }), "Q?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /new chat/i }));
+
+    expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/saving is unavailable/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/will not persist/i);
   });
 });
 

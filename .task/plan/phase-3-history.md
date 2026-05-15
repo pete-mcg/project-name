@@ -85,9 +85,9 @@
 - **TDD notes:**
   - Vitest tests covering each AC by driving the app with a mocked API client + SSE source.
 - **Verification:**
-  - [ ] `npm test` green
+  - [x] `npm test` green
 - **Out of scope:** delete (T3.5).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T3.4 — Detailed Plan
 1. **Add failing hook-level tests for new-chat state reset in `frontend/src/features/send-message/__tests__/chatSession.test.tsx`.**
