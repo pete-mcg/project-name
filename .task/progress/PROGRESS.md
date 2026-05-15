@@ -202,6 +202,6 @@ Session notes are appended here after each agent session.
 - **Compose smoke** — `docker compose -f docker/docker-compose.yml up -d --build backend frontend` from repo root. First boot slow if Ollama vol cold (T0.5 caveat). After T1.2 `up`, prior `/docs/sample` row from T1.1 still in `app-data` vol — not pollution, expected persistence.
 - **Vite proxy `/api → :8000`** — works in compose (`VITE_PROXY_TARGET=http://backend:8000`) and local dev. FE tests do not hit proxy (mock fetch via `vi.stubGlobal`).
 - **No BE change** — T1.1 endpoints + schemas + migrations untouched.
-- **Plan boxes** — T1.2 Verification + Detailed Plan + `**Task complete:** [x]` all tick. T1.3+ untouched.
+- **Plan boxes** — T1.2 Verification + `**Task complete:** [x]` all tick. T1.3+ untouched.
 
 ---
