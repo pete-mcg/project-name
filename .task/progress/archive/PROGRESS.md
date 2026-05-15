@@ -230,3 +230,42 @@
 - **Mig additive** — `0001_` + `0002_`. Yoyo pick new mig auto; old DB not invalid.
 
 ---
+
+# 2026-05-15 — T1.2 — Agent Session 8
+
+## What was done
+- **shadcn primitives** — `npx shadcn@latest add dialog input label alert --yes` → `src/shared/ui/`. Barrel `src/shared/ui/index.ts` re-export all 4.
+- **`entities/folder/`** — `model/folder.ts` Zod `FolderSchema {id,path,added_at}` + `Folder` type. Barrel + `entities/index.ts` real export.
+- **`shared/api/folders.ts`** — `listFolders`/`addFolder`/`removeFolder` + `FolderApiError {status,detail}` + `ListFoldersResponseSchema` (camelCase `recoveryFailed`). `readDetail` parse `{detail}` body fallback statusText. Extend `shared/api/index.ts`.
+- **`features/add-folder/AddFolderDialog`** — controlled `open`/`onOpenChange` + `onAdded(folder)`. shadcn Dialog+Description+Input+Label+Button+Alert. Submit guard `trim().length>0`. Catch `FolderApiError` → render destructive Alert `role="alert"`; success → reset + close.
+- **`features/list-folders/FolderList`** — props `folders` + `onRemoved`. Empty → "No folders configured." `<ul>/<li>` row + ghost Button `aria-label="Remove folder {path}"`. 404 swallow → still `onRemoved`. Non-404 → `console.error`.
+- **`pages/settings/SettingsPage`** — `useEffect` mount fetch `listFolders`, hold `folders`/`recoveryFailed`/`loadError`/`dialogOpen`. "Add folder" Button opens dialog. `recoveryFailed` → `role="status"` notice. Compose AddFolderDialog + FolderList. Local state mutate on add/remove (no refetch).
+- **`pages/index.ts`** — add `SettingsPage` export.
+- **`app/App.tsx`** — `useState<"home"|"settings">` + tiny `<nav>` 2 ghost buttons; default home.
+- **Tests** — 20/20 green. AC-tagged: `AC-001-001-001`/`-002`/`-003` (Add+Settings), `AC-004-003-003` (Settings).
+- **Verify** — `npm test` 5 files 20 tests pass. `tsc -b` clean. `oxlint` 3 pre-existing `export {}` warns (no T1.2 regress). `oxfmt` clean.
+- **Smoke compose** — `up -d --build backend frontend`. Via `:5173/api/...`: add `/docs` 201, dup 409 w/ detail, `/does/not/exist` 400 w/ detail, delete 204, restart-backend persists. Tore stack down.
+- **Plan boxes** — T1.2 Verification + Task complete + all Detailed Plan steps `[x]`.
+
+## Key decisions
+- **shadcn one-shot 4-primitive add** — single `npx shadcn add dialog input label alert --yes`. Faster + atomic vs 4 calls. Plan §1 endorse.
+- **Controlled `open`/`onOpenChange` Dialog** — parent owns visibility. Easier to test (render w/ `open={true}` skips Trigger interaction) + decouples dialog state from feature internals.
+- **`DialogDescription` added for a11y** — Radix warn "Missing Description or aria-describedby". Cheap fix, silences warn, test count unchanged.
+- **`recoveryFailed` notice in SettingsPage (not FolderList)** — separation: FolderList = render concern; recovery signal = orchestration/page concern. Matches plan Step 6 spec.
+- **404-on-remove swallow → still `onRemoved`** — concurrent-remove race: server already gone = idempotent UI behaviour. Plan spec.
+- **No `react-router-dom`** — plan YAGNI. `useState<"home"|"settings">` switch. Phase 2+ may revisit.
+- **Test mocks via `vi.spyOn(api, "fn")`, not `vi.mock`** — works because `shared/api/index.ts` re-exports named fns + `FolderApiError` class. Simpler than `vi.mock` async-orig dance, preserves `instanceof FolderApiError` checks.
+- **TS strictness fixes** — `out.folders[0]?.path` (noUncheckedIndexedAccess); drop unused `waitFor` import in SettingsPage test.
+- **PowerShell mojibake hazard** — `Get-Content`/`Set-Content` on UTF-8 md w/o `-Encoding utf8` on **read** = em-dash → `â€"` corruption. Reverted via `git checkout` then used `python -c` w/ explicit `encoding='utf-8'` for in-place tick. **Avoid PS for UTF-8 markdown edits**; use Edit tool or python.
+
+## Handover notes
+- **T1.3 next** — Document loaders for PDF/TXT/MD/DOCX. Pure BE, no FE touch. Loader port + 4 infra impls + filesystem walker. Pick FOSS offline libs per type (e.g. `pypdf`, builtin, `markdown-it-py`, `python-docx`).
+- **Fixtures dir** — `backend/tests/fixtures/` needs small valid files per type + 1 corrupted PDF (truncated) + 1 unsupported (`.png`/`.zip`).
+- **FE contract frozen** — `Folder {id,path,added_at}` + `FolderApiError {status,detail}` + `ListFoldersResponse {folders,recoveryFailed}` exported from `@shared/api`. T1.7 indexing UI can import + extend; do not rename.
+- **Pre-existing oxlint warns** — 3 `unicorn(require-module-specifiers): Empty export specifier` on `src/shared/index.ts`/`src/widgets/index.ts` + 1 more. Will vanish when widgets/shared get real exports in later phases.
+- **Compose smoke** — `docker compose -f docker/docker-compose.yml up -d --build backend frontend` from repo root. First boot slow if Ollama vol cold (T0.5 caveat). After T1.2 `up`, prior `/docs/sample` row from T1.1 still in `app-data` vol — not pollution, expected persistence.
+- **Vite proxy `/api → :8000`** — works in compose (`VITE_PROXY_TARGET=http://backend:8000`) and local dev. FE tests do not hit proxy (mock fetch via `vi.stubGlobal`).
+- **No BE change** — T1.1 endpoints + schemas + migrations untouched.
+- **Plan boxes** — T1.2 Verification + `**Task complete:** [x]` all tick. T1.3+ untouched.
+
+---
