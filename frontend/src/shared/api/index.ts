@@ -8,3 +8,14 @@ export {
   ListFoldersResponseSchema,
 } from "./folders";
 export type { ListFoldersResponse } from "./folders";
+export {
+  getCurrentIndexingRun,
+  getDocumentCount,
+  startIndexingRun,
+  IndexingApiError,
+  IndexingAlreadyRunningError,
+  IndexingRunStatusSchema,
+  AlreadyRunningResponseSchema,
+  DocumentCountResponseSchema,
+} from "./indexing";
+export type { IndexingRunStatus, AlreadyRunningResponse, DocumentCountResponse } from "./indexing";

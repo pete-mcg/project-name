@@ -182,10 +182,10 @@
   - Vitest tests covering the four AC-001-004 cases by feeding the widget mocked status payloads.
   - Vitest tests for the re-index feature covering idle-click and in-progress-click behaviours.
 - **Verification:**
-  - [ ] `npm test` green
-  - [ ] Manual smoke against compose
+  - [x] `npm test` green
+  - [x] Manual smoke against compose
 - **Out of scope:** chat (Phase 2).
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.7 — Detailed Plan
 

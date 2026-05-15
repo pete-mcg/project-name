@@ -1,0 +1,101 @@
+import { act, render, screen } from "@testing-library/react";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { IndexingStatus } from "./IndexingStatus";
+import * as api from "@shared/api";
+
+vi.mock("@shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof api>()),
+  getCurrentIndexingRun: vi.fn(),
+  getDocumentCount: vi.fn(),
+}));
+
+const run = (overrides: Partial<api.IndexingRunStatus>): api.IndexingRunStatus => ({
+  id: "run-1",
+  status: "running",
+  total: 5,
+  processed: 2,
+  skipped: 0,
+  failed: 0,
+  started_at: "2026-05-15T10:00:00Z",
+  finished_at: null,
+  error_reason: null,
+  ...overrides,
+});
+
+describe("IndexingStatus", () => {
+  beforeEach(() => {
+    vi.mocked(api.getDocumentCount).mockResolvedValue({ count: 0 });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("AC-001-004-001: running state shows processed / total and progress value", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(run({ processed: 2, total: 5 }));
+    render(<IndexingStatus />);
+    expect(await screen.findByText("2 / 5")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
+  });
+
+  it("AC-001-004-002: succeeded state shows indexed, skipped, and document count", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
+      run({ status: "succeeded", processed: 4, total: 5, skipped: 1 }),
+    );
+    vi.mocked(api.getDocumentCount).mockResolvedValue({ count: 4 });
+    render(<IndexingStatus />);
+    expect(await screen.findByText(/Indexed files/i)).toHaveTextContent("4");
+    expect(screen.getByText(/Skipped files/i)).toHaveTextContent("1");
+    expect(screen.getByText(/Queryable documents/i)).toHaveTextContent("4");
+  });
+
+  it("AC-001-004-003: zero-file success renders distinct empty state without error", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
+      run({ status: "succeeded", processed: 0, total: 0, skipped: 0 }),
+    );
+    vi.mocked(api.getDocumentCount).mockResolvedValue({ count: 0 });
+    render(<IndexingStatus />);
+    expect(await screen.findByText(/No supported files found yet\./i)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("AC-001-004-004: failed state renders destructive error with retry guidance", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
+      run({ status: "failed", error_reason: "disk full" }),
+    );
+    render(<IndexingStatus />);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/disk full/i);
+    expect(alert).toHaveTextContent(/Partial progress was discarded/i);
+  });
+
+  it("running state polls at the documented interval", async () => {
+    vi.useFakeTimers();
+    vi.mocked(api.getCurrentIndexingRun)
+      .mockResolvedValueOnce(run({ processed: 1, total: 2 }))
+      .mockResolvedValueOnce(run({ processed: 2, total: 2 }));
+    render(<IndexingStatus pollIntervalMs={2000} />);
+    await act(async () => {});
+    expect(screen.getByText("1 / 2")).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+    expect(api.getCurrentIndexingRun).toHaveBeenCalledTimes(2);
+  });
+
+  it("terminal state stops polling", async () => {
+    vi.useFakeTimers();
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
+      run({ status: "succeeded", processed: 1, total: 1 }),
+    );
+    render(<IndexingStatus pollIntervalMs={2000} />);
+    await act(async () => {});
+    expect(screen.getByText(/Indexed files/i)).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    expect(api.getCurrentIndexingRun).toHaveBeenCalledTimes(1);
+  });
+});

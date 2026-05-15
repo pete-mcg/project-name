@@ -4,12 +4,15 @@ import { listFolders } from "@shared/api";
 import type { Folder } from "@entities/folder";
 import { AddFolderDialog } from "@features/add-folder";
 import { FolderList } from "@features/list-folders";
+import { ReindexButton } from "@features/reindex";
+import { IndexingStatus } from "@widgets/indexing-status";
 
 export function SettingsPage() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [recoveryFailed, setRecoveryFailed] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [indexingRefreshKey, setIndexingRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +58,17 @@ export function SettingsPage() {
         folders={folders}
         onRemoved={(id) => setFolders((prev) => prev.filter((f) => f.id !== id))}
       />
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-semibold">Indexing</h2>
+          <ReindexButton
+            onRunStarted={() => setIndexingRefreshKey((prev) => prev + 1)}
+            onRunAlreadyRunning={() => setIndexingRefreshKey((prev) => prev + 1)}
+          />
+        </div>
+        <IndexingStatus refreshKey={indexingRefreshKey} />
+      </section>
 
       <AddFolderDialog
         open={dialogOpen}
