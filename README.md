@@ -13,12 +13,14 @@ A minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. Priv
 
 ```bash
 cp .env.example .env
-docker compose -f docker/docker-compose.yml up -d
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-Open <http://localhost:5173> — the home page should show "Backend: ok".
+Open <http://localhost:5173> — the app opens directly into the chat view, with a top nav for **Chat** and **Settings**.
 
 > **First run pulls model weights (~2-3 GB) and takes several minutes.** Subsequent runs are fast.
+
+> **Pulling new changes?** The frontend bundle is baked into its Docker image, so re-run with `--build` (or `docker compose -f docker/docker-compose.yml build frontend`) after updating the repo — otherwise you'll see the previously-built UI.
 
 ### User document folders
 
