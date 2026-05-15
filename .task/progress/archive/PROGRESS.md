@@ -552,3 +552,28 @@
 - T2.4 can call stop endpoint from UI; backend contract is ready.
 
 ---
+
+# 2026-05-15 - T2.4 - Agent Session 19
+
+## What was done
+- **Chat stream client** - frontend `shared/api/chat.ts` now parses POST SSE chunks, validates `token` / `citation` / `warning` / `error` / `done`, maps HTTP errors to `ChatApiError`, calls stop endpoint.
+- **Message entity + session state** - `entities/message` added; `useChatSession` appends user msg, streams assistant tokens in-place, keeps partial on error/stop, blocks concurrent sends, sends in-memory history.
+- **Stop UI** - `StopGenerationButton` added with shadcn `Button` + lucide `Square`; visible only during streaming.
+- **Chat page/widget** - default route now Chat. `ChatPanel` has msg list, textarea input, disabled empty send, inline empty prompt, inline stream error.
+- **Tests** - API parser, hook, stop btn, chat panel, chat page, app route tests added/updated.
+
+## Key decisions
+- **POST stream, no EventSource** - endpoint needs JSON body, so client reads `Response.body` with reader + `TextDecoder`; parser handles split SSE frames.
+- **First empty token = backend msg id** - UI swaps local assistant id to backend `message_id`; stop uses active id.
+- **Citations ignored by UI for now** - parser validates/preserves event shape, but panel renders no citation UI. T2.5 owns citations.
+- **Stop is cooperative** - button only calls stop endpoint; partial text stays until backend emits `done: stopped`.
+- **Manual smoke not complete** - no local app/backend available on `localhost:5173` / `8000`; T2.4 task complete left unchecked.
+
+## Handover notes
+- Verify passed: `npm test` 60/60, `npm run lint`, `npm run format:check`, escalated `npm run build`, `uv run pytest` 116/116, `uv run ruff check src tests`, `uv run ruff format --check src tests`.
+- Manual smoke passed against Vite dev server on `127.0.0.1:4173` with Playwright browser + mocked POST SSE stream: empty send disabled, token `Alpha` rendered, Stop visible, stop endpoint called, partial text preserved, `Stopped` rendered.
+- T2.4 plan manual smoke + task complete now ticked.
+- Build/dev server needed escalation because sandbox blocked Vite config read, same known issue from prior sessions.
+- `git status` still blocked by dubious ownership. Configure safe.directory before commit if needed.
+
+---
