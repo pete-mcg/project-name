@@ -297,6 +297,26 @@ def test_AC_001_004_004_catastrophic_failure_discards_partial_progress() -> None
     assert any(event == ("mark_failed", "disk full") for event in repo.events)
 
 
+def test_run_id_kwarg_is_used_when_provided() -> None:
+    run_repo = FakeRunRepo()
+    uc = RunIndexing(
+        folder_repository=FakeFolderRepo([_folder("/docs")]),
+        filesystem_probe=FakeProbe({}),
+        walker=FakeWalker({"/docs": WalkResult(supported_files=(), skipped=())}),
+        ingest_one=FakeIngestOne({}),
+        run_repository=run_repo,
+        vector_store=FakeVectorStore(),
+        collection_name="documents",
+        clock=FakeClock(),
+        id_factory=lambda: "factory-run",
+    )
+
+    run = uc(run_id="provided-run")
+
+    assert run.id == "provided-run"
+    assert "factory-run" not in run_repo.runs
+
+
 @pytest.mark.parametrize(
     ("supported", "skipped_files", "ingest_results"),
     [

@@ -77,6 +77,17 @@ class ChromaVectorStore:
             metadatas=snapshot.metadatas,
         )
 
+    def count_distinct_source_paths(self, collection: Any) -> int:
+        raw = collection.get(include=["metadatas"])
+        metadatas = raw.get("metadatas", [])
+        return len(
+            {
+                metadata["source_path"]
+                for metadata in metadatas
+                if metadata and metadata.get("source_path")
+            }
+        )
+
     def query(
         self,
         collection: Any,

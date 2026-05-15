@@ -110,6 +110,28 @@ class SqliteIndexingRunRepository:
             conn.close()
         if row is None:
             return None
+        return self._map_row(row)
+
+    def latest(self) -> IndexingRun | None:
+        conn = self._connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT id, started_at, finished_at, status, total, processed,
+                       skipped, failed, error_reason
+                FROM indexing_runs
+                ORDER BY started_at DESC, rowid DESC
+                LIMIT 1
+                """
+            ).fetchone()
+        finally:
+            conn.close()
+        if row is None:
+            return None
+        return self._map_row(row)
+
+    @staticmethod
+    def _map_row(row: sqlite3.Row) -> IndexingRun:
         return IndexingRun(
             id=row["id"],
             started_at=datetime.fromisoformat(row["started_at"]),

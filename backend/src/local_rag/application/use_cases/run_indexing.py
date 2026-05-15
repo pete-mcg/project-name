@@ -52,8 +52,8 @@ class RunIndexing:
         self._id_factory = id_factory
         self._snapshots: list[SourceSnapshot] = []
 
-    def __call__(self) -> IndexingRun:
-        run_id = self._id_factory()
+    def __call__(self, *, run_id: str | None = None) -> IndexingRun:
+        run_id = run_id or self._id_factory()
         self._snapshots = []
         self._run_repository.create(
             run=IndexingRun(

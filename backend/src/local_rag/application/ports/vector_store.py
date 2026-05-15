@@ -48,6 +48,8 @@ class VectorStorePort(Protocol):
 
     def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None: ...
 
+    def count_distinct_source_paths(self, collection: Any) -> int: ...
+
     def query(
         self,
         collection: Any,

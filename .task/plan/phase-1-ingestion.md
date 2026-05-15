@@ -151,11 +151,11 @@
   - Unit tests for the scheduler's lock behaviour.
   - Integration tests: startup-with-folder triggers a run; double-POST returns the 409-style response; status endpoint reports counts; document-count endpoint reflects ingested files after a successful run.
 - **Verification:**
-  - [ ] API tests green
-  - [ ] Manual smoke: start backend with a folder configured → status endpoint reports the run
-  - [ ] Document-count endpoint returns a non-zero value once the run completes
+  - [x] API tests green
+  - [x] Manual smoke: start backend with a folder configured → status endpoint reports the run
+  - [x] Document-count endpoint returns a non-zero value once the run completes
 - **Out of scope:** UI, progress visualisation.
-- **Task complete:** [ ]
+- **Task complete:** [x]
 
 #### T1.6 — Detailed Plan
 
@@ -163,22 +163,22 @@ Goal: wire `RunIndexing` (T1.5) into the API surface via an `IndexingScheduler` 
 
 Layering recap: domain untouched. Add one app service + one repo method. Add one vector-store method. Add API schemas + router. Wire in `main.py` lifespan + `api/deps.py`.
 
-##### Step 1 — Extend `IndexingRunRepositoryPort` with `latest()` [ ]
+##### Step 1 — Extend `IndexingRunRepositoryPort` with `latest()` [x]
 - Edit `backend/src/local_rag/application/ports/indexing_run_repository.py`.
 - Add: `def latest(self) -> IndexingRun | None: ...` (most-recent by `started_at DESC, rowid DESC`).
 - Why: scheduler must return last-completed run status when idle (AC-001-003-001 "indexed-document count is shown" after startup run finishes).
 
-##### Step 2 — Implement `latest()` on sqlite repo [ ]
+##### Step 2 — Implement `latest()` on sqlite repo [x]
 - Edit `backend/src/local_rag/infrastructure/repositories/sqlite_indexing_run_repository.py`.
 - `SELECT ... FROM indexing_runs ORDER BY started_at DESC, rowid DESC LIMIT 1`. Return same dataclass mapping as `get`.
 - TDD: add unit-ish integration test in `backend/tests/integration/test_sqlite_indexing_run_repository.py` (new file) — none exists today; add minimal coverage: `latest() is None` on empty; `latest()` returns newest after two inserts. Use real temp sqlite + `run_migrations`.
 
-##### Step 3 — Add `count_distinct_source_paths` to `VectorStorePort` + Chroma impl [ ]
+##### Step 3 — Add `count_distinct_source_paths` to `VectorStorePort` + Chroma impl [x]
 - Edit `backend/src/local_rag/application/ports/vector_store.py`. Add Protocol method: `def count_distinct_source_paths(self, collection: Any) -> int: ...`.
 - Edit `backend/src/local_rag/infrastructure/vector/chroma_client.py`. Implement via `collection.get(include=["metadatas"])` → set of `m["source_path"]` for `m in metadatas if m`. Return `len(...)`.
 - TDD: add integration test in `backend/tests/integration/test_chroma_document_count.py` — seed two distinct `source_path` metadatas (3 chunks across 2 files) → expect count `2`; empty collection → `0`.
 
-##### Step 4 — New application service `IndexingScheduler` [ ]
+##### Step 4 — New application service `IndexingScheduler` [x]
 - New file `backend/src/local_rag/application/services/__init__.py` and `backend/src/local_rag/application/services/indexing_scheduler.py`.
 - API (sync, thread-safe):
   ```python
@@ -206,20 +206,20 @@ Layering recap: domain untouched. Add one app service + one repo method. Add one
   - `test_current_run_status_falls_back_to_latest_when_idle` — after run completes, returns `repo.latest()`.
   - `test_completion_clears_current_even_on_error` — fake `RunIndexing` raises; scheduler still clears state and second start succeeds.
 
-##### Step 5 — Extend `RunIndexing.__call__` with optional `run_id` [ ]
+##### Step 5 — Extend `RunIndexing.__call__` with optional `run_id` [x]
 - Edit `backend/src/local_rag/application/use_cases/run_indexing.py`.
 - Add kw param `def __call__(self, *, run_id: str | None = None) -> IndexingRun`. When `None`, use `self._id_factory()` as today. When given, use as-is.
 - All existing callers (tests) pass nothing → behaviour preserved.
 - TDD: existing T1.5 tests must remain green; add one unit test asserting "when run_id given, created run uses that id".
 
-##### Step 6 — API schemas [ ]
+##### Step 6 — API schemas [x]
 - Edit `backend/src/local_rag/api/schemas/` — new file `indexing.py`.
 - `RunStatusResponse(BaseModel)` with fields: `id: str`, `status: Literal["running","succeeded","failed"]`, `total: int`, `processed: int`, `skipped: int`, `failed: int`, `started_at: datetime`, `finished_at: datetime | None`, `error_reason: str | None`.
 - `StartRunResponse(BaseModel)` = `RunStatusResponse` (returned 201 on fresh start).
 - `AlreadyRunningResponse(BaseModel)` = `{detail: "indexing already running", run_id: str}` (returned 409).
 - `DocumentCountResponse(BaseModel)` = `{count: int}`.
 
-##### Step 7 — API router `/indexing` [ ]
+##### Step 7 — API router `/indexing` [x]
 - New file `backend/src/local_rag/api/indexing.py`.
 - `POST /indexing/runs`:
   - Call `scheduler.start_if_idle()`.
@@ -231,12 +231,12 @@ Layering recap: domain untouched. Add one app service + one repo method. Add one
   - From `request.app.state.vector_store` get `documents` collection (`settings.chroma_collection`), call `count_distinct_source_paths`. Return `DocumentCountResponse(count=n)`.
 - Dependency wiring via `api/deps.py`.
 
-##### Step 8 — Wire deps in `api/deps.py` [ ]
+##### Step 8 — Wire deps in `api/deps.py` [x]
 - Add factories: `get_indexing_scheduler(request)` returns `request.app.state.indexing_scheduler` (singleton built in lifespan; in-process lock state must persist across requests).
 - Add `get_vector_store(request)` returning `request.app.state.vector_store`.
 - Add `get_run_repository(request)` returning `SqliteIndexingRunRepository(connect=lambda: connect(s.sqlite_path))`. (Could be reused inside scheduler too — see Step 9.)
 
-##### Step 9 — Compose root in `main.py` lifespan [ ]
+##### Step 9 — Compose root in `main.py` lifespan [x]
 - Edit `backend/src/local_rag/main.py`.
 - Inside `lifespan`, after `app.state.vector_store = ChromaVectorStore(...)`:
   - Build folder repository, walker (`default_walker()`), filesystem probe, system clock, run repository, embedder (`OllamaEmbedder` via settings), chunker (`RecursiveCharacterChunker()`), `IngestOne(...)`, `RunIndexing(... collection_name=settings.chroma_collection ...)`.
@@ -245,7 +245,7 @@ Layering recap: domain untouched. Add one app service + one repo method. Add one
   - **Startup auto-run (AC-001-003-001):** if `folder_repository.list().folders` non-empty → `app.state.indexing_scheduler.start_if_idle()`. Do not await — executor schedules in background.
 - Register `indexing_router` via `app.include_router(indexing_router)`.
 
-##### Step 10 — Integration tests (real SQLite, real Chroma, stub embedder, fake walker/loaders allowed) [ ]
+##### Step 10 — Integration tests (real SQLite, real Chroma, stub embedder, fake walker/loaders allowed) [x]
 - New file `backend/tests/integration/test_indexing_api.py` using `httpx.AsyncClient` against the FastAPI app via lifespan override. Pattern: build a minimal app instance that mirrors `main.lifespan` but with stubbed Ollama embedder and pointing at temp data dir.
   - `test_AC_001_003_001_startup_run_kicks_off_when_folder_configured` — preconfigure a `Folder` row via direct SQLite insert before app starts; start app; poll `GET /indexing/runs/current` until `status==succeeded`; assert `total`>=1; assert `GET /indexing/documents/count` returns >0.
   - `test_AC_001_003_002_reindex_picks_up_new_files` — after first run, add a new file to the folder, `POST /indexing/runs`, poll until succeeded, count grows.
@@ -254,19 +254,19 @@ Layering recap: domain untouched. Add one app service + one repo method. Add one
   - `test_document_count_zero_when_empty_collection` — fresh app → `GET /indexing/documents/count` → `{"count":0}`.
 - For the 409 test we must inject a blocking executor → easiest: build a test-only app factory that allows passing a pre-built `IndexingScheduler` (or a `RunIndexing` stub that waits on an event). Add a helper `build_app(*, scheduler=None)` to `main.py` or to a test fixture module that bypasses `main.app`. **Decision:** add `create_app(settings_override=None, scheduler_override=None)` factory function alongside `app = create_app()` to keep test seams clean. Existing tests that import `local_rag.main:app` keep working.
 
-##### Step 11 — Unit tests already covered in Step 4 [ ]
+##### Step 11 — Unit tests already covered in Step 4 [x]
 - Make sure they assert: lock prevents reentry, completion clears state, current/latest fallback, error path clears state.
 
-##### Step 12 — `IngestOne` already accepts `run_id` (T1.4/T1.5) — verify no change required [ ]
+##### Step 12 — `IngestOne` already accepts `run_id` (T1.4/T1.5) — verify no change required [x]
 - Read `application/use_cases/ingest_one.py` to confirm. (Per T1.5 handover: yes, optional `run_id`.) No code change.
 
-##### Step 13 — Lint + format + full test sweep [ ]
+##### Step 13 — Lint + format + full test sweep [x]
 - `uv run ruff check src tests`
 - `uv run ruff format --check src tests`
 - `uv run pytest`
 - Expect ≥ existing 74 tests + new tests all green.
 
-##### Step 14 — Manual smoke against running backend [ ]
+##### Step 14 — Manual smoke against running backend [x]
 - `docker compose -f docker/docker-compose.yml up -d --build backend`
 - `curl.exe -fsS http://localhost:8000/health` → `{"status":"ok"}`.
 - If folder already configured from prior smoke (`/docs/sample` in bind mount), startup hook should fire. Poll `curl.exe http://localhost:8000/indexing/runs/current` until status `succeeded`.
@@ -274,12 +274,12 @@ Layering recap: domain untouched. Add one app service + one repo method. Add one
 - `curl.exe -X POST http://localhost:8000/indexing/runs` while idle → 201; immediately again → 409 `indexing already running` with `run_id`.
 - `docker compose down`.
 
-##### Step 15 — Tick checkboxes [ ]
+##### Step 15 — Tick checkboxes [x]
 - Update T1.6 Verification block (`[ ]` → `[x]` on all three lines).
 - Update `Task complete: [ ]` → `[x]`.
 - Tick every `[ ]` in this Detailed Plan as work proceeds.
 
-##### Step 16 — Append PROGRESS.md session note [ ]
+##### Step 16 — Append PROGRESS.md session note [x]
 - Append a new `# 2026-05-15 — T1.6 — Agent Session 12` block in **caveman** style describing key decisions: `create_app` factory, `run_id` param on `RunIndexing`, `latest()` on repo port, lock semantics, document-count via Chroma metadata distinct paths, executor adapter using `loop.run_in_executor`. Leave T1.7 handover notes: status payload shape, polling cadence guidance, 409 detail shape, document count endpoint.
 
 ---

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -6,27 +7,103 @@ from fastapi import FastAPI
 
 from local_rag.api.folders import router as folders_router
 from local_rag.api.health import router as health_router
+from local_rag.api.indexing import router as indexing_router
+from local_rag.application.services.indexing_scheduler import IndexingScheduler
+from local_rag.application.use_cases.ingest_one import IngestOne
+from local_rag.application.use_cases.run_indexing import RunIndexing
+from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
+from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.config import Settings
 from local_rag.infrastructure.db.migrator import run_migrations
+from local_rag.infrastructure.db.sqlite import connect
+from local_rag.infrastructure.embedding.ollama_embedder import OllamaEmbedder
+from local_rag.infrastructure.fs.filesystem_probe import FilesystemProbe
+from local_rag.infrastructure.fs.filesystem_walker import default_walker
+from local_rag.infrastructure.loaders.docx_loader import DocxLoader
+from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader
+from local_rag.infrastructure.loaders.pdf_loader import PdfLoader
+from local_rag.infrastructure.loaders.txt_loader import TxtLoader
+from local_rag.infrastructure.repositories.sqlite_folder_repository import (
+    SqliteFolderRepository,
+)
+from local_rag.infrastructure.repositories.sqlite_indexing_run_repository import (
+    SqliteIndexingRunRepository,
+)
 from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
 
 log = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = Settings()
-    run_migrations(settings.sqlite_path)
-    app.state.settings = settings
-    app.state.vector_store = ChromaVectorStore(settings.chroma_path)
-    log.info(
-        "infrastructure ready (sqlite=%s, chroma=%s)",
-        settings.sqlite_path,
-        settings.chroma_path,
-    )
-    yield
+def create_app(
+    *,
+    settings_override: Settings | None = None,
+    embedder_override=None,
+    scheduler_override=None,
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        settings = settings_override or Settings()
+        run_migrations(settings.sqlite_path)
+        vector_store = ChromaVectorStore(settings.chroma_path)
+        app.state.settings = settings
+        app.state.vector_store = vector_store
+
+        folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
+        run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
+        if scheduler_override is None:
+            embedder = embedder_override or OllamaEmbedder(
+                base_url=settings.ollama_base_url,
+                model=settings.ollama_embed_model,
+            )
+            ingest_one = IngestOne(
+                loaders={
+                    ".txt": TxtLoader(),
+                    ".md": MarkdownLoader(),
+                    ".pdf": PdfLoader(),
+                    ".docx": DocxLoader(),
+                },
+                chunker=RecursiveCharacterChunker(),
+                embedder=embedder,
+                vector_store=vector_store,
+                collection_name=settings.chroma_collection,
+            )
+            run_indexing = RunIndexing(
+                folder_repository=folder_repository,
+                filesystem_probe=FilesystemProbe(),
+                walker=default_walker(),
+                ingest_one=ingest_one,
+                run_repository=run_repository,
+                vector_store=vector_store,
+                collection_name=settings.chroma_collection,
+                clock=SystemClock(),
+            )
+            loop = asyncio.get_running_loop()
+
+            def submit(fn) -> None:
+                loop.run_in_executor(None, fn)
+
+            app.state.indexing_scheduler = IndexingScheduler(
+                run_indexing=run_indexing,
+                run_repository=run_repository,
+                executor=submit,
+            )
+        else:
+            app.state.indexing_scheduler = scheduler_override
+
+        log.info(
+            "infrastructure ready (sqlite=%s, chroma=%s)",
+            settings.sqlite_path,
+            settings.chroma_path,
+        )
+        if scheduler_override is None and folder_repository.list().folders:
+            app.state.indexing_scheduler.start_if_idle()
+        yield
+
+    app = FastAPI(title="local-rag", lifespan=lifespan)
+    app.include_router(health_router)
+    app.include_router(folders_router)
+    app.include_router(indexing_router)
+    return app
 
 
-app = FastAPI(title="local-rag", lifespan=lifespan)
-app.include_router(health_router)
-app.include_router(folders_router)
+app = create_app()

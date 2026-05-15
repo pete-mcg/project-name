@@ -1,5 +1,6 @@
 from fastapi import Request
 
+from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.add_folder import AddFolder
 from local_rag.application.use_cases.list_folders import ListFolders
 from local_rag.application.use_cases.remove_folder import RemoveFolder
@@ -25,3 +26,7 @@ def get_list_folders(request: Request) -> ListFolders:
 
 def get_remove_folder(request: Request) -> RemoveFolder:
     return RemoveFolder(repo=_repo(request))
+
+
+def get_indexing_scheduler(request: Request) -> IndexingScheduler:
+    return request.app.state.indexing_scheduler

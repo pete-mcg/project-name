@@ -210,3 +210,29 @@ Session notes are appended here after each agent session.
 - `Invoke-RestMethod` first health smoke got transient closed connection while backend warming; backend logs + `curl.exe -fsS http://localhost:8000/health` returned `{"status":"ok"}`.
 
 ---
+
+# 2026-05-15 — T1.6 — Agent Session 12
+
+## What was done
+- **Scheduler** — `IndexingScheduler` added. In-process lock blocks second run, returns same `run_id`, clears current on success or error.
+- **API** — `/indexing/runs`, `/indexing/runs/current`, `/indexing/documents/count` added. 409 body = `{"detail":"indexing already running","run_id":"..."}`.
+- **Startup** — `create_app` factory + lifespan composition builds repos, Chroma, loaders, embedder, `RunIndexing`; starts background indexing when folders exist.
+- **Counts** — Chroma distinct `source_path` metadata count added for document-count endpoint.
+- **Tests** — repo latest, Chroma count, scheduler lock, `run_id` pass-through, API AC tests all green.
+- **Smoke** — compose backend health 200, startup run succeeded, document count 1, concurrent POST produced 409, stack down.
+
+## Key decisions
+- **`create_app` factory** — test seam for `Settings`, stub embedder, scheduler override; `app = create_app()` remains production import.
+- **`RunIndexing(run_id=...)`** — scheduler owns id before background submit, so API can return stable id immediately.
+- **`latest()` repo method** — idle status endpoint returns most recent run by `started_at DESC, rowid DESC`.
+- **Lock semantics** — `_current_run_id` guarded by `threading.Lock`; executor callback clears in `finally`, including exception path.
+- **Document count** — computed live from Chroma metadata distinct `source_path`; no cache.
+- **Executor adapter** — lifespan captures running loop, scheduler uses `loop.run_in_executor(None, fn)`.
+
+## Handover notes
+- T1.7 status payload: `{id,status,total,processed,skipped,failed,started_at,finished_at,error_reason}`.
+- Poll `/indexing/runs/current` while `status=="running"`; stop on `succeeded` or `failed`.
+- Re-index button: POST `/indexing/runs`; 201 starts/polls returned run, 409 means show "indexing is already underway" and poll `run_id`.
+- Document count: GET `/indexing/documents/count` returns `{count:number}`; use in complete summary.
+
+---
