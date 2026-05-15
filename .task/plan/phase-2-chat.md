@@ -178,7 +178,7 @@
   - AC-002-004-003 already covered by T2.2's tests; do not duplicate.
 - **Verification:**
   - [x] Tests green
-  - [ ] Manual: ask "tell me more about that" after a first answer → reply addresses prior topic
+  - [x] Manual: ask "tell me more about that" after a first answer → reply addresses prior topic
 - **Out of scope:** persistence of conversations (Phase 3).
 - **Task complete:** [x]
 
@@ -263,10 +263,10 @@ Strategy: trimming = pure application service. Token-count = char-based determin
    - [x] Tick verification boxes in task header.
 
 10. **Manual smoke**
-    - [ ] `docker compose up`, navigate to chat UI.
-    - [ ] Index a small folder; ask `"What is alpha?"`; receive answer.
-    - [ ] Follow-up `"tell me more about that"`; assert answer addresses prior topic.
-    - [ ] Tick manual-smoke verification box.
+    - [x] `docker compose up`, navigate to chat UI.
+    - [x] Index a small folder; ask `"What is alpha?"`; receive answer.
+    - [x] Follow-up `"tell me more about that"`; assert answer addresses prior topic.
+    - [x] Tick manual-smoke verification box.
 
 11. **Progress note** — append caveman session note to `.task/progress/PROGRESS.md` per template (what, key decisions, handover).
 
