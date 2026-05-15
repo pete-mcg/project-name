@@ -44,3 +44,6 @@ backend/.chroma/
 
 # Misc
 bash.exe.stackdump
+
+# Agents
+settings.local.json
