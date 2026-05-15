@@ -93,6 +93,152 @@
 - **Out of scope:** orchestration over multiple folders, run-level status, failure-rollback semantics (T1.5), API surface, UI.
 - **Task complete:** [ ]
 
+#### T1.4 — Detailed Plan
+
+**Scope recap.** Build the per-file ingestion pipeline `IngestOne(path) -> IngestResult` = `load → chunk → embed → upsert`. New: chunker (deterministic IDs), Embedder port + Ollama adapter, vector-store upsert path, default collection name. Real Chroma in tests; stubbed Embedder. No orchestration / API / UI.
+
+##### 1. Dependencies + settings
+- [ ] **1.1** Add `httpx>=0.27` to **runtime** deps in `backend/pyproject.toml` (currently dev-only). Run `uv sync`.
+- [ ] **1.2** Extend `backend/src/local_rag/infrastructure/config.py` `Settings`:
+  - `ollama_base_url: str = "http://ollama:11434"` (env `LOCAL_RAG_OLLAMA_BASE_URL`).
+  - `ollama_embed_model: str = "all-minilm:22m"` (env `LOCAL_RAG_OLLAMA_EMBED_MODEL`).
+  - `chroma_collection: str = "documents"` (env `LOCAL_RAG_CHROMA_COLLECTION`). Default collection name lives here so T1.5 reuses it.
+  - Keep existing `env_prefix="LOCAL_RAG_"`.
+
+##### 2. Domain
+- [ ] **2.1** New `backend/src/local_rag/domain/chunk.py`:
+  ```python
+  @dataclass(frozen=True, slots=True)
+  class Chunk:
+      id: str
+      source_path: str
+      ordinal: int
+      text: str
+  ```
+  No validation logic (pure VO). Unit test: round-trip + `FrozenInstanceError`.
+
+##### 3. Application ports
+- [ ] **3.1** New `application/ports/chunker.py`:
+  ```python
+  class ChunkerPort(Protocol):
+      def chunk(self, *, document: LoadedDocument) -> list[Chunk]: ...
+  ```
+- [ ] **3.2** New `application/ports/embedder.py`:
+  ```python
+  class EmbedderError(Exception):
+      def __init__(self, reason: str) -> None:
+          super().__init__(reason); self.reason = reason
+
+  class EmbedderPort(Protocol):
+      def embed(self, *, texts: list[str]) -> list[list[float]]: ...
+  ```
+- [ ] **3.3** Extend `application/ports/vector_store.py`:
+  - Add method to `VectorStorePort`:
+    ```python
+    def delete_by_source_path(self, collection: Any, *, source_path: str) -> None: ...
+    def upsert(self, collection: Any, *, ids, embeddings, documents, metadatas) -> None: ...
+    ```
+  - Keep `add` for backward-compat; `upsert` is the new write path. (T1.5 will use upsert.)
+
+##### 4. Infrastructure — Chunker
+- [ ] **4.1** New `backend/src/local_rag/infrastructure/chunking/__init__.py`.
+- [ ] **4.2** New `infrastructure/chunking/recursive_chunker.py` — `RecursiveCharacterChunker`:
+  - Constructor: `chunk_size: int = 800`, `chunk_overlap: int = 100`. Defaults documented; comment why these values (balance between minilm context + retrieval granularity — minilm 256-token window, ~4 chars/token → 800 chars ≈ within window).
+  - Algorithm: split by separators in order `["\n\n", "\n", ". ", " ", ""]` recursively, recombine to fit `chunk_size`, with `chunk_overlap` carryover (LangChain-style recursive split, hand-rolled — no LangChain dep yet).
+  - Skip empty / whitespace-only chunks.
+  - **Chunk ID = `sha256(f"{absolute_path}\x00{ordinal}\x00{normalised_text}").hexdigest()[:32]`** where `normalised_text = " ".join(text.split())` (collapse whitespace → stable across trivial reformatting).
+  - Return `list[Chunk]`. Empty doc text → empty list.
+
+##### 5. Infrastructure — Ollama embedder
+- [ ] **5.1** New `backend/src/local_rag/infrastructure/embedding/__init__.py`.
+- [ ] **5.2** `infrastructure/embedding/ollama_embedder.py` — `OllamaEmbedder`:
+  - Ctor: `base_url: str`, `model: str`, `timeout_s: float = 60.0`, `client: httpx.Client | None = None` (DI for tests).
+  - `embed(*, texts)` → `POST {base_url}/api/embed` body `{"model": self._model, "input": texts}`; response `{"embeddings": [[...], ...]}`. Validate length matches input.
+  - Wrap `httpx.HTTPError` + non-200 status → raise `EmbedderError(reason=...)`.
+  - Empty `texts` → return `[]` w/o HTTP call.
+
+##### 6. Infrastructure — Chroma upsert + delete-by-source
+- [ ] **6.1** Edit `infrastructure/vector/chroma_client.py` `ChromaVectorStore`:
+  - Add `upsert(...)` → `collection.upsert(ids=..., embeddings=..., documents=..., metadatas=...)`.
+  - Add `delete_by_source_path(collection, *, source_path)` → `collection.delete(where={"source_path": source_path})`.
+
+##### 7. Application — IngestOne façade
+- [ ] **7.1** New `application/use_cases/ingest_one.py`:
+  ```python
+  class IngestStatus(Enum):
+      SUCCESS = "success"; SKIP = "skip"; FAIL = "fail"
+
+  @dataclass(frozen=True, slots=True)
+  class IngestResult:
+      path: str
+      status: IngestStatus
+      chunks_written: int
+      reason: str | None = None
+  ```
+- [ ] **7.2** `IngestOne` ctor (DI):
+  - `loaders: Mapping[str, DocumentLoaderPort]` (suffix→loader, lowercase keys incl. dot e.g. `".pdf"`).
+  - `chunker: ChunkerPort`, `embedder: EmbedderPort`, `vector_store: VectorStorePort`, `collection_name: str`.
+- [ ] **7.3** `__call__(self, *, path: str) -> IngestResult`:
+  1. Resolve suffix (lowercased). Unknown → `IngestResult(SKIP, reason="unsupported_type: <ext>", 0)`.
+  2. `try: doc = loader.load(path=path)` — catch `DocumentLoadError` → `FAIL` w/ `reason=f"parse_error: {err.reason}"`.
+  3. `chunks = chunker.chunk(document=doc)`. Empty list → `SUCCESS, chunks_written=0` (empty doc is not an error).
+  4. `embeddings = embedder.embed(texts=[c.text for c in chunks])` — catch `EmbedderError` → `FAIL` w/ `reason=f"embed_error: {err.reason}"`.
+  5. `collection = vector_store.get_or_create_collection(name=self._collection_name)`.
+  6. `vector_store.delete_by_source_path(collection, source_path=path)` — purge prior vectors for this file so updated content replaces (plan: "updated source content replaces existing vectors for that file").
+  7. `vector_store.upsert(collection, ids=[c.id], embeddings=embeddings, documents=[c.text], metadatas=[{"source_path": c.source_path, "ordinal": str(c.ordinal)}])`.
+  8. Return `IngestResult(SUCCESS, chunks_written=len(chunks))`.
+- [ ] **7.4** Note in docstring: removed-file cleanup is out of scope (T1.5+).
+
+##### 8. Tests — Unit (`backend/tests/unit/`)
+Write RED → GREEN per item.
+- [ ] **8.1** `tests/unit/domain/test_chunk.py` — round-trip + frozen.
+- [ ] **8.2** `tests/unit/infrastructure/chunking/test_recursive_chunker.py`:
+  - `test_empty_text_returns_empty_list`.
+  - `test_short_text_single_chunk` — text < chunk_size → 1 chunk, ordinal=0.
+  - `test_long_text_multiple_chunks_with_overlap` — text > 2× chunk_size → ≥2 chunks; consecutive chunks share `chunk_overlap` chars.
+  - **`test_chunk_id_stable_for_same_content`** — same `(path, text)` → identical IDs across two chunker instances. (Plan req: deterministic + stable.)
+  - **`test_chunk_id_changes_when_text_changes`** — different text @ same ordinal → different ID.
+  - **`test_chunk_id_normalises_whitespace`** — `"hello   world"` vs `"hello world"` → same ID (whitespace-normalised hash).
+- [ ] **8.3** `tests/unit/infrastructure/embedding/test_ollama_embedder.py` — use `httpx.MockTransport`:
+  - `test_empty_texts_returns_empty_no_http`.
+  - `test_embed_posts_to_api_embed_with_model_and_input`.
+  - `test_embed_raises_embedder_error_on_http_error`.
+  - `test_embed_raises_embedder_error_on_non_200`.
+- [ ] **8.4** `tests/unit/application/use_cases/test_ingest_one.py` — fakes for all ports:
+  - `test_unsupported_extension_returns_skip` (e.g. `.png`).
+  - `test_loader_error_returns_fail_with_parse_error_reason`.
+  - `test_embedder_error_returns_fail_with_embed_error_reason`.
+  - `test_empty_document_returns_success_zero_chunks_no_upsert`.
+  - `test_happy_path_calls_delete_then_upsert_with_chunk_metadata` — assert call order via `unittest.mock.call_args_list` or fake recording.
+
+##### 9. Tests — Integration (`backend/tests/integration/`)
+Real Chroma (temp dir via tmp_path), stub `EmbedderPort` returning deterministic fake vectors (e.g. `[float(len(t)), 0.0, 0.0]` per text — keep dim small, len-keyed for uniqueness).
+- [ ] **9.1** `tests/integration/test_ingest_one_chroma.py` — fixtures wire real `ChromaVectorStore` + real loaders (reuse `default_walker()` loader map or build fresh) + real `RecursiveCharacterChunker`:
+  - **`test_ingest_one_writes_vectors_queryable_in_collection`** — ingest `tests/fixtures/loaders/sample.txt`; `collection.get(where={"source_path": path})` returns ≥1 row whose `documents[0]` starts with the file's text.
+  - **`test_re_ingest_same_file_no_duplicates`** — ingest twice; total chunks for source_path unchanged.
+  - **`test_modified_file_replaces_vectors`** — copy fixture to tmp_path, ingest, mutate file content, re-ingest; `collection.get` returns only chunks whose text matches new content (no stale chunks from first ingest).
+  - **`test_unsupported_extension_returns_skip_no_writes`** — ingest `unsupported.png` → status SKIP, collection still empty.
+  - **`test_corrupted_pdf_returns_fail_no_writes`** — ingest `corrupted.pdf` → status FAIL w/ `parse_error:` reason; no rows written.
+
+##### 10. Wire-up / composition
+- [ ] **10.1** **Do not** wire IngestOne into FastAPI yet (no endpoint per plan "Out of scope: API surface, UI"). Composition will land in T1.5/T1.6.
+- [ ] **10.2** Do not touch `api/`, `main.py`, or frontend.
+
+##### 11. Verification
+- [ ] **11.1** `uv run pytest` — all suites green (unit + integration). Confirm new tests run.
+- [ ] **11.2** `uv run ruff check .` clean.
+- [ ] **11.3** `uv run ruff format --check .` clean.
+- [ ] **11.4** No new compose services or env in `.env.example` beyond the two new `LOCAL_RAG_OLLAMA_*` vars already documented in T0.5; verify `.env.example` already has them — if missing, add the embed-model + base-url entries.
+- [ ] **11.5** Tick plan boxes: T1.4 Verification + `**Task complete:** [x]`.
+
+##### 12. Out-of-scope guardrails (do not do these here)
+- No multi-file orchestration / progress / run schema (T1.5).
+- No `RunIndexing` graph / LangGraph (T1.5).
+- No API endpoints, no `IndexingScheduler` (T1.6).
+- No UI (T1.7).
+- No removed-file cleanup (explicitly out per plan).
+- No real Ollama calls in tests.
+
 ---
 
 ### T1.5 — Indexing orchestration: RunIndexing use case, run schema, failure semantics
