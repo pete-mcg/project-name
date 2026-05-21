@@ -16,7 +16,10 @@ class ChromaVectorStore:
         log.info("chroma initialised (path=%s)", persist_dir)
 
     def get_or_create_collection(self, name: str) -> Any:
-        return self._client.get_or_create_collection(name=name)
+        return self._client.get_or_create_collection(
+            name=name,
+            metadata={"hnsw:space": "cosine"},
+        )
 
     def add(
         self,
