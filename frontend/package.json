@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint",
+    "lint:fsd": "steiger ./src",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "e2e": "playwright test"
@@ -26,6 +27,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.5.8",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",
@@ -39,6 +41,7 @@
     "jsdom": "^29.1.1",
     "oxfmt": "^0.49.0",
     "oxlint": "^1.64.0",
+    "steiger": "^0.5.12",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.3",
