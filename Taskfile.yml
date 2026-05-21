@@ -2,6 +2,7 @@ version: '3'
 
 vars:
   COMPOSE_FILE: docker/docker-compose.yml
+  COMPOSE: docker compose -f docker/docker-compose.yml --env-file .env
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
 
@@ -62,19 +63,35 @@ tasks:
     cmds:
       - npm test -- --run
 
+  logs:
+    desc: Tail logs from the stack (optional SERVICE arg to filter, e.g. task logs -- backend).
+    cmds:
+      - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+
   up:
     desc: Start the Docker Compose stack in the background.
     cmds:
-      - docker compose -f {{.COMPOSE_FILE}} up -d
+      - "{{.COMPOSE}} up -d"
+
+  rebuild:
+    desc: Rebuild images and restart the stack.
+    cmds:
+      - "{{.COMPOSE}} up -d --build"
 
   down:
     desc: Stop the Docker Compose stack (volumes preserved).
     cmds:
-      - docker compose -f {{.COMPOSE_FILE}} down
+      - "{{.COMPOSE}} down"
+
+  reset:
+    desc: Tear down the stack and delete all volumes (wipes index and DB), then rebuild.
+    cmds:
+      - "{{.COMPOSE}} down -v"
+      - "{{.COMPOSE}} up -d --build"
 
   compose-smoke:
     desc: Bring stack up, wait for health, hit /health via the frontend proxy, tear down. Local-only.
     cmds:
-      - defer: docker compose -f {{.COMPOSE_FILE}} down
-      - docker compose -f {{.COMPOSE_FILE}} up -d --wait
+      - defer: "{{.COMPOSE}} down"
+      - "{{.COMPOSE}} up -d --wait"
       - curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health
