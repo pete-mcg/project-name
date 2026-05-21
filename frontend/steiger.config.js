@@ -6,4 +6,12 @@ export default defineConfig([
   {
     ignores: ['**/__mocks__/**', '**/*.test.*', '**/*.spec.*', 'src/test/**'],
   },
+  {
+    rules: {
+      // Slices in this project are intentionally scaffolded as reusable units
+      // even when only one page currently composes them. Disabling avoids
+      // inlining every widget/feature into its sole caller.
+      'fsd/insignificant-slice': 'off',
+    },
+  },
 ])
