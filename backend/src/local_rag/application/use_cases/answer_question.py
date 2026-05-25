@@ -2,7 +2,7 @@ import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 
@@ -108,7 +108,7 @@ class AnswerQuestion:
         )
 
     def _build_graph(self):
-        graph = StateGraph(AnswerState)
+        graph = StateGraph(cast(Any, AnswerState))
         graph.add_node("embed_query", self._embed_query)
         graph.add_node("vector_search", self._vector_search)
         graph.add_node("assemble_context", self._assemble_context)

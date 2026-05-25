@@ -37,5 +37,6 @@ def test_models_are_tuple() -> None:
 def test_frozen_dataclass_cannot_be_mutated() -> None:
     status = LlmRuntimeStatus(reachable=True, start_command="ollama serve")
     assert dataclasses.is_dataclass(status)
+    field_name = "reachable"
     with pytest.raises(dataclasses.FrozenInstanceError):
-        status.reachable = False  # type: ignore[misc]
+        setattr(status, field_name, False)

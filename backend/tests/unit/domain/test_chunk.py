@@ -15,5 +15,6 @@ def test_chunk_round_trip() -> None:
 
 def test_chunk_is_frozen() -> None:
     chunk = Chunk(id="abc", source_path="/p", ordinal=0, text="hello")
+    field_name = "id"
     with pytest.raises(dataclasses.FrozenInstanceError):
-        chunk.id = "xyz"  # type: ignore[misc]
+        setattr(chunk, field_name, "xyz")

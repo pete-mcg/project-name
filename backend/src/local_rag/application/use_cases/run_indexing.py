@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Callable
-from typing import TypedDict
+from typing import Any, Protocol, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 
@@ -12,7 +12,7 @@ from local_rag.application.ports.folder_repository import (
 )
 from local_rag.application.ports.indexing_run_repository import IndexingRunRepositoryPort
 from local_rag.application.ports.vector_store import SourceSnapshot, VectorStorePort
-from local_rag.application.use_cases.ingest_one import IngestOne, IngestStatus
+from local_rag.application.use_cases.ingest_one import IngestResult, IngestStatus
 from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, ItemOutcome, RunStatus
 
 
@@ -27,6 +27,10 @@ class RunState(TypedDict):
     failed: int
 
 
+class IngestOnePort(Protocol):
+    def __call__(self, *, path: str, run_id: str | None = None) -> IngestResult: ...
+
+
 class RunIndexing:
     def __init__(
         self,
@@ -34,7 +38,7 @@ class RunIndexing:
         folder_repository: FolderRepositoryPort,
         filesystem_probe: FilesystemProbePort,
         walker: FilesystemWalkerPort,
-        ingest_one: IngestOne,
+        ingest_one: IngestOnePort,
         run_repository: IndexingRunRepositoryPort,
         vector_store: VectorStorePort,
         collection_name: str,
@@ -101,7 +105,7 @@ class RunIndexing:
         return succeeded_run
 
     def _build_graph(self):
-        graph = StateGraph(RunState)
+        graph = StateGraph(cast(Any, RunState))
         graph.add_node("discover", self._discover)
         graph.add_node("process", self._process)
         graph.add_node("finalize", self._finalize)

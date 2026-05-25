@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterator
-from typing import Annotated
+from typing import Annotated, Protocol
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response, StreamingResponse
@@ -37,6 +37,8 @@ from local_rag.application.use_cases.answer_question import AnswerQuestion, Chat
 from local_rag.application.use_cases.get_selected_chat_model import (
     GetSelectedChatModel,
 )
+from local_rag.domain.citation import Citation
+from local_rag.domain.conversation import MessageStatus
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -59,6 +61,17 @@ GetSelectedChatModelDep = Annotated[
     GetSelectedChatModel,
     Depends(get_get_selected_chat_model),
 ]
+
+
+class AnswerQuestionPort(Protocol):
+    def __call__(
+        self,
+        *,
+        question: str,
+        conversation_history: list[ChatMessage] | None = None,
+        cancellation_event=None,
+        model_name: str | None = None,
+    ): ...
 
 
 @router.post("/messages")
@@ -164,7 +177,7 @@ def _stream_chat(
     message_id: str,
     question: str,
     conversation_history: list[ChatMessage],
-    answer_question: AnswerQuestion,
+    answer_question: AnswerQuestionPort,
     registry: ChatCancellationRegistry,
     session: ChatPersistenceSession | None = None,
     runtime_status_probe: LlmRuntimeStatusPort | None = None,
@@ -301,15 +314,15 @@ def _persist_assistant(
     session: ChatPersistenceSession | None,
     message_id: str,
     partial_answer: list[str],
-    status: str,
-    citations: list,
+    status: MessageStatus,
+    citations: list[Citation],
 ) -> None:
     if session is None:
         return
     session.save_assistant_message(
         message_id=message_id,
         content="".join(partial_answer),
-        status=status,  # type: ignore[arg-type]
+        status=status,
         citations=citations,
     )
 

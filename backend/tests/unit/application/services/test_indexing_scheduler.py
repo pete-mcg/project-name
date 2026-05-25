@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
-from local_rag.domain.indexing_run import IndexingRun, RunStatus
+from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, RunStatus
 
 
 class FakeRunRepo:
@@ -16,6 +16,42 @@ class FakeRunRepo:
 
     def latest(self) -> IndexingRun | None:
         return self.latest_run
+
+    def create(self, *, run: IndexingRun) -> None:
+        self.runs[run.id] = run
+        self.latest_run = run
+
+    def update_counts(
+        self, *, run_id: str, total: int, processed: int, skipped: int, failed: int
+    ) -> None:
+        if run_id in self.runs:
+            self.runs[run_id] = replace(
+                self.runs[run_id],
+                total=total,
+                processed=processed,
+                skipped=skipped,
+                failed=failed,
+            )
+
+    def mark_succeeded(self, *, run_id: str, finished_at: datetime) -> None:
+        if run_id in self.runs:
+            self.runs[run_id] = replace(
+                self.runs[run_id], status=RunStatus.SUCCEEDED, finished_at=finished_at
+            )
+            self.latest_run = self.runs[run_id]
+
+    def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+        if run_id in self.runs:
+            self.runs[run_id] = replace(
+                self.runs[run_id],
+                status=RunStatus.FAILED,
+                finished_at=finished_at,
+                error_reason=error_reason,
+            )
+            self.latest_run = self.runs[run_id]
+
+    def add_item(self, *, item: IndexingRunItem) -> None:
+        pass
 
 
 class ThreadedExecutor:
@@ -138,8 +174,13 @@ def test_current_run_status_returns_active_run() -> None:
 def test_current_run_status_falls_back_to_latest_when_idle() -> None:
     repo = FakeRunRepo()
     repo.latest_run = _run("latest", RunStatus.SUCCEEDED)
+
+    def run_latest(*, run_id: str | None = None) -> IndexingRun:
+        assert repo.latest_run is not None
+        return repo.latest_run
+
     scheduler = IndexingScheduler(
-        run_indexing=lambda *, run_id=None: repo.latest_run,
+        run_indexing=run_latest,
         run_repository=repo,
         executor=lambda fn: fn(),
     )

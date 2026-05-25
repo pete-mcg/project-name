@@ -13,5 +13,6 @@ def test_loaded_document_holds_path_and_text() -> None:
 
 def test_loaded_document_is_frozen() -> None:
     doc = LoadedDocument(source_path="/abs/sample.txt", text="hello")
+    field_name = "text"
     with pytest.raises(FrozenInstanceError):
-        doc.text = "tampered"  # type: ignore[misc]
+        setattr(doc, field_name, "tampered")

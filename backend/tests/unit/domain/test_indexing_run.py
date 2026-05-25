@@ -18,9 +18,10 @@ def test_indexing_run_enum_values_match_sql_constraints() -> None:
 
 def test_indexing_run_item_is_frozen() -> None:
     item = IndexingRunItem(run_id="run-1", path="/tmp/doc.txt", outcome=ItemOutcome.INDEXED)
+    field_name = "path"
 
     with pytest.raises(dataclasses.FrozenInstanceError):
-        item.path = "/tmp/other.txt"
+        setattr(item, field_name, "/tmp/other.txt")
 
 
 def test_indexing_run_roundtrip() -> None:

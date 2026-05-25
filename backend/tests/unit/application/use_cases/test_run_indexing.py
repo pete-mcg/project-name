@@ -5,6 +5,7 @@ import pytest
 
 from local_rag.application.ports.filesystem_walker import SkippedFile, WalkResult
 from local_rag.application.ports.folder_repository import FolderListResult
+from local_rag.application.ports.vector_store import QueryResult, SourceSnapshot
 from local_rag.application.use_cases.ingest_one import IngestResult, IngestStatus
 from local_rag.application.use_cases.run_indexing import RunIndexing
 from local_rag.domain.folder import Folder
@@ -27,6 +28,17 @@ class FakeFolderRepo:
 
     def list(self) -> FolderListResult:
         return FolderListResult(folders=tuple(self._folders), recovery_failed=False)
+
+    def add(self, *, folder: Folder) -> None:
+        self._folders.append(folder)
+
+    def get(self, *, folder_id: str) -> Folder | None:
+        return next((folder for folder in self._folders if folder.id == folder_id), None)
+
+    def delete(self, *, folder_id: str) -> bool:
+        before = len(self._folders)
+        self._folders = [folder for folder in self._folders if folder.id != folder_id]
+        return len(self._folders) < before
 
 
 class FakeProbe:
@@ -74,14 +86,51 @@ class FakeVectorStore:
     def get_or_create_collection(self, name: str):
         return {"name": name}
 
+    def add(
+        self,
+        collection,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None:
+        pass
+
+    def upsert(
+        self,
+        collection,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None:
+        pass
+
+    def delete_by_source_path(self, collection, *, source_path: str) -> None:
+        pass
+
     def delete_by_run_id(self, collection, *, run_id: str) -> None:
         self.deleted_run_ids.append(run_id)
 
-    def snapshot_by_source_path(self, collection, *, source_path: str):
-        return None
+    def snapshot_by_source_path(self, collection, *, source_path: str) -> SourceSnapshot:
+        return SourceSnapshot(ids=[], embeddings=[], documents=[], metadatas=[])
 
-    def restore_snapshot(self, collection, *, snapshot) -> None:
+    def restore_snapshot(self, collection, *, snapshot: SourceSnapshot) -> None:
         pass
+
+    def count_distinct_source_paths(self, collection) -> int:
+        return 0
+
+    def query(
+        self,
+        collection,
+        *,
+        query_embeddings: list[list[float]],
+        n_results: int,
+    ) -> QueryResult:
+        return QueryResult(ids=[], documents=[], distances=[], metadatas=[])
 
 
 class FakeRunRepo:
@@ -132,6 +181,11 @@ class FakeRunRepo:
 
     def get(self, *, run_id: str) -> IndexingRun | None:
         return self.runs.get(run_id)
+
+    def latest(self) -> IndexingRun | None:
+        if not self.runs:
+            return None
+        return next(reversed(self.runs.values()))
 
 
 def _folder(path: str) -> Folder:

@@ -44,6 +44,43 @@ class FakeVectorStore:
         )
         return self.result
 
+    def add(
+        self,
+        collection: Any,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None:
+        raise NotImplementedError
+
+    def upsert(
+        self,
+        collection: Any,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None:
+        raise NotImplementedError
+
+    def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
+        raise NotImplementedError
+
+    def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
+        raise NotImplementedError
+
+    def snapshot_by_source_path(self, collection: Any, *, source_path: str):
+        raise NotImplementedError
+
+    def restore_snapshot(self, collection: Any, *, snapshot) -> None:
+        raise NotImplementedError
+
+    def count_distinct_source_paths(self, collection: Any) -> int:
+        raise NotImplementedError
+
 
 class FakeChatModel:
     def __init__(self) -> None:

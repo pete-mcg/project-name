@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from asgi_lifespan import LifespanManager
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from local_rag.application.ports.conversation_repository import ConversationRepositoryError
@@ -20,7 +21,7 @@ def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
 
-async def _client(tmp_path: Path) -> AsyncIterator[tuple[AsyncClient, object]]:
+async def _client(tmp_path: Path) -> AsyncIterator[tuple[AsyncClient, FastAPI]]:
     from local_rag.main import create_app
 
     app = create_app(settings_override=_settings(tmp_path), embedder_override=object())
@@ -30,7 +31,7 @@ async def _client(tmp_path: Path) -> AsyncIterator[tuple[AsyncClient, object]]:
             yield client, app
 
 
-def _repo(app: object) -> SqliteConversationRepository:
+def _repo(app: FastAPI) -> SqliteConversationRepository:
     return SqliteConversationRepository(connect=lambda: connect(app.state.settings.sqlite_path))
 
 

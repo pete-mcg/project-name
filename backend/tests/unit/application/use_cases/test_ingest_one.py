@@ -3,6 +3,7 @@ from typing import Any
 
 from local_rag.application.ports.document_loader import DocumentLoadError
 from local_rag.application.ports.embedder import EmbedderError
+from local_rag.application.ports.vector_store import SourceSnapshot
 from local_rag.application.use_cases.ingest_one import (
     IngestOne,
     IngestResult,
@@ -58,12 +59,46 @@ class FakeVectorStore:
     def upsert(self, collection: Any, **kw: Any) -> None:
         self.calls.append(("upsert", {"collection": collection, **kw}))
 
+    def add(
+        self,
+        collection: Any,
+        *,
+        ids: list[str],
+        embeddings: list[list[float]],
+        documents: list[str],
+        metadatas: list[dict[str, str]],
+    ) -> None:
+        self.calls.append(
+            (
+                "add",
+                {
+                    "collection": collection,
+                    "ids": ids,
+                    "embeddings": embeddings,
+                    "documents": documents,
+                    "metadatas": metadatas,
+                },
+            )
+        )
+
     def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
         self.calls.append(
             ("delete_by_source_path", {"collection": collection, "source_path": source_path})
         )
 
     def query(self, *a: Any, **kw: Any) -> Any:  # pragma: no cover
+        raise NotImplementedError
+
+    def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
+        raise NotImplementedError
+
+    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+        raise NotImplementedError
+
+    def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None:
+        raise NotImplementedError
+
+    def count_distinct_source_paths(self, collection: Any) -> int:
         raise NotImplementedError
 
 

@@ -41,7 +41,7 @@ def list_folders(use_case: ListFoldersDep) -> JSONResponse:
     result = use_case()
     payload = ListFoldersResponse(
         folders=[FolderResponse(id=f.id, path=f.path, added_at=f.added_at) for f in result.folders],
-        recovery_failed=result.recovery_failed,
+        recoveryFailed=result.recovery_failed,
     )
     return JSONResponse(content=payload.model_dump(by_alias=True, mode="json"))
 

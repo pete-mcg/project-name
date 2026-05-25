@@ -1,6 +1,7 @@
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
+from typing import cast
 
 from local_rag.application.ports.conversation_repository import (
     ConversationCorruptError,
@@ -285,10 +286,10 @@ def _conversation_title(content: str) -> str:
 def _parse_role(value: str) -> MessageRole:
     if value not in {"user", "assistant"}:
         raise ConversationCorruptError(f"Invalid message role {value!r}")
-    return value  # type: ignore[return-value]
+    return cast(MessageRole, value)
 
 
 def _parse_status(value: str) -> MessageStatus:
     if value not in {"complete", "stopped", "errored"}:
         raise ConversationCorruptError(f"Invalid message status {value!r}")
-    return value  # type: ignore[return-value]
+    return cast(MessageStatus, value)

@@ -43,6 +43,15 @@ class FakeRepo:
     def conversation_exists(self, *, conversation_id: str) -> bool:
         return any(cid == conversation_id for cid, _ in self.create_calls)
 
+    def list_conversations(self) -> list:
+        return []
+
+    def get_conversation(self, *, conversation_id: str):
+        return None
+
+    def delete_conversation(self, *, conversation_id: str) -> bool:
+        return False
+
 
 def test_open_session_without_id_generates_id_and_lazy_creates_on_first_save() -> None:
     repo = FakeRepo()

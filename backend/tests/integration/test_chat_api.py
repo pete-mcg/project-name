@@ -6,7 +6,7 @@ from pathlib import Path
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 
-from local_rag.api.chat import _stream_chat
+from local_rag.api.chat import AnswerQuestionPort, _stream_chat
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
@@ -123,7 +123,7 @@ def _settings(tmp_path: Path) -> Settings:
 
 async def _client_with_fake(
     tmp_path: Path,
-    fake: FakeAnswerQuestion,
+    fake: AnswerQuestionPort,
     scheduler=None,
     probe: StubRuntimeStatusProbe | None = None,
 ):
@@ -584,6 +584,15 @@ async def test_AC_003_001_003_write_failure_emits_warning_and_stream_completes(
             raise ConversationRepositoryError("ro")
 
         def conversation_exists(self, **_kwargs):
+            return False
+
+        def list_conversations(self):
+            return []
+
+        def get_conversation(self, **_kwargs):
+            return None
+
+        def delete_conversation(self, **_kwargs):
             return False
 
     from local_rag.application.services.chat_persistence import open_session
