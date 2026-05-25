@@ -1,3 +1,5 @@
+"""Environment-based configuration for the local RAG application."""
+
 from pathlib import Path
 
 from pydantic import computed_field
@@ -5,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
     model_config = SettingsConfigDict(env_prefix="LOCAL_RAG_", env_file=None)
 
     data_dir: Path = Path("/data")
@@ -27,9 +31,11 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def sqlite_path(self) -> Path:
+        """Path to the SQLite database file."""
         return self.data_dir / "app.db"
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def chroma_path(self) -> Path:
+        """Path to the Chroma vector database directory."""
         return self.data_dir / "chroma"

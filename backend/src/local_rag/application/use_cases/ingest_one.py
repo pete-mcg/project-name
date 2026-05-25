@@ -1,3 +1,5 @@
+"""Ingest a single file by loading, chunking, embedding, and storing it."""
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
@@ -10,6 +12,8 @@ from local_rag.application.ports.vector_store import VectorStorePort
 
 
 class IngestStatus(Enum):
+    """Status of a file ingestion operation."""
+
     SUCCESS = "success"
     SKIP = "skip"
     FAIL = "fail"
@@ -17,6 +21,8 @@ class IngestStatus(Enum):
 
 @dataclass(frozen=True, slots=True)
 class IngestResult:
+    """Result of ingesting a single file."""
+
     path: str
     status: IngestStatus
     chunks_written: int
@@ -24,6 +30,8 @@ class IngestResult:
 
 
 class IngestOne:
+    """Use case for ingesting a single file into the vector store."""
+
     # Per-file ingestion façade: load → chunk → embed → upsert. Removed-source
     # cleanup is out of scope (T1.5+ orchestrator handles run-level semantics).
     def __init__(
@@ -35,6 +43,7 @@ class IngestOne:
         vector_store: VectorStorePort,
         collection_name: str,
     ) -> None:
+        """Initialize the file ingestion pipeline."""
         self._loaders = {ext.lower(): loader for ext, loader in loaders.items()}
         self._chunker = chunker
         self._embedder = embedder
@@ -42,6 +51,7 @@ class IngestOne:
         self._collection_name = collection_name
 
     def __call__(self, *, path: str, run_id: str | None = None) -> IngestResult:
+        """Load, chunk, embed, and store a single file."""
         suffix = Path(path).suffix.lower()
         loader = self._loaders.get(suffix)
         if loader is None:

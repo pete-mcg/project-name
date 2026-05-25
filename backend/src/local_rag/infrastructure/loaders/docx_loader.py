@@ -1,3 +1,5 @@
+"""Word document loader."""
+
 from docx import Document
 from docx.opc.exceptions import PackageNotFoundError
 
@@ -6,7 +8,10 @@ from local_rag.domain.document import LoadedDocument
 
 
 class DocxLoader:
+    """Loads text content from .docx Word files."""
+
     def load(self, *, path: str) -> LoadedDocument:
+        """Extract text content from a Word document."""
         try:
             doc = Document(path)
             text = "\n".join(p.text for p in doc.paragraphs)

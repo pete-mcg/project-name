@@ -1,3 +1,5 @@
+"""Run the full indexing pipeline across all configured folders."""
+
 import uuid
 from collections.abc import Callable
 from typing import Any, Protocol, TypedDict, cast
@@ -17,6 +19,8 @@ from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, ItemOutc
 
 
 class RunState(TypedDict):
+    """State dictionary for the indexing workflow."""
+
     run_id: str
     folders: list[str]
     folder_errors: list[IndexingRunItem]
@@ -28,10 +32,16 @@ class RunState(TypedDict):
 
 
 class IngestOnePort(Protocol):
-    def __call__(self, *, path: str, run_id: str | None = None) -> IngestResult: ...
+    """Protocol for ingesting a single file."""
+
+    def __call__(self, *, path: str, run_id: str | None = None) -> IngestResult:
+        """Ingest a single file."""
+        ...
 
 
 class RunIndexing:
+    """Use case for running a complete indexing pass across all folders."""
+
     def __init__(
         self,
         *,
@@ -45,6 +55,7 @@ class RunIndexing:
         clock: ClockPort,
         id_factory: Callable[[], str] = lambda: str(uuid.uuid4()),
     ) -> None:
+        """Initialize the indexing run orchestrator."""
         self._folder_repository = folder_repository
         self._filesystem_probe = filesystem_probe
         self._walker = walker
@@ -57,6 +68,7 @@ class RunIndexing:
         self._snapshots: list[SourceSnapshot] = []
 
     def __call__(self, *, run_id: str | None = None) -> IndexingRun:
+        """Execute the complete indexing pipeline and return the run result."""
         run_id = run_id or self._id_factory()
         self._snapshots = []
         self._run_repository.create(
@@ -104,7 +116,8 @@ class RunIndexing:
             raise RuntimeError(f"indexing run not found after completion: {run_id}")
         return succeeded_run
 
-    def _build_graph(self):
+    def _build_graph(self) -> None:
+        """Build the workflow graph for the indexing run."""
         graph = StateGraph(cast(Any, RunState))
         graph.add_node("discover", self._discover)
         graph.add_node("process", self._process)
@@ -116,6 +129,7 @@ class RunIndexing:
         return graph.compile()
 
     def _discover(self, state: RunState) -> RunState:
+        """Discover files in configured folders."""
         for folder_path in state["folders"]:
             if not self._filesystem_probe.is_readable_directory(path=folder_path):
                 item = IndexingRunItem(
@@ -145,6 +159,7 @@ class RunIndexing:
         return state
 
     def _process(self, state: RunState) -> RunState:
+        """Ingest and index discovered files."""
         collection = self._vector_store.get_or_create_collection(name=self._collection_name)
         for path in state["files"]:
             self._snapshots.append(
@@ -175,9 +190,11 @@ class RunIndexing:
         return state
 
     def _finalize(self, state: RunState) -> RunState:
+        """Finalize the indexing run."""
         return state
 
     def _update_counts(self, state: RunState) -> None:
+        """Update progress counts in the run repository."""
         total = len(state["files"]) + len(state["file_skips"])
         self._run_repository.update_counts(
             run_id=state["run_id"],
@@ -189,6 +206,7 @@ class RunIndexing:
 
     @staticmethod
     def _map_skipped_file(run_id: str, skipped: SkippedFile) -> IndexingRunItem:
+        """Map a skipped file to an indexing run item with appropriate outcome."""
         if skipped.reason.startswith("parse_error:"):
             return IndexingRunItem(
                 run_id=run_id,

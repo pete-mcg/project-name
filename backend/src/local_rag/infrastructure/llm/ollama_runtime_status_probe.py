@@ -1,3 +1,5 @@
+"""Probe to check Ollama LLM runtime status."""
+
 import json
 
 import httpx
@@ -6,6 +8,8 @@ from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
 
 
 class OllamaRuntimeStatusProbe:
+    """Checks Ollama runtime availability and available models."""
+
     def __init__(
         self,
         *,
@@ -14,12 +18,14 @@ class OllamaRuntimeStatusProbe:
         timeout_s: float = 5.0,
         client: httpx.Client | None = None,
     ) -> None:
+        """Initialize the Ollama status probe."""
         self._base_url = base_url.rstrip("/")
         self._start_command = start_command
         self._timeout_s = timeout_s
         self._client = client or httpx.Client(timeout=timeout_s)
 
     def check(self) -> LlmRuntimeStatus:
+        """Check if Ollama is reachable and return available models."""
         try:
             response = self._client.get(
                 f"{self._base_url}/api/tags",

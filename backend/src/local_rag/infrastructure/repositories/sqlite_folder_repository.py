@@ -1,3 +1,5 @@
+"""SQLite-backed folder repository."""
+
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
@@ -13,10 +15,14 @@ ConnectionFactory = Callable[[], sqlite3.Connection]
 
 
 class SqliteFolderRepository(FolderRepositoryPort):
+    """Persists and retrieves indexed document folders."""
+
     def __init__(self, connect: ConnectionFactory) -> None:
+        """Initialize repository with database connection factory."""
         self._connect = connect
 
     def add(self, *, folder: Folder) -> None:
+        """Add a folder to track for indexing."""
         conn = self._connect()
         try:
             with conn:
@@ -30,6 +36,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
             conn.close()
 
     def list(self) -> FolderListResult:
+        """List all folders with recovery status for corrupted rows."""
         conn = self._connect()
         try:
             rows = conn.execute(
@@ -55,6 +62,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
         return FolderListResult(folders=tuple(valid), recovery_failed=recovery_failed)
 
     def get(self, *, folder_id: str) -> Folder | None:
+        """Retrieve a folder by ID."""
         conn = self._connect()
         try:
             row = conn.execute(
@@ -71,6 +79,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
         )
 
     def delete(self, *, folder_id: str) -> bool:
+        """Delete a folder; returns True if a row was deleted."""
         conn = self._connect()
         try:
             with conn:

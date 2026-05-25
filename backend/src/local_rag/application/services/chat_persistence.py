@@ -1,3 +1,5 @@
+"""Chat persistence service."""
+
 import uuid
 from dataclasses import dataclass
 
@@ -12,6 +14,8 @@ from local_rag.domain.conversation import MessageStatus
 
 @dataclass(slots=True)
 class ChatPersistenceSession:
+    """Session for persisting chat messages to storage."""
+
     repository: ConversationRepositoryPort
     clock: ClockPort
     conversation_id: str
@@ -20,9 +24,11 @@ class ChatPersistenceSession:
 
     @property
     def saving_unavailable(self) -> bool:
+        """Check if saving is unavailable due to repository errors."""
         return self._disabled
 
     def save_user_message(self, *, message_id: str, content: str) -> None:
+        """Save a user message to the conversation."""
         if self._disabled:
             return
         try:
@@ -47,6 +53,7 @@ class ChatPersistenceSession:
         status: MessageStatus,
         citations: list[Citation],
     ) -> None:
+        """Save an assistant message to the conversation."""
         if self._disabled:
             return
         try:
@@ -68,6 +75,7 @@ def open_session(
     clock: ClockPort,
     conversation_id: str | None,
 ) -> ChatPersistenceSession:
+    """Open a new chat persistence session."""
     cid = conversation_id or uuid.uuid4().hex
     session = ChatPersistenceSession(
         repository=repository,

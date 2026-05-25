@@ -1,3 +1,5 @@
+"""Ollama LLM chat model client."""
+
 import json
 import threading
 from collections.abc import Iterable
@@ -11,6 +13,8 @@ from local_rag.application.ports.chat_model import (
 
 
 class OllamaChatModel:
+    """Streams chat completions from Ollama via the generate endpoint."""
+
     def __init__(
         self,
         *,
@@ -19,6 +23,7 @@ class OllamaChatModel:
         timeout_s: float = 120,
         client: httpx.Client | None = None,
     ) -> None:
+        """Initialize the Ollama chat model client."""
         self._base_url = base_url.rstrip("/")
         self._model = model
         self._timeout_s = timeout_s
@@ -31,6 +36,7 @@ class OllamaChatModel:
         cancellation_event: threading.Event | None = None,
         model: str | None = None,
     ) -> Iterable[str]:
+        """Stream generated text tokens from the Ollama model."""
         if cancellation_event is not None and cancellation_event.is_set():
             return
         effective_model = model or self._model

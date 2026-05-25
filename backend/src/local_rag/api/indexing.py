@@ -1,3 +1,5 @@
+"""Indexing API router for managing document indexing runs."""
+
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -16,6 +18,7 @@ QueryableDocumentCountDep = Annotated[int, Depends(get_queryable_document_count)
 
 
 def _status_response(run: IndexingRun) -> RunStatusResponse:
+    """Convert an IndexingRun domain object to a response."""
     return RunStatusResponse(
         id=run.id,
         status=run.status.value,
@@ -31,6 +34,7 @@ def _status_response(run: IndexingRun) -> RunStatusResponse:
 
 @router.post("/runs", status_code=status.HTTP_201_CREATED, response_model=RunStatusResponse)
 def start_run(scheduler: SchedulerDep) -> RunStatusResponse | JSONResponse:
+    """Start a new document indexing run."""
     result = scheduler.start_if_idle()
     if result.already_running:
         return JSONResponse(
@@ -55,6 +59,7 @@ def start_run(scheduler: SchedulerDep) -> RunStatusResponse | JSONResponse:
 
 @router.get("/runs/current", response_model=RunStatusResponse)
 def get_current_run(scheduler: SchedulerDep) -> RunStatusResponse:
+    """Get the current or most recent indexing run status."""
     run = scheduler.current_run_status()
     if run is None:
         raise HTTPException(status_code=404, detail="no indexing runs yet")
@@ -65,4 +70,5 @@ def get_current_run(scheduler: SchedulerDep) -> RunStatusResponse:
 def get_document_count(
     queryable_document_count: QueryableDocumentCountDep,
 ) -> DocumentCountResponse:
+    """Get the count of queryable documents in the vector store."""
     return DocumentCountResponse(count=queryable_document_count)

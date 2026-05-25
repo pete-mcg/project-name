@@ -1,3 +1,5 @@
+"""Conversation repository infrastructure port."""
+
 from datetime import datetime
 from typing import Protocol
 
@@ -14,7 +16,11 @@ class ConversationCorruptError(ConversationRepositoryError):
 
 
 class ConversationRepositoryPort(Protocol):
-    def create_conversation(self, *, conversation_id: str, now: datetime) -> None: ...
+    """Persistence adapter for chat conversations."""
+
+    def create_conversation(self, *, conversation_id: str, now: datetime) -> None:
+        """Create a new conversation."""
+        ...
 
     def append_user_message(
         self,
@@ -23,7 +29,9 @@ class ConversationRepositoryPort(Protocol):
         message_id: str,
         content: str,
         created_at: datetime,
-    ) -> None: ...
+    ) -> None:
+        """Append a user message to a conversation."""
+        ...
 
     def append_assistant_message(
         self,
@@ -34,12 +42,22 @@ class ConversationRepositoryPort(Protocol):
         status: MessageStatus,
         created_at: datetime,
         citations: list[Citation],
-    ) -> None: ...
+    ) -> None:
+        """Append an assistant message with citations to a conversation."""
+        ...
 
-    def conversation_exists(self, *, conversation_id: str) -> bool: ...
+    def conversation_exists(self, *, conversation_id: str) -> bool:
+        """Check if a conversation exists."""
+        ...
 
-    def list_conversations(self) -> list[ConversationSummary]: ...
+    def list_conversations(self) -> list[ConversationSummary]:
+        """List all conversations with summary metadata."""
+        ...
 
-    def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None: ...
+    def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None:
+        """Retrieve a conversation with full message history."""
+        ...
 
-    def delete_conversation(self, *, conversation_id: str) -> bool: ...
+    def delete_conversation(self, *, conversation_id: str) -> bool:
+        """Delete a conversation by ID; return success."""
+        ...

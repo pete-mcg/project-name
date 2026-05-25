@@ -1,3 +1,5 @@
+"""Filesystem walker for discovering and validating documents."""
+
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -11,14 +13,18 @@ from local_rag.infrastructure.loaders.txt_loader import TxtLoader
 
 
 class FilesystemWalker:
+    """Recursively walks folders and validates documents using configured loaders."""
+
     # The walker invokes loaders during the walk solely to detect parse errors
     # up-front so corrupt files land in the indexing summary (AC-001-002-003).
     # T1.4's IngestOne re-loads when chunking; carrying loaded text forward is
     # YAGNI given expected file sizes.
     def __init__(self, loaders: Mapping[str, DocumentLoaderPort]) -> None:
+        """Initialize with file extension to loader mappings."""
         self._loaders = {ext.lower(): loader for ext, loader in loaders.items()}
 
     def walk(self, *, folder_path: str) -> WalkResult:
+        """Discover and validate all loadable files in the folder and subdirectories."""
         supported: list[str] = []
         skipped: list[SkippedFile] = []
         root = Path(folder_path)
@@ -43,6 +49,7 @@ class FilesystemWalker:
 
 
 def default_walker() -> FilesystemWalker:
+    """Create a walker with standard loaders for txt, md, pdf, and docx files."""
     return FilesystemWalker(
         {
             ".txt": TxtLoader(),

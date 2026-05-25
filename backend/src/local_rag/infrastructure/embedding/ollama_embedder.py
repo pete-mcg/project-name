@@ -1,9 +1,13 @@
+"""Ollama embedding model client."""
+
 import httpx
 
 from local_rag.application.ports.embedder import EmbedderError
 
 
 class OllamaEmbedder:
+    """Generates embeddings for texts using Ollama."""
+
     def __init__(
         self,
         *,
@@ -12,11 +16,13 @@ class OllamaEmbedder:
         timeout_s: float = 60.0,
         client: httpx.Client | None = None,
     ) -> None:
+        """Initialize the Ollama embedder client."""
         self._base_url = base_url.rstrip("/")
         self._model = model
         self._client = client or httpx.Client(timeout=timeout_s)
 
     def embed(self, *, texts: list[str]) -> list[list[float]]:
+        """Generate embeddings for the provided texts."""
         if not texts:
             return []
         try:

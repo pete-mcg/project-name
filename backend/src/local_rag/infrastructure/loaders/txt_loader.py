@@ -1,3 +1,5 @@
+"""Plain text document loader."""
+
 from pathlib import Path
 
 from local_rag.application.ports.document_loader import DocumentLoadError
@@ -5,7 +7,10 @@ from local_rag.domain.document import LoadedDocument
 
 
 class TxtLoader:
+    """Loads plain text files."""
+
     def load(self, *, path: str) -> LoadedDocument:
+        """Load text content from a .txt file."""
         try:
             text = Path(path).read_text(encoding="utf-8", errors="strict")
         except (OSError, UnicodeDecodeError) as exc:

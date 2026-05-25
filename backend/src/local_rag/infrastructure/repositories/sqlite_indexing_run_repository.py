@@ -1,3 +1,5 @@
+"""SQLite-backed indexing run repository."""
+
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
@@ -8,10 +10,14 @@ ConnectionFactory = Callable[[], sqlite3.Connection]
 
 
 class SqliteIndexingRunRepository:
+    """Persists and retrieves document indexing run metadata."""
+
     def __init__(self, connect: ConnectionFactory) -> None:
+        """Initialize repository with database connection factory."""
         self._connect = connect
 
     def create(self, *, run: IndexingRun) -> None:
+        """Save a new indexing run."""
         conn = self._connect()
         try:
             with conn:
@@ -40,6 +46,7 @@ class SqliteIndexingRunRepository:
     def update_counts(
         self, *, run_id: str, total: int, processed: int, skipped: int, failed: int
     ) -> None:
+        """Update document processing counters for a run."""
         conn = self._connect()
         try:
             with conn:
@@ -55,6 +62,7 @@ class SqliteIndexingRunRepository:
             conn.close()
 
     def mark_succeeded(self, *, run_id: str, finished_at: datetime) -> None:
+        """Mark a run as succeeded."""
         conn = self._connect()
         try:
             with conn:
@@ -66,6 +74,7 @@ class SqliteIndexingRunRepository:
             conn.close()
 
     def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+        """Mark a run as failed with an error reason."""
         conn = self._connect()
         try:
             with conn:
@@ -81,6 +90,7 @@ class SqliteIndexingRunRepository:
             conn.close()
 
     def add_item(self, *, item: IndexingRunItem) -> None:
+        """Record a document processing outcome for a run."""
         conn = self._connect()
         try:
             with conn:
@@ -95,6 +105,7 @@ class SqliteIndexingRunRepository:
             conn.close()
 
     def get(self, *, run_id: str) -> IndexingRun | None:
+        """Retrieve a run by ID."""
         conn = self._connect()
         try:
             row = conn.execute(
@@ -113,6 +124,7 @@ class SqliteIndexingRunRepository:
         return self._map_row(row)
 
     def latest(self) -> IndexingRun | None:
+        """Retrieve the most recent indexing run."""
         conn = self._connect()
         try:
             row = conn.execute(
@@ -132,6 +144,7 @@ class SqliteIndexingRunRepository:
 
     @staticmethod
     def _map_row(row: sqlite3.Row) -> IndexingRun:
+        """Convert a database row to an IndexingRun domain object."""
         return IndexingRun(
             id=row["id"],
             started_at=datetime.fromisoformat(row["started_at"]),

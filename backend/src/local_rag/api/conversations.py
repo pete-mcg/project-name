@@ -1,3 +1,5 @@
+"""Conversations API router for managing chat history."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -31,6 +33,7 @@ DeleteConversationDep = Annotated[DeleteConversation, Depends(get_delete_convers
 
 @router.get("", response_model=list[ConversationSummaryResponse])
 def list_conversations(use_case: ListConversationsDep) -> list[ConversationSummaryResponse]:
+    """List all saved conversations."""
     try:
         return [
             ConversationSummaryResponse(
@@ -55,6 +58,7 @@ def get_conversation(
     conversation_id: str,
     use_case: GetConversationDep,
 ) -> ConversationDetailResponse:
+    """Get the full details of a conversation."""
     try:
         detail = use_case(conversation_id=conversation_id)
     except (ConversationCorruptError, ConversationRepositoryError) as exc:
@@ -78,6 +82,7 @@ def delete_conversation(
     conversation_id: str,
     use_case: DeleteConversationDep,
 ) -> Response:
+    """Delete a conversation."""
     try:
         deleted = use_case(conversation_id=conversation_id)
     except ConversationRepositoryError as exc:
@@ -97,6 +102,7 @@ def delete_conversation(
 
 
 def _detail_response(detail: ConversationDetail) -> ConversationDetailResponse:
+    """Convert a ConversationDetail domain object to a response."""
     return ConversationDetailResponse(
         id=detail.id,
         created_at=detail.created_at,
@@ -106,6 +112,7 @@ def _detail_response(detail: ConversationDetail) -> ConversationDetailResponse:
 
 
 def _message_response(message: PersistedMessage) -> ConversationMessageResponse:
+    """Convert a PersistedMessage domain object to a response."""
     return ConversationMessageResponse(
         id=message.id,
         role=message.role,

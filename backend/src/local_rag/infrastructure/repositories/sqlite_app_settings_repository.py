@@ -1,3 +1,5 @@
+"""SQLite-backed application settings repository."""
+
 import sqlite3
 from collections.abc import Callable
 
@@ -9,10 +11,14 @@ ConnectionFactory = Callable[[], sqlite3.Connection]
 
 
 class SqliteAppSettingsRepository(AppSettingsRepositoryPort):
+    """Persists and retrieves application configuration key-value pairs."""
+
     def __init__(self, connect: ConnectionFactory) -> None:
+        """Initialize repository with database connection factory."""
         self._connect = connect
 
     def get(self, *, key: str) -> str | None:
+        """Retrieve a setting value by key."""
         conn = self._connect()
         try:
             row = conn.execute("SELECT value FROM app_settings WHERE key = ?", (key,)).fetchone()
@@ -23,6 +29,7 @@ class SqliteAppSettingsRepository(AppSettingsRepositoryPort):
         return row["value"]
 
     def set(self, *, key: str, value: str) -> None:
+        """Set or update a setting value by key."""
         conn = self._connect()
         try:
             with conn:

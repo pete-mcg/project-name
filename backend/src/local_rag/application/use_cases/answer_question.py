@@ -1,3 +1,5 @@
+"""Answer questions using RAG with retrieved documents and conversation history."""
+
 import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -15,18 +17,24 @@ from local_rag.domain.citation import Citation
 
 @dataclass(frozen=True, slots=True)
 class ChatMessage:
+    """A single message in the conversation."""
+
     role: Literal["user", "assistant"]
     content: str
 
 
 @dataclass(frozen=True, slots=True)
 class AnswerQuestionResult:
+    """Result of answering a question with streamed tokens and citations."""
+
     answer_tokens_stream: Iterable[str]
     citations: list[Citation]
 
 
 @dataclass(frozen=True, slots=True)
 class RetrievedRow:
+    """A document chunk retrieved from the vector store."""
+
     chunk_id: str
     document: str
     similarity: float
@@ -34,6 +42,8 @@ class RetrievedRow:
 
 
 class AnswerState(TypedDict):
+    """State dictionary for the answer generation workflow."""
+
     question: str
     history: list[ChatMessage]
     query_embedding: list[float]
@@ -44,6 +54,8 @@ class AnswerState(TypedDict):
 
 
 class AnswerQuestion:
+    """Use case for answering questions using retrieved documents and conversation history."""
+
     def __init__(
         self,
         *,
@@ -57,6 +69,7 @@ class AnswerQuestion:
         context_reserve_tokens: int,
         refusal_message: str = "I cannot answer from the available documents.",
     ) -> None:
+        """Initialize the answer question use case."""
         self._embedder = embedder
         self._vector_store = vector_store
         self._chat_model = chat_model
@@ -76,6 +89,7 @@ class AnswerQuestion:
         cancellation_event: threading.Event | None = None,
         model_name: str | None = None,
     ) -> AnswerQuestionResult:
+        """Generate an answer to the question using retrieved documents."""
         from local_rag.application.services.prompt_window import estimate_tokens
 
         question_tokens = estimate_tokens(question)
@@ -107,7 +121,8 @@ class AnswerQuestion:
             citations=citations,
         )
 
-    def _build_graph(self):
+    def _build_graph(self) -> None:
+        """Build the workflow graph for question answering."""
         graph = StateGraph(cast(Any, AnswerState))
         graph.add_node("embed_query", self._embed_query)
         graph.add_node("vector_search", self._vector_search)
@@ -121,10 +136,12 @@ class AnswerQuestion:
         return graph.compile()
 
     def _embed_query(self, state: AnswerState) -> AnswerState:
+        """Embed the question using the embedder."""
         state["query_embedding"] = self._embedder.embed(texts=[state["question"]])[0]
         return state
 
     def _vector_search(self, state: AnswerState) -> AnswerState:
+        """Search the vector store for relevant documents."""
         collection = self._vector_store.get_or_create_collection(name=self._collection_name)
         state["raw_result"] = self._vector_store.query(
             collection,
@@ -134,6 +151,7 @@ class AnswerQuestion:
         return state
 
     def _assemble_context(self, state: AnswerState) -> AnswerState:
+        """Filter and assemble retrieved documents into citations."""
         result = state["raw_result"]
         if result is None:
             return state
@@ -171,6 +189,7 @@ class AnswerQuestion:
         return state
 
     def _prompt_llm(self, state: AnswerState) -> AnswerState:
+        """Construct the prompt with context and conversation history."""
         if not state["citations"]:
             return state
 
@@ -208,12 +227,14 @@ class AnswerQuestion:
 
 
 def _first(values: list[list[Any]]) -> list[Any]:
+    """Extract the first inner list or return empty list if none exists."""
     if not values:
         return []
     return values[0]
 
 
 def _parse_ordinal(value: str | None) -> int | None:
+    """Parse a string value to an integer ordinal or return None."""
     if value is None:
         return None
     try:

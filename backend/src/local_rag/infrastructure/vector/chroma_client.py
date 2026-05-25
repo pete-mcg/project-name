@@ -1,3 +1,5 @@
+"""Chroma vector database client adapter."""
+
 import logging
 from pathlib import Path
 from typing import Any
@@ -10,12 +12,16 @@ log = logging.getLogger(__name__)
 
 
 class ChromaVectorStore:
+    """Chroma vector store client for managing embeddings and document similarity search."""
+
     def __init__(self, persist_dir: Path) -> None:
+        """Initialize Chroma client with persistent storage."""
         persist_dir.mkdir(parents=True, exist_ok=True)
         self._client = chromadb.PersistentClient(path=str(persist_dir))
         log.info("chroma initialised (path=%s)", persist_dir)
 
     def get_or_create_collection(self, name: str) -> Any:
+        """Get or create a collection with cosine similarity metric."""
         return self._client.get_or_create_collection(
             name=name,
             metadata={"hnsw:space": "cosine"},
@@ -30,6 +36,7 @@ class ChromaVectorStore:
         documents: list[str],
         metadatas: list[dict[str, str]],
     ) -> None:
+        """Add embeddings and documents to the collection."""
         collection.add(
             ids=ids,
             embeddings=embeddings,
@@ -46,6 +53,7 @@ class ChromaVectorStore:
         documents: list[str],
         metadatas: list[dict[str, str]],
     ) -> None:
+        """Upsert embeddings and documents to the collection."""
         collection.upsert(
             ids=ids,
             embeddings=embeddings,
@@ -54,12 +62,15 @@ class ChromaVectorStore:
         )
 
     def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
+        """Delete all embeddings for a given source file."""
         collection.delete(where={"source_path": source_path})
 
     def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
+        """Delete all embeddings for a given indexing run."""
         collection.delete(where={"run_id": run_id})
 
     def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+        """Retrieve all embeddings and metadata for a source file."""
         raw = collection.get(
             where={"source_path": source_path}, include=["embeddings", "metadatas", "documents"]
         )
@@ -71,6 +82,7 @@ class ChromaVectorStore:
         )
 
     def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None:
+        """Restore embeddings from a snapshot."""
         if not snapshot.ids:
             return
         collection.upsert(
@@ -81,6 +93,7 @@ class ChromaVectorStore:
         )
 
     def count_distinct_source_paths(self, collection: Any) -> int:
+        """Count unique source files in the collection."""
         raw = collection.get(include=["metadatas"])
         metadatas = raw.get("metadatas", [])
         return len(
@@ -98,6 +111,7 @@ class ChromaVectorStore:
         query_embeddings: list[list[float]],
         n_results: int,
     ) -> QueryResult:
+        """Query the collection for similar embeddings."""
         raw = collection.query(
             query_embeddings=query_embeddings,
             n_results=n_results,

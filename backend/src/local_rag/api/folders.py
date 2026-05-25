@@ -1,3 +1,5 @@
+"""Folders API router for managing document source folders."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -27,6 +29,7 @@ RemoveFolderDep = Annotated[RemoveFolder, Depends(get_remove_folder)]
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=FolderResponse)
 def add_folder(body: AddFolderRequest, use_case: AddFolderDep) -> FolderResponse:
+    """Add a folder to the indexing queue."""
     try:
         folder = use_case(path=body.path)
     except FolderNotUsableError as exc:
@@ -38,6 +41,7 @@ def add_folder(body: AddFolderRequest, use_case: AddFolderDep) -> FolderResponse
 
 @router.get("")
 def list_folders(use_case: ListFoldersDep) -> JSONResponse:
+    """List all indexed folders."""
     result = use_case()
     payload = ListFoldersResponse(
         folders=[FolderResponse(id=f.id, path=f.path, added_at=f.added_at) for f in result.folders],
@@ -48,6 +52,7 @@ def list_folders(use_case: ListFoldersDep) -> JSONResponse:
 
 @router.delete("/{folder_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_folder(folder_id: str, use_case: RemoveFolderDep) -> Response:
+    """Remove a folder from indexing."""
     try:
         use_case(folder_id=folder_id)
     except FolderNotFoundError as exc:

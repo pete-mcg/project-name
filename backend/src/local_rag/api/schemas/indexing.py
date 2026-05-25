@@ -1,3 +1,5 @@
+"""Indexing request and response schemas."""
+
 from datetime import datetime
 from typing import Literal
 
@@ -5,6 +7,8 @@ from pydantic import BaseModel
 
 
 class RunStatusResponse(BaseModel):
+    """Response with the status of an indexing run."""
+
     id: str
     status: Literal["running", "succeeded", "failed"]
     total: int
@@ -17,9 +21,13 @@ class RunStatusResponse(BaseModel):
 
 
 class AlreadyRunningResponse(BaseModel):
+    """Response indicating an indexing run is already in progress."""
+
     detail: str
     run_id: str
 
 
 class DocumentCountResponse(BaseModel):
+    """Response with the count of queryable documents."""
+
     count: int

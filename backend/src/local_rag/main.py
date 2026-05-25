@@ -1,3 +1,5 @@
+"""FastAPI application factory and server entrypoint."""
+
 import asyncio
 import logging
 from collections.abc import AsyncIterator
@@ -51,6 +53,8 @@ def create_app(
     scheduler_override=None,
     llm_runtime_status_probe_override=None,
 ) -> FastAPI:
+    """Create and configure the FastAPI application with all routers and state."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings = settings_override or Settings()

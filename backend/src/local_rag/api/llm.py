@@ -1,3 +1,5 @@
+"""LLM API router for querying runtime status."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -13,6 +15,7 @@ LlmRuntimeStatusProbeDep = Annotated[LlmRuntimeStatusPort, Depends(get_llm_runti
 
 @router.get("/status", response_model=LlmStatusResponse)
 def get_llm_status(probe: LlmRuntimeStatusProbeDep) -> LlmStatusResponse:
+    """Get LLM runtime status and available models."""
     status = probe.check()
     return LlmStatusResponse(
         reachable=status.reachable,

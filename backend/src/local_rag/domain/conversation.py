@@ -1,3 +1,5 @@
+"""Conversation domain models."""
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
@@ -10,6 +12,8 @@ MessageRole = Literal["user", "assistant"]
 
 @dataclass(frozen=True, slots=True)
 class PersistedMessage:
+    """A message in a persisted conversation."""
+
     id: str
     conversation_id: str
     role: MessageRole
@@ -22,6 +26,8 @@ class PersistedMessage:
 
 @dataclass(frozen=True, slots=True)
 class Conversation:
+    """A conversation with timestamps."""
+
     id: str
     created_at: datetime
     last_message_at: datetime
@@ -29,6 +35,8 @@ class Conversation:
 
 @dataclass(frozen=True, slots=True)
 class ConversationSummary:
+    """Summary of a conversation with title and timestamp."""
+
     id: str
     title: str
     last_message_at: datetime
@@ -36,6 +44,8 @@ class ConversationSummary:
 
 @dataclass(frozen=True, slots=True)
 class ConversationDetail:
+    """Full conversation details including all messages."""
+
     id: str
     created_at: datetime
     last_message_at: datetime

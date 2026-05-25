@@ -1,3 +1,5 @@
+"""PDF document loader."""
+
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
@@ -6,7 +8,10 @@ from local_rag.domain.document import LoadedDocument
 
 
 class PdfLoader:
+    """Loads text content from PDF files."""
+
     def load(self, *, path: str) -> LoadedDocument:
+        """Extract text content from a PDF file."""
         try:
             reader = PdfReader(path)
             parts = [(page.extract_text() or "") for page in reader.pages]

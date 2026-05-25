@@ -1,3 +1,5 @@
+"""Recursive character-level chunking strategy."""
+
 import hashlib
 
 from local_rag.domain.chunk import Chunk
@@ -11,17 +13,21 @@ _SEPARATORS = ("\n\n", "\n", ". ", " ", "")
 
 
 class RecursiveCharacterChunker:
+    """Splits documents into overlapping chunks using hierarchical delimiters."""
+
     def __init__(
         self,
         chunk_size: int = _DEFAULT_CHUNK_SIZE,
         chunk_overlap: int = _DEFAULT_CHUNK_OVERLAP,
     ) -> None:
+        """Initialize chunker with size and overlap constraints."""
         if chunk_overlap >= chunk_size:
             raise ValueError("chunk_overlap must be < chunk_size")
         self._chunk_size = chunk_size
         self._chunk_overlap = chunk_overlap
 
     def chunk(self, *, document: LoadedDocument) -> list[Chunk]:
+        """Split document into overlapping chunks."""
         text = document.text
         if not text or not text.strip():
             return []

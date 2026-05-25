@@ -1,3 +1,5 @@
+"""SQLite-backed conversation and message repository."""
+
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
@@ -21,10 +23,14 @@ TITLE_LIMIT = 80
 
 
 class SqliteConversationRepository:
+    """Persists and retrieves conversations with messages and citations."""
+
     def __init__(self, connect: ConnectionFactory) -> None:
+        """Initialize repository with database connection factory."""
         self._connect = connect
 
     def create_conversation(self, *, conversation_id: str, now: datetime) -> None:
+        """Create a new conversation."""
         try:
             conn = self._connect()
             try:
@@ -49,6 +55,7 @@ class SqliteConversationRepository:
         content: str,
         created_at: datetime,
     ) -> None:
+        """Add a user message to a conversation."""
         self._append_message(
             conversation_id=conversation_id,
             message_id=message_id,
@@ -69,6 +76,7 @@ class SqliteConversationRepository:
         created_at: datetime,
         citations: list[Citation],
     ) -> None:
+        """Add an assistant message with citations to a conversation."""
         self._append_message(
             conversation_id=conversation_id,
             message_id=message_id,
@@ -80,6 +88,7 @@ class SqliteConversationRepository:
         )
 
     def conversation_exists(self, *, conversation_id: str) -> bool:
+        """Check if a conversation exists."""
         try:
             conn = self._connect()
             try:
@@ -96,6 +105,7 @@ class SqliteConversationRepository:
         return row is not None
 
     def list_conversations(self) -> list[ConversationSummary]:
+        """List all conversations with derived titles and last message timestamp."""
         try:
             conn = self._connect()
             try:
@@ -129,6 +139,7 @@ class SqliteConversationRepository:
             raise ConversationRepositoryError("Failed to list conversations") from exc
 
     def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None:
+        """Retrieve a conversation with all messages and citations in order."""
         try:
             conn = self._connect()
             try:
@@ -195,6 +206,7 @@ class SqliteConversationRepository:
             ) from exc
 
     def delete_conversation(self, *, conversation_id: str) -> bool:
+        """Delete a conversation and all its messages and citations."""
         try:
             conn = self._connect()
             try:
@@ -222,6 +234,7 @@ class SqliteConversationRepository:
         created_at: datetime,
         citations: list[Citation],
     ) -> None:
+        """Insert a message with citations and update conversation timestamp."""
         try:
             conn = self._connect()
             try:
@@ -275,6 +288,7 @@ class SqliteConversationRepository:
 
 
 def _conversation_title(content: str) -> str:
+    """Derive a conversation title from the first user message, truncated if needed."""
     normalized = " ".join(content.split())
     if normalized == "":
         return "(untitled)"
@@ -284,12 +298,14 @@ def _conversation_title(content: str) -> str:
 
 
 def _parse_role(value: str) -> MessageRole:
+    """Parse and validate a message role string."""
     if value not in {"user", "assistant"}:
         raise ConversationCorruptError(f"Invalid message role {value!r}")
     return cast(MessageRole, value)
 
 
 def _parse_status(value: str) -> MessageStatus:
+    """Parse and validate a message status string."""
     if value not in {"complete", "stopped", "errored"}:
         raise ConversationCorruptError(f"Invalid message status {value!r}")
     return cast(MessageStatus, value)

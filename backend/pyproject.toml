@@ -53,7 +53,14 @@ line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "N", "UP", "SIM"]
+select = ["D", "E", "F", "I", "B", "N", "UP", "SIM"]
+# Silence ruff warnings about incompatible D rule pairs: keep D211 (no blank
+# line before class) over D203, and D212 (multi-line summary first line) over D213.
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test code does not require docstrings.
+"tests/**" = ["D"]
 
 [tool.importlinter]
 root_package = "local_rag"

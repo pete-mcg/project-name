@@ -1,3 +1,5 @@
+"""SQLite schema migration runner."""
+
 import logging
 from pathlib import Path
 
@@ -9,6 +11,7 @@ MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 
 
 def run_migrations(sqlite_path: Path) -> None:
+    """Apply pending migrations to the SQLite database."""
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
     backend = get_backend(f"sqlite:///{sqlite_path}")
     migrations = read_migrations(str(MIGRATIONS_DIR))

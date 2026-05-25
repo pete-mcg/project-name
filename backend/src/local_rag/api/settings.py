@@ -1,3 +1,5 @@
+"""Settings API router for managing application configuration."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -31,6 +33,7 @@ ListAvailableChatModelsDep = Annotated[
 
 @router.get("/chat-model", response_model=ChatModelResponse)
 def get_chat_model(get_selected: GetSelectedChatModelDep) -> ChatModelResponse:
+    """Get the currently selected chat model."""
     return ChatModelResponse(name=get_selected())
 
 
@@ -40,6 +43,7 @@ def put_chat_model(
     select: SelectChatModelDep,
     get_selected: GetSelectedChatModelDep,
 ) -> ChatModelResponse:
+    """Update the selected chat model."""
     try:
         select(name=payload.name)
     except ValueError as exc:
@@ -54,6 +58,7 @@ def put_chat_model(
 def get_available_chat_models(
     list_available: ListAvailableChatModelsDep,
 ) -> AvailableChatModelsResponse:
+    """List available chat models from the LLM runtime."""
     result = list_available()
     return AvailableChatModelsResponse(
         reachable=result.reachable,

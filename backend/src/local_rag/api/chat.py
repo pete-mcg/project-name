@@ -1,3 +1,5 @@
+"""Chat API router for answering questions and managing messages."""
+
 import uuid
 from collections.abc import Iterator
 from typing import Annotated, Protocol
@@ -64,6 +66,8 @@ GetSelectedChatModelDep = Annotated[
 
 
 class AnswerQuestionPort(Protocol):
+    """Protocol for the AnswerQuestion use case callable."""
+
     def __call__(
         self,
         *,
@@ -71,7 +75,9 @@ class AnswerQuestionPort(Protocol):
         conversation_history: list[ChatMessage] | None = None,
         cancellation_event=None,
         model_name: str | None = None,
-    ): ...
+    ) -> None:
+        """Call the answer question use case."""
+        ...
 
 
 @router.post("/messages")
@@ -85,6 +91,7 @@ def create_chat_message(
     runtime_status_probe: LlmRuntimeStatusProbeDep,
     get_selected_chat_model: GetSelectedChatModelDep,
 ) -> StreamingResponse:
+    """Create a chat message and stream the answer with citations."""
     if not payload.question.strip():
         raise HTTPException(
             status_code=400,
@@ -160,6 +167,7 @@ def stop_chat_message(
     message_id: str,
     registry: ChatCancellationRegistryDep,
 ) -> Response:
+    """Stop an in-flight chat message generation."""
     result = registry.stop(message_id)
     if result in {"active", "finished"}:
         return Response(status_code=204)
@@ -183,6 +191,7 @@ def _stream_chat(
     runtime_status_probe: LlmRuntimeStatusPort | None = None,
     model_name: str | None = None,
 ) -> Iterator[str]:
+    """Stream chat answer tokens and events as server-sent events."""
     handle = registry.register(message_id)
     partial_answer: list[str] = []
     try:
@@ -317,6 +326,7 @@ def _persist_assistant(
     status: MessageStatus,
     citations: list[Citation],
 ) -> None:
+    """Save an assistant message to the persistence session."""
     if session is None:
         return
     session.save_assistant_message(
@@ -333,6 +343,7 @@ def _token_payload(
     token: str,
     conversation_id: str | None = None,
 ) -> dict[str, str]:
+    """Create a token event payload dictionary."""
     payload = ChatTokenEventPayload(
         message_id=message_id,
         token=token,

@@ -1,3 +1,5 @@
+"""Indexing scheduler service."""
+
 import logging
 import threading
 import uuid
@@ -15,11 +17,15 @@ Executor = Callable[[Callable[[], None]], None]
 
 @dataclass(frozen=True, slots=True)
 class StartResult:
+    """Result of starting an indexing run."""
+
     run_id: str
     already_running: bool
 
 
 class IndexingScheduler:
+    """Scheduler for running indexing tasks."""
+
     def __init__(
         self,
         *,
@@ -28,6 +34,7 @@ class IndexingScheduler:
         executor: Executor,
         id_factory: Callable[[], str] = lambda: str(uuid.uuid4()),
     ) -> None:
+        """Initialize the scheduler with indexing function and executor."""
         self._run_indexing = run_indexing
         self._run_repository = run_repository
         self._executor = executor
@@ -36,6 +43,7 @@ class IndexingScheduler:
         self._current_run_id: str | None = None
 
     def start_if_idle(self) -> StartResult:
+        """Start a new indexing run if no run is currently active."""
         with self._lock:
             if self._current_run_id is not None:
                 return StartResult(run_id=self._current_run_id, already_running=True)
@@ -56,10 +64,12 @@ class IndexingScheduler:
         return StartResult(run_id=run_id, already_running=False)
 
     def is_running(self) -> bool:
+        """Check if an indexing run is currently active."""
         with self._lock:
             return self._current_run_id is not None
 
     def current_run_status(self) -> IndexingRun | None:
+        """Get the current run status or the latest completed run."""
         with self._lock:
             run_id = self._current_run_id
         if run_id is not None:
