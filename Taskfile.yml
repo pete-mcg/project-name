@@ -32,12 +32,19 @@ tasks:
       - task: lint:frontend
 
   lint:backend:
-    desc: Ruff check + format check + import-linter contracts.
+    desc: Ruff check + format check + import-linter contracts + ty type check.
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv run ruff check .
       - uv run ruff format --check .
       - uv run lint-imports
+      - uv run ty check
+
+  typecheck:backend:
+    desc: Run ty (Astral) static type checker over backend src + tests.
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv run ty check
 
   lint:frontend:
     desc: Oxlint + Oxfmt check + Steiger (FSD) check.

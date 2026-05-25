@@ -23,6 +23,7 @@ dev = [
     "asgi-lifespan>=2.1",
     "ruff>=0.7",
     "import-linter>=2.11",
+    "ty>=0.0.39",
 ]
 
 [build-system]
@@ -36,6 +37,16 @@ packages = ["src/local_rag"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["src"]
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.environment]
+python-version = "3.12"
+root = ["./src", "./tests"]
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.ruff]
 line-length = 100
