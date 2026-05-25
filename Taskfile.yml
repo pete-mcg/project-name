@@ -32,18 +32,20 @@ tasks:
       - task: lint:frontend
 
   lint:backend:
-    desc: Ruff check + format check.
+    desc: Ruff check + format check + import-linter contracts.
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv run ruff check .
       - uv run ruff format --check .
+      - uv run lint-imports
 
   lint:frontend:
-    desc: Oxlint + Oxfmt check.
+    desc: Oxlint + Oxfmt check + Steiger (FSD) check.
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npx oxlint
       - npx oxfmt --check
+      - npm run lint:fsd
 
   test:
     desc: Run backend and frontend test suites.

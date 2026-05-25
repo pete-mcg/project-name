@@ -149,7 +149,7 @@ A task is done only when all of the following hold:
 
 1. Full backend test suite passes (`pytest`).
 2. Full frontend test suite passes (`vitest`) — only when the task touches the frontend.
-3. Linter and formatter clean (`ruff check` + `ruff format --check` backend; `oxlint` + `oxfmt --check` frontend).
+3. Linter and formatter clean (`ruff check` + `ruff format --check` + `lint-imports` backend; `oxlint` + `oxfmt --check` + `npm run lint:fsd` frontend).
 4. `docker compose up` still healthy. No service crashes on boot. Applies only after compose exists — from T0.5 onward.
 5. No regressions in prior tasks.
 6. The task's Verification steps pass.

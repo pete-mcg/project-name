@@ -22,6 +22,7 @@ dev = [
     "pytest-asyncio>=0.24",
     "asgi-lifespan>=2.1",
     "ruff>=0.7",
+    "import-linter>=2.11",
 ]
 
 [build-system]
@@ -42,3 +43,43 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.importlinter]
+root_package = "local_rag"
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture layers"
+type = "layers"
+containers = ["local_rag"]
+layers = [
+    "api",
+    "infrastructure",
+    "application",
+    "domain",
+]
+exhaustive = false
+
+[[tool.importlinter.contracts]]
+name = "Domain has no project dependencies beyond itself"
+type = "forbidden"
+source_modules = ["local_rag.domain"]
+forbidden_modules = [
+    "local_rag.application",
+    "local_rag.infrastructure",
+    "local_rag.api",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not import infrastructure or api"
+type = "forbidden"
+source_modules = ["local_rag.application"]
+forbidden_modules = [
+    "local_rag.infrastructure",
+    "local_rag.api",
+]
+
+[[tool.importlinter.contracts]]
+name = "Infrastructure does not import api"
+type = "forbidden"
+source_modules = ["local_rag.infrastructure"]
+forbidden_modules = ["local_rag.api"]

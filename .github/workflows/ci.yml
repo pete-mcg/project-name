@@ -23,6 +23,8 @@ jobs:
         run: uv run ruff check .
       - name: Ruff format check
         run: uv run ruff format --check .
+      - name: Import Linter (Clean Architecture)
+        run: uv run lint-imports
       - name: Pytest
         run: uv run pytest
 
@@ -45,5 +47,7 @@ jobs:
         run: npx oxlint
       - name: Oxfmt check
         run: npx oxfmt --check
+      - name: Steiger (FSD architecture)
+        run: npm run lint:fsd
       - name: Vitest
         run: npm test -- --run
