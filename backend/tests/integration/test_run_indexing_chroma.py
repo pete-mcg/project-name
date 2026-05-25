@@ -106,7 +106,7 @@ def _add_folder(folder_repo: SqliteFolderRepository, path: Path) -> None:
     )
 
 
-def test_AC_001_004_004_failed_run_leaves_no_queryable_vectors_from_that_run(
+def test_ac_001_004_004_failed_run_leaves_no_queryable_vectors_from_that_run(
     stack, tmp_path: Path
 ) -> None:
     _, vector_store, folder_repo, run_repo = stack

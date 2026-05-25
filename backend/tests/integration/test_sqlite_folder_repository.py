@@ -37,7 +37,7 @@ def test_add_then_list_roundtrip(repo: SqliteFolderRepository) -> None:
     assert result.folders[0].path == f.path
 
 
-def test_add_duplicate_path_raises_FolderAlreadyExistsError(
+def test_add_duplicate_path_raises_folder_already_exists_error(
     repo: SqliteFolderRepository,
 ) -> None:
     repo.add(folder=_folder(id_="a"))
@@ -53,7 +53,7 @@ def test_delete_removes_row_and_returns_true(repo: SqliteFolderRepository) -> No
     assert repo.delete(folder_id=f.id) is False
 
 
-def test_AC_004_003_003_corrupt_row_is_skipped_and_flag_set(
+def test_ac_004_003_003_corrupt_row_is_skipped_and_flag_set(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     data_dir = tmp_path / "data"

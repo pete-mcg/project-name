@@ -168,7 +168,7 @@ async def _iter_sse_events(response):
             yield event_name, json.loads(data)
 
 
-async def test_AC_002_001_003_empty_question_returns_400_empty_input_without_stream(
+async def test_ac_002_001_003_empty_question_returns_400_empty_input_without_stream(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
@@ -184,7 +184,7 @@ async def test_AC_002_001_003_empty_question_returns_400_empty_input_without_str
     assert fake.calls == []
 
 
-async def test_AC_002_002_001_happy_path_streams_token_citation_done_in_order(
+async def test_ac_002_002_001_happy_path_streams_token_citation_done_in_order(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(
@@ -231,7 +231,7 @@ async def test_AC_002_002_001_happy_path_streams_token_citation_done_in_order(
     assert conversation_id
 
 
-async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_then_error(
+async def test_ac_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_then_error(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
@@ -261,7 +261,7 @@ async def test_AC_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
     assert conversation_id
 
 
-async def test_AC_002_002_002_stop_active_generation_ends_stream_with_stopped_done(
+async def test_ac_002_002_002_stop_active_generation_ends_stream_with_stopped_done(
     tmp_path: Path,
 ) -> None:
     fake = StopAwareAnswerQuestion()
@@ -329,7 +329,7 @@ async def test_stop_finished_message_is_idempotent_204(tmp_path: Path) -> None:
     assert stop_response.status_code == 204
 
 
-async def test_AC_002_004_003_empty_history_passed_through_without_prior_context(
+async def test_ac_002_004_003_empty_history_passed_through_without_prior_context(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
@@ -340,7 +340,7 @@ async def test_AC_002_004_003_empty_history_passed_through_without_prior_context
     assert fake.calls == [("Hi?", [])]
 
 
-async def test_AC_002_001_004_running_zero_docs_returns_indexing_error_no_tokens(
+async def test_ac_002_001_004_running_zero_docs_returns_indexing_error_no_tokens(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
@@ -411,7 +411,7 @@ class QuestionTooLargeAnswerQuestion:
         raise QuestionTooLargeError("Question alone exceeds input budget.")
 
 
-async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
+async def test_ac_002_004_002_question_too_large_emits_terminal_error_event(
     tmp_path: Path,
 ) -> None:
     fake = QuestionTooLargeAnswerQuestion()
@@ -441,7 +441,7 @@ async def test_AC_002_004_002_question_too_large_emits_terminal_error_event(
     assert fake.calls == ["Hi?"]
 
 
-async def test_AC_003_001_001_round_trip_persists_user_assistant_citations(
+async def test_ac_003_001_001_round_trip_persists_user_assistant_citations(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(
@@ -487,7 +487,7 @@ async def test_AC_003_001_001_round_trip_persists_user_assistant_citations(
     assert [r["source_filename"] for r in citations] == ["notes.txt"]
 
 
-async def test_AC_003_001_002_empty_session_writes_no_row(tmp_path: Path) -> None:
+async def test_ac_003_001_002_empty_session_writes_no_row(tmp_path: Path) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
     async for client, app in _client_with_fake(tmp_path, fake):
@@ -504,7 +504,7 @@ async def test_AC_003_001_002_empty_session_writes_no_row(tmp_path: Path) -> Non
     assert row[0] == 0
 
 
-async def test_AC_003_001_002_existing_conversation_only_appends(tmp_path: Path) -> None:
+async def test_ac_003_001_002_existing_conversation_only_appends(tmp_path: Path) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
     async for client, app in _client_with_fake(tmp_path, fake):
@@ -552,7 +552,7 @@ async def test_AC_003_001_002_existing_conversation_only_appends(tmp_path: Path)
     assert all(r["conversation_id"] == conv_id for r in messages)
 
 
-async def test_AC_003_001_003_write_failure_emits_warning_and_stream_completes(
+async def test_ac_003_001_003_write_failure_emits_warning_and_stream_completes(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_chat_persistence_factory
@@ -624,7 +624,7 @@ async def test_AC_003_001_003_write_failure_emits_warning_and_stream_completes(
     assert any(name == "citation" for name, _ in events)
 
 
-async def test_AC_004_002_001_pre_request_ollama_unreachable_emits_error_event(
+async def test_ac_004_002_001_pre_request_ollama_unreachable_emits_error_event(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
@@ -670,7 +670,7 @@ async def test_AC_004_002_001_pre_request_ollama_unreachable_emits_error_event(
     assert message_count == 0
 
 
-async def test_AC_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollama_unreachable(
+async def test_ac_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollama_unreachable(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
@@ -727,7 +727,7 @@ async def test_AC_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollam
     ]
 
 
-async def test_AC_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_stream_lost(
+async def test_ac_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_stream_lost(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
@@ -786,7 +786,7 @@ class ModelFailingAnswerQuestion:
         return AnswerQuestionResult(answer_tokens_stream=_raise(), citations=[])
 
 
-async def test_AC_004_001_001_chat_uses_selected_model_for_new_conversation(
+async def test_ac_004_001_001_chat_uses_selected_model_for_new_conversation(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
@@ -799,7 +799,7 @@ async def test_AC_004_001_001_chat_uses_selected_model_for_new_conversation(
     assert fake.model_names == ["llama3:8b"]
 
 
-async def test_AC_004_001_001_chat_uses_selected_model_for_existing_conversation(
+async def test_ac_004_001_001_chat_uses_selected_model_for_existing_conversation(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
@@ -816,7 +816,7 @@ async def test_AC_004_001_001_chat_uses_selected_model_for_existing_conversation
     assert fake.model_names == ["llama3:8b", "llama3:8b"]
 
 
-async def test_AC_004_001_001_chat_falls_back_to_default_when_no_selection(
+async def test_ac_004_001_001_chat_falls_back_to_default_when_no_selection(
     tmp_path: Path,
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
@@ -828,7 +828,7 @@ async def test_AC_004_001_001_chat_falls_back_to_default_when_no_selection(
     assert fake.model_names == [default_model]
 
 
-async def test_AC_004_001_003_model_not_available_emits_model_failed_event(
+async def test_ac_004_001_003_model_not_available_emits_model_failed_event(
     tmp_path: Path,
 ) -> None:
     fake = ModelFailingAnswerQuestion(model_name="phi3:mini")

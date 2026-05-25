@@ -25,7 +25,7 @@ async def client(
         yield c, data_dir
 
 
-async def test_AC_001_001_001_post_valid_folder_returns_201_and_get_lists_it(
+async def test_ac_001_001_001_post_valid_folder_returns_201_and_get_lists_it(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -41,12 +41,12 @@ async def test_AC_001_001_001_post_valid_folder_returns_201_and_get_lists_it(
     get = await c.get("/folders")
     assert get.status_code == 200
     payload = get.json()
-    assert payload["recoveryFailed"] is False
+    assert payload["recovery_failed"] is False
     assert len(payload["folders"]) == 1
     assert payload["folders"][0]["path"] == str(target.resolve())
 
 
-async def test_AC_001_001_002_post_two_folders_get_returns_both(
+async def test_ac_001_001_002_post_two_folders_get_returns_both(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -62,7 +62,7 @@ async def test_AC_001_001_002_post_two_folders_get_returns_both(
     assert paths == {str(a.resolve()), str(b.resolve())}
 
 
-async def test_AC_001_001_003_post_missing_path_returns_400_and_not_listed(
+async def test_ac_001_001_003_post_missing_path_returns_400_and_not_listed(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -104,7 +104,7 @@ async def test_delete_unknown_id_returns_404(client: tuple[AsyncClient, Path]) -
     assert res.status_code == 404
 
 
-async def test_AC_004_003_003_corrupt_row_yields_recovery_failed_true_in_get(
+async def test_ac_004_003_003_corrupt_row_yields_recovery_failed_true_in_get(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, data_dir = client
@@ -120,15 +120,15 @@ async def test_AC_004_003_003_corrupt_row_yields_recovery_failed_true_in_get(
         raw.commit()
 
     payload = (await c.get("/folders")).json()
-    assert payload["recoveryFailed"] is True
+    assert payload["recovery_failed"] is True
     assert len(payload["folders"]) == 1
     assert payload["folders"][0]["path"] == str(good.resolve())
 
 
-async def test_get_response_uses_camelCase_recoveryFailed_key(
+async def test_get_response_uses_camel_case_recovery_failed_key(
     client: tuple[AsyncClient, Path],
 ) -> None:
     c, _ = client
     payload = (await c.get("/folders")).json()
-    assert "recoveryFailed" in payload
+    assert "recovery_failed" in payload
     assert "recovery_failed" not in payload

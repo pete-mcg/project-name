@@ -127,7 +127,7 @@ def _use_case(
     )
 
 
-def test_AC_002_001_001_relevant_result_returns_grounded_answer_and_citations() -> None:
+def test_ac_002_001_001_relevant_result_returns_grounded_answer_and_citations() -> None:
     uc, embedder, vector_store, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1"]],
@@ -154,7 +154,7 @@ def test_AC_002_001_001_relevant_result_returns_grounded_answer_and_citations() 
     assert result.citations[0].ordinal == 4
 
 
-def test_AC_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> None:
+def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> None:
     uc, _, _, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1"]],
@@ -171,7 +171,7 @@ def test_AC_002_001_002_no_result_above_threshold_returns_refusal_without_citati
     assert chat_model.prompts == []
 
 
-def test_AC_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> None:
+def test_ac_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> None:
     uc, _, _, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1", "chunk-2"]],
@@ -229,7 +229,7 @@ def _single_row_result(document: str = "Alpha is first.") -> QueryResult:
     )
 
 
-def test_AC_002_004_002_long_history_oldest_turns_dropped_to_fit_budget() -> None:
+def test_ac_002_004_002_long_history_oldest_turns_dropped_to_fit_budget() -> None:
     uc, _, _, chat_model = _use_case(
         _single_row_result(),
         input_budget_tokens=100,
@@ -261,7 +261,7 @@ def test_question_alone_exceeding_budget_raises_question_too_large() -> None:
     raise AssertionError("expected QuestionTooLargeError")
 
 
-def test_AC_002_004_001_followup_prompt_includes_prior_topic() -> None:
+def test_ac_002_004_001_followup_prompt_includes_prior_topic() -> None:
     uc, _, _, chat_model = _use_case(_single_row_result())
     history = [
         ChatMessage(role="user", content="Tell me about alpha"),

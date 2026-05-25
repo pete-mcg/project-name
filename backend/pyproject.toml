@@ -53,7 +53,7 @@ line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM"]
+select = ["E", "F", "I", "B", "N", "UP", "SIM"]
 
 [tool.importlinter]
 root_package = "local_rag"

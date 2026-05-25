@@ -31,14 +31,14 @@ def _suffixes(paths: tuple[str, ...]) -> set[str]:
     return {Path(p).suffix.lower() for p in paths}
 
 
-def test_AC_001_002_001_walker_returns_all_supported_files(temp_folder: Path) -> None:
+def test_ac_001_002_001_walker_returns_all_supported_files(temp_folder: Path) -> None:
     result = default_walker().walk(folder_path=str(temp_folder))
     # exclude corrupted.pdf which lands in skipped
     valid_suffixes = _suffixes(result.supported_files)
     assert {".txt", ".md", ".docx"}.issubset(valid_suffixes)
 
 
-def test_AC_001_002_002_walker_skips_unsupported_types(temp_folder: Path) -> None:
+def test_ac_001_002_002_walker_skips_unsupported_types(temp_folder: Path) -> None:
     result = default_walker().walk(folder_path=str(temp_folder))
     png_skips = [s for s in result.skipped if s.path.endswith(".png")]
     assert len(png_skips) == 1
@@ -49,7 +49,7 @@ def test_AC_001_002_002_walker_skips_unsupported_types(temp_folder: Path) -> Non
     assert any(p.endswith("sample.docx") for p in result.supported_files)
 
 
-def test_AC_001_002_003_walker_skips_corrupted_file_with_reason(temp_folder: Path) -> None:
+def test_ac_001_002_003_walker_skips_corrupted_file_with_reason(temp_folder: Path) -> None:
     result = default_walker().walk(folder_path=str(temp_folder))
     corrupted = [s for s in result.skipped if s.path.endswith("corrupted.pdf")]
     assert len(corrupted) == 1

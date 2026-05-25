@@ -39,7 +39,7 @@ class FakeProbe:
         return self._all or path in self._readable
 
 
-def test_AC_001_001_001_add_valid_folder_persists_and_returns(tmp_path) -> None:
+def test_ac_001_001_001_add_valid_folder_persists_and_returns(tmp_path) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -52,7 +52,7 @@ def test_AC_001_001_001_add_valid_folder_persists_and_returns(tmp_path) -> None:
     assert listed.recovery_failed is False
 
 
-def test_AC_001_001_002_add_two_folders_both_returned_by_list(tmp_path) -> None:
+def test_ac_001_001_002_add_two_folders_both_returned_by_list(tmp_path) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -68,7 +68,7 @@ def test_AC_001_001_002_add_two_folders_both_returned_by_list(tmp_path) -> None:
     assert {f.path for f in listed.folders} == {str(a.resolve()), str(b.resolve())}
 
 
-def test_AC_001_001_003_add_nonexistent_path_raises_FolderNotUsableError() -> None:
+def test_ac_001_001_003_add_nonexistent_path_raises_folder_not_usable_error() -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)
@@ -78,7 +78,7 @@ def test_AC_001_001_003_add_nonexistent_path_raises_FolderNotUsableError() -> No
     assert repo.list().folders == ()
 
 
-def test_AC_001_001_003_add_unreadable_path_raises_FolderNotUsableError() -> None:
+def test_ac_001_001_003_add_unreadable_path_raises_folder_not_usable_error() -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)
@@ -88,7 +88,7 @@ def test_AC_001_001_003_add_unreadable_path_raises_FolderNotUsableError() -> Non
     assert "readable" in excinfo.value.reason
 
 
-def test_remove_unknown_id_raises_FolderNotFoundError() -> None:
+def test_remove_unknown_id_raises_folder_not_found_error() -> None:
     repo = FakeFolderRepository()
     remove = RemoveFolder(repo=repo)
     with pytest.raises(FolderNotFoundError):

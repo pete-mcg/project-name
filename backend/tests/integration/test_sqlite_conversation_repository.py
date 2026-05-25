@@ -139,7 +139,7 @@ def test_sqlite_error_wrapped_as_repository_error(tmp_path: Path) -> None:
         repo.create_conversation(conversation_id="c1", now=datetime(2026, 5, 15, tzinfo=UTC))
 
 
-def test_AC_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp(
+def test_ac_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp(
     tmp_path: Path,
 ) -> None:
     repo, _ = _repo(tmp_path)
@@ -186,7 +186,7 @@ def test_AC_003_002_001_list_conversations_returns_first_user_question_title_and
     assert summaries[2].title == "Old question with spaces?"
 
 
-def test_AC_003_002_002_get_conversation_returns_messages_and_citations_in_order(
+def test_ac_003_002_002_get_conversation_returns_messages_and_citations_in_order(
     tmp_path: Path,
 ) -> None:
     repo, _ = _repo(tmp_path)
@@ -247,7 +247,7 @@ def test_get_conversation_missing_returns_none(tmp_path: Path) -> None:
     assert repo.get_conversation(conversation_id="missing") is None
 
 
-def test_AC_003_004_001_delete_conversation_removes_parent_messages_and_citations(
+def test_ac_003_004_001_delete_conversation_removes_parent_messages_and_citations(
     tmp_path: Path,
 ) -> None:
     repo, db_path = _repo(tmp_path)

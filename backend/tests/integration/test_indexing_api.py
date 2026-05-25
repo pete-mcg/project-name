@@ -85,7 +85,7 @@ async def _poll_succeeded(client: AsyncClient) -> dict:
     pytest.fail("indexing run did not succeed")
 
 
-async def test_AC_001_003_001_startup_run_kicks_off_when_folder_configured(
+async def test_ac_001_003_001_startup_run_kicks_off_when_folder_configured(
     tmp_path: Path,
 ) -> None:
     from local_rag.main import create_app
@@ -106,7 +106,7 @@ async def test_AC_001_003_001_startup_run_kicks_off_when_folder_configured(
     assert count.json()["count"] > 0
 
 
-async def test_AC_001_003_002_reindex_picks_up_new_files(tmp_path: Path) -> None:
+async def test_ac_001_003_002_reindex_picks_up_new_files(tmp_path: Path) -> None:
     from local_rag.main import create_app
 
     settings = _settings(tmp_path)
@@ -128,7 +128,7 @@ async def test_AC_001_003_002_reindex_picks_up_new_files(tmp_path: Path) -> None
     assert second_count > first_count
 
 
-async def test_AC_001_003_003_double_post_returns_409(tmp_path: Path) -> None:
+async def test_ac_001_003_003_double_post_returns_409(tmp_path: Path) -> None:
     from local_rag.main import create_app
 
     settings = _settings(tmp_path)

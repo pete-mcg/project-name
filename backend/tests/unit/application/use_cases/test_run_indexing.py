@@ -220,7 +220,7 @@ def _run(
     return uc(), run_repo, vector_store
 
 
-def test_AC_001_002_002_unsupported_files_are_skipped() -> None:
+def test_ac_001_002_002_unsupported_files_are_skipped() -> None:
     run, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -241,7 +241,7 @@ def test_AC_001_002_002_unsupported_files_are_skipped() -> None:
     )
 
 
-def test_AC_001_002_003_corrupted_file_is_skipped_with_reason() -> None:
+def test_ac_001_002_003_corrupted_file_is_skipped_with_reason() -> None:
     run, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -259,7 +259,7 @@ def test_AC_001_002_003_corrupted_file_is_skipped_with_reason() -> None:
     assert item.reason is not None and item.reason.startswith("parse_error:")
 
 
-def test_AC_001_003_004_missing_folder_reported_and_run_continues() -> None:
+def test_ac_001_003_004_missing_folder_reported_and_run_continues() -> None:
     run, repo, _ = _run(
         folders=[_folder("/missing"), _folder("/docs")],
         readable={"/missing": False, "/docs": True},
@@ -272,7 +272,7 @@ def test_AC_001_003_004_missing_folder_reported_and_run_continues() -> None:
     assert any(item.outcome == ItemOutcome.FOLDER_MISSING for item in repo.items)
 
 
-def test_AC_001_004_001_progress_total_set_after_discover() -> None:
+def test_ac_001_004_001_progress_total_set_after_discover() -> None:
     _, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={"/docs": WalkResult(supported_files=("/docs/a.txt",), skipped=())},
@@ -290,7 +290,7 @@ def test_AC_001_004_001_progress_total_set_after_discover() -> None:
     assert discover_update < first_indexed
 
 
-def test_AC_001_004_002_summary_counts_after_success() -> None:
+def test_ac_001_004_002_summary_counts_after_success() -> None:
     run, _, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -316,7 +316,7 @@ def test_AC_001_004_002_summary_counts_after_success() -> None:
     assert run.status == RunStatus.SUCCEEDED
 
 
-def test_AC_001_004_003_empty_folder_completes_without_error() -> None:
+def test_ac_001_004_003_empty_folder_completes_without_error() -> None:
     run, _, _ = _run(
         folders=[_folder("/docs")],
         walker_results={"/docs": WalkResult(supported_files=(), skipped=())},
@@ -330,7 +330,7 @@ def test_AC_001_004_003_empty_folder_completes_without_error() -> None:
     assert run.error_reason is None
 
 
-def test_AC_001_004_004_catastrophic_failure_discards_partial_progress() -> None:
+def test_ac_001_004_004_catastrophic_failure_discards_partial_progress() -> None:
     ingest = FakeIngestOne(
         {"/docs/a.txt": _success("/docs/a.txt"), "/docs/b.txt": _success("/docs/b.txt")},
         raise_on_call=2,

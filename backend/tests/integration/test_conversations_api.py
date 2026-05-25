@@ -69,7 +69,7 @@ def _seed_conversations(repo: SqliteConversationRepository) -> None:
     )
 
 
-async def test_AC_003_002_001_get_conversations_lists_titles_and_latest_timestamps_sorted(
+async def test_ac_003_002_001_get_conversations_lists_titles_and_latest_timestamps_sorted(
     tmp_path: Path,
 ) -> None:
     async for client, app in _client(tmp_path):
@@ -91,7 +91,7 @@ async def test_AC_003_002_001_get_conversations_lists_titles_and_latest_timestam
     ]
 
 
-async def test_AC_003_002_002_get_conversation_returns_full_messages_with_citations(
+async def test_ac_003_002_002_get_conversation_returns_full_messages_with_citations(
     tmp_path: Path,
 ) -> None:
     async for client, app in _client(tmp_path):
@@ -113,7 +113,7 @@ async def test_AC_003_002_002_get_conversation_returns_full_messages_with_citati
     ]
 
 
-async def test_AC_003_002_004_unreadable_conversation_returns_error_and_list_still_works(
+async def test_ac_003_002_004_unreadable_conversation_returns_error_and_list_still_works(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_get_conversation
@@ -147,7 +147,7 @@ async def test_get_conversation_missing_returns_404(tmp_path: Path) -> None:
     assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
-async def test_AC_003_004_001_delete_conversation_removes_it(tmp_path: Path) -> None:
+async def test_ac_003_004_001_delete_conversation_removes_it(tmp_path: Path) -> None:
     async for client, app in _client(tmp_path):
         _seed_conversations(_repo(app))
         response = await client.delete("/conversations/c1")
@@ -173,7 +173,7 @@ async def test_delete_conversation_missing_returns_404(tmp_path: Path) -> None:
     assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
-async def test_AC_003_004_003_delete_failure_returns_error_and_row_remains(
+async def test_ac_003_004_003_delete_failure_returns_error_and_row_remains(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_delete_conversation

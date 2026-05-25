@@ -36,7 +36,7 @@ def test_get_with_empty_repo_returns_default() -> None:
     assert uc() == "phi3:mini"
 
 
-def test_AC_004_001_001_get_after_select_returns_chosen() -> None:
+def test_ac_004_001_001_get_after_select_returns_chosen() -> None:
     repo = FakeRepo()
     SelectChatModel(repo=repo)(name="llama3:8b")
     assert GetSelectedChatModel(repo=repo, default="phi3:mini")() == "llama3:8b"
@@ -58,13 +58,13 @@ def test_select_rejects_whitespace_only_name() -> None:
         SelectChatModel(repo=FakeRepo())(name="   ")
 
 
-def test_AC_004_001_002_list_returns_empty_models_when_probe_reports_none() -> None:
+def test_ac_004_001_002_list_returns_empty_models_when_probe_reports_none() -> None:
     probe = FakeProbe(LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=()))
     result = ListAvailableChatModels(probe=probe)()
     assert result == AvailableChatModels(reachable=True, models=(), start_command="ollama serve")
 
 
-def test_AC_004_001_002_list_returns_unreachable_with_empty_models() -> None:
+def test_ac_004_001_002_list_returns_unreachable_with_empty_models() -> None:
     probe = FakeProbe(
         LlmRuntimeStatus(reachable=False, start_command="ollama serve", error_detail="down")
     )

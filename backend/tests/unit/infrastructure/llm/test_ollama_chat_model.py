@@ -50,7 +50,7 @@ def test_stream_uses_override_model_when_passed() -> None:
     assert body["model"] == "llama3:8b"
 
 
-def test_AC_004_001_003_timeout_raises_model_not_available_with_effective_model() -> None:
+def test_ac_004_001_003_timeout_raises_model_not_available_with_effective_model() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("read timeout")
 
@@ -60,7 +60,7 @@ def test_AC_004_001_003_timeout_raises_model_not_available_with_effective_model(
     assert exc.value.model_name == "llama3:8b"
 
 
-def test_AC_004_001_003_404_response_raises_model_not_available() -> None:
+def test_ac_004_001_003_404_response_raises_model_not_available() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(404, text='{"error":"model not found"}')
 
@@ -70,7 +70,7 @@ def test_AC_004_001_003_404_response_raises_model_not_available() -> None:
     assert exc.value.model_name == "ghost"
 
 
-def test_AC_004_001_003_model_not_found_in_body_raises_model_not_available() -> None:
+def test_ac_004_001_003_model_not_found_in_body_raises_model_not_available() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text='{"error":"model \\"x\\" not found"}')
 
