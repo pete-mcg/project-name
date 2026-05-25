@@ -2,10 +2,14 @@
 
 import asyncio
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from local_rag.api.chat import router as chat_router
 from local_rag.api.conversations import router as conversations_router
@@ -44,6 +48,38 @@ from local_rag.infrastructure.repositories.sqlite_indexing_run_repository import
 from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
 
 log = logging.getLogger(__name__)
+
+
+def mount_frontend(app: FastAPI) -> None:
+    """Serve the built browser UI when LOCAL_RAG_STATIC_DIR is present."""
+    static_dir = os.environ.get("LOCAL_RAG_STATIC_DIR")
+    if static_dir is None:
+        return
+
+    frontend_dir = Path(static_dir).resolve()
+    index_path = frontend_dir / "index.html"
+    if not index_path.is_file():
+        log.warning("frontend static directory is not ready: %s", frontend_dir)
+        return
+
+    assets_dir = frontend_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="frontend-assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def serve_frontend(path: str) -> FileResponse:
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404)
+
+        requested = (frontend_dir / path).resolve()
+        try:
+            requested.relative_to(frontend_dir)
+        except ValueError as exc:
+            raise HTTPException(status_code=404) from exc
+
+        if path and requested.is_file():
+            return FileResponse(requested)
+        return FileResponse(index_path)
 
 
 def create_app(
@@ -139,13 +175,20 @@ def create_app(
         yield
 
     app = FastAPI(title="local-rag", lifespan=lifespan)
-    app.include_router(health_router)
-    app.include_router(folders_router)
-    app.include_router(indexing_router)
-    app.include_router(chat_router)
-    app.include_router(llm_router)
-    app.include_router(settings_router)
-    app.include_router(conversations_router)
+    api_routers = [
+        health_router,
+        folders_router,
+        indexing_router,
+        chat_router,
+        llm_router,
+        settings_router,
+        conversations_router,
+    ]
+    for router in api_routers:
+        app.include_router(router, prefix="/api")
+    for router in api_routers:
+        app.include_router(router, include_in_schema=False)
+    mount_frontend(app)
     return app
 
 

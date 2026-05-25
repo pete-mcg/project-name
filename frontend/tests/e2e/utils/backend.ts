@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 export const COMPOSE_PROJECT = "local-rag-e2e";
-export const COMPOSE_FILE = "../docker/docker-compose.yml";
+export const COMPOSE_FILE = "../docker-compose.yml";
 export const OVERRIDE_FILE = "./tests/e2e/fixtures/ollama-unreachable.override.yml";
 
 async function waitForBackend() {

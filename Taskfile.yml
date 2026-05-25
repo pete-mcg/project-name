@@ -1,8 +1,8 @@
 version: '3'
 
 vars:
-  COMPOSE_FILE: docker/docker-compose.yml
-  COMPOSE: docker compose -f docker/docker-compose.yml --env-file .env
+  COMPOSE_FILE: docker-compose.yml
+  COMPOSE: docker compose --env-file .env
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
 
@@ -99,7 +99,7 @@ tasks:
       - "{{.COMPOSE}} up -d --build"
 
   compose-smoke:
-    desc: Bring stack up, wait for health, hit /health via the frontend proxy, tear down. Local-only.
+    desc: Bring stack up, wait for health, hit /api/health through the app container, tear down. Local-only.
     cmds:
       - defer: "{{.COMPOSE}} down"
       - "{{.COMPOSE}} up -d --wait"

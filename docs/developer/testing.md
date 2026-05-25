@@ -30,4 +30,4 @@ For a local full-stack smoke test, use:
 task compose-smoke
 ```
 
-The smoke task starts the Docker Compose stack with `--wait`, checks `/api/health` through the frontend proxy, and tears the stack down afterward.
+The smoke task starts the Docker Compose stack with `--wait`, checks `/api/health` through the app container, and tears the stack down afterward.

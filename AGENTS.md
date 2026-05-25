@@ -11,10 +11,10 @@ Please see `CONTRIBUTING.md`
 
 # Running the stack / manual smoke
 
-The Docker Compose file lives at `docker/docker-compose.yml`, **not** the repo root. Running bare `docker compose up` from the repo root will fail with `open docker-compose.yml: The system cannot find the file specified` — this is a path issue, not a sandbox/permission issue.
+The Docker Compose file lives at the repo root as `docker-compose.yml`.
 
 Use one of these from the repo root:
-- `task up` / `task down` / `task compose-smoke` (preferred — wraps the correct `-f` flag; see `Taskfile.yml`)
-- `docker compose -f docker/docker-compose.yml up -d` (explicit `-f`)
+- `task up` / `task down` / `task compose-smoke` (preferred; see `Taskfile.yml`)
+- `docker compose up -d`
 
-The `compose-smoke` task brings the stack up with `--wait`, hits `http://localhost:5173/api/health` through the frontend proxy, and tears down on exit.
+The `compose-smoke` task brings the stack up with `--wait`, hits `http://localhost:5173/api/health` through the app container, and tears down on exit.

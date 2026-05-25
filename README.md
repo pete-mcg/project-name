@@ -6,25 +6,25 @@ A minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. Priv
 
 - `backend/` — FastAPI + Clean Architecture service (Python, uv).
 - `frontend/` — React 19 + Vite + TypeScript UI (Feature-Sliced Design).
-- `docker/` — Dockerfiles and `docker-compose.yml` for the full stack.
+- `Dockerfile` and `docker-compose.yml` — single app image plus local model runtime.
 - `.task/` — task plan, progress notes, and conventions.
 
 ## Quickstart
 
 ```bash
 cp .env.example .env
-docker compose -f docker/docker-compose.yml up -d --build
+docker compose up -d --build
 ```
 
 Open <http://localhost:5173> — the app opens directly into the chat view, with a top nav for **Chat** and **Settings**.
 
 > **First run pulls model weights (~2-3 GB) and takes several minutes.** Subsequent runs are fast.
 
-> **Pulling new changes?** The frontend bundle is baked into its Docker image, so re-run with `--build` (or `docker compose -f docker/docker-compose.yml build frontend`) after updating the repo — otherwise you'll see the previously-built UI.
+> **Pulling new changes?** The frontend bundle is baked into the single app image, so re-run with `--build` (or `task rebuild`) after updating the repo — otherwise you'll see the previously-built UI.
 
 ### User document folders
 
-The backend reads user document folders from a host bind-mount. Edit `DOCS_HOST_DIR` in `.env` to point at any folder on your machine; it appears inside the backend container at `/docs/sample` (read-only). Default points at `./sample-docs/`.
+The app reads user document folders from a host bind-mount. Edit `DOCS_HOST_DIR` in `.env` to point at any folder on your machine; it appears inside the app container at `/docs/sample` (read-only). Default points at `./sample-docs/`.
 
 ## Development
 
@@ -43,6 +43,6 @@ Targets (run from repo root):
 | `task test` | Run pytest (backend) and Vitest (frontend). |
 | `task up` | Start the Docker Compose stack in the background. |
 | `task down` | Stop the Docker Compose stack (volumes preserved). |
-| `task compose-smoke` | Bring the stack up, wait for health, hit `/health` via the frontend proxy, then tear down. Local-only — CI does not run this. |
+| `task compose-smoke` | Bring the stack up, wait for health, hit `/api/health` through the app container, then tear down. Local-only — CI does not run this. |
 
 CI (GitHub Actions) runs `lint` and `test` for both backend and frontend on push and pull request.
