@@ -5,9 +5,10 @@ export {
   addFolder,
   removeFolder,
   FolderApiError,
+  FolderSchema,
   ListFoldersResponseSchema,
 } from "./folders";
-export type { ListFoldersResponse } from "./folders";
+export type { Folder, ListFoldersResponse } from "./folders";
 export {
   getCurrentIndexingRun,
   getDocumentCount,

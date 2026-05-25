@@ -30,7 +30,7 @@ export function HomePage() {
 
   const label =
     status === "pending"
-      ? "Backend: checking…"
+      ? "Backend: checking..."
       : status === "ok"
         ? "Backend: ok"
         : "Backend: unreachable";

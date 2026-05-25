@@ -1,4 +1,4 @@
-import type { Citation } from "@entities/citation";
+import type { Citation } from "@entities/citation/@x/message";
 
 export type ChatRole = "user" | "assistant";
 

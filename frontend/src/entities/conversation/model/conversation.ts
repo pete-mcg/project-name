@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@entities/message";
+import type { ChatMessage } from "@entities/message/@x/conversation";
 import type { ConversationDetail } from "@shared/api";
 
 export function conversationDetailToChatMessages(detail: ConversationDetail): ChatMessage[] {
