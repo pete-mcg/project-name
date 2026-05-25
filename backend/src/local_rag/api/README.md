@@ -28,7 +28,9 @@ adapters (SQLite repo, Chroma client, Ollama client) plug into which use case.
 - FastAPI, Pydantic, starlette.
 - `application/` (use cases, ports, services, errors).
 - `infrastructure/` (only in `deps.py` to wire things up).
-- `domain/` (to read fields when shaping responses).
+- `domain/` — but **only to read fields** when shaping responses.
+  Do not call domain methods or enforce domain rules here. If you feel the
+  urge, that work belongs in a use case.
 
 ## Cannot import
 
