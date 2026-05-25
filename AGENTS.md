@@ -7,7 +7,7 @@ This repo is for a minimalist, lightweight, fully-local RAG chatbot with a brows
 
 # Code Conventions
 
-Please see `docs/conventions.md`
+Please see `CONTRIBUTING.md`
 
 # Running the stack / manual smoke
 
