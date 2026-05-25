@@ -13,6 +13,7 @@
     "lint:fsd": "steiger ./src",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "docs:api": "typedoc",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -43,6 +44,8 @@
     "oxlint": "^1.64.0",
     "steiger": "^0.5.12",
     "tailwindcss": "^4.3.0",
+    "typedoc": "^0.28.19",
+    "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.3",
     "vitest": "^3.2.4"

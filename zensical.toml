@@ -1,0 +1,65 @@
+[project]
+site_name = "local-rag"
+site_description = "Documentation for a minimalist, fully-local RAG chatbot."
+site_author = "local-rag contributors"
+docs_dir = "docs"
+site_dir = "site"
+copyright = "Copyright &copy; 2026 local-rag contributors"
+
+nav = [
+  { "Overview" = "index.md" },
+  { "User guide" = [
+    { "Start" = "user-guide/index.md" },
+    { "Running locally" = "user-guide/running-locally.md" },
+    { "Adding folders" = "user-guide/adding-folders.md" },
+    { "Indexing" = "user-guide/indexing.md" },
+    { "Asking questions" = "user-guide/asking-questions.md" },
+    { "Citations" = "user-guide/citations.md" },
+    { "Troubleshooting Ollama" = "user-guide/troubleshooting-ollama.md" },
+  ] },
+  { "Developer guide" = [
+    { "Start" = "developer/index.md" },
+    { "Architecture" = "developer/architecture.md" },
+    { "Backend layers" = "developer/backend-layers.md" },
+    { "Frontend FSD" = "developer/frontend-fsd.md" },
+    { "Testing" = "developer/testing.md" },
+    { "Docker and tasks" = "developer/docker-task-workflows.md" },
+  ] },
+  { "Reference" = [
+    { "Backend" = "reference/backend.md" },
+    { "Frontend" = "reference/frontend/index.md" },
+    { "API contract" = "reference/api.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.path",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.plugins.mkdocstrings]
+default_handler = "python"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["backend/src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+show_source = true
+show_symbol_type_heading = true
+show_symbol_type_toc = true

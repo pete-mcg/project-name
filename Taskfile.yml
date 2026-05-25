@@ -104,3 +104,37 @@ tasks:
       - defer: "{{.COMPOSE}} down"
       - "{{.COMPOSE}} up -d --wait"
       - curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health
+
+  docs:generate:
+    desc: Generate reproducible API reference artifacts for the docs site.
+    cmds:
+      - task: docs:generate:frontend
+      - task: docs:generate:openapi
+
+  docs:generate:frontend:
+    desc: Generate TypeScript/React Markdown reference docs with TypeDoc.
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npm run docs:api
+
+  docs:generate:openapi:
+    desc: Export the FastAPI OpenAPI contract to docs/reference/openapi.json.
+    cmds:
+      - uv run --project {{.BACKEND_DIR}} python scripts/export_openapi.py
+
+  docs:build:
+    desc: Generate reference docs and build the Zensical site into site/.
+    deps: [docs:generate]
+    cmds:
+      - uv run --project {{.BACKEND_DIR}} zensical build --strict
+
+  docs:serve:
+    desc: Generate docs and serve the Zensical site locally.
+    deps: [docs:generate]
+    cmds:
+      - uv run --project {{.BACKEND_DIR}} zensical serve
+
+  docs:check:
+    desc: CI-friendly docs generation and strict Zensical build.
+    cmds:
+      - task: docs:build
