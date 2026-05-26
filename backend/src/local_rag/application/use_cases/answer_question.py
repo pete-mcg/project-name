@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Literal, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelPort
@@ -121,7 +122,7 @@ class AnswerQuestion:
             citations=citations,
         )
 
-    def _build_graph(self) -> None:
+    def _build_graph(self) -> CompiledStateGraph[Any, None, Any, Any]:
         """Build the workflow graph for question answering."""
         graph = StateGraph(cast(Any, AnswerState))
         graph.add_node("embed_query", self._embed_query)

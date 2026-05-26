@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Any, Protocol, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from local_rag.application.ports.clock import ClockPort
 from local_rag.application.ports.filesystem_walker import FilesystemWalkerPort, SkippedFile
@@ -116,7 +117,7 @@ class RunIndexing:
             raise RuntimeError(f"indexing run not found after completion: {run_id}")
         return succeeded_run
 
-    def _build_graph(self) -> None:
+    def _build_graph(self) -> CompiledStateGraph[Any, None, Any, Any]:
         """Build the workflow graph for the indexing run."""
         graph = StateGraph(cast(Any, RunState))
         graph.add_node("discover", self._discover)

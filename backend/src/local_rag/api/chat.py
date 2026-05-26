@@ -1,5 +1,6 @@
 """Chat API router for answering questions and managing messages."""
 
+import threading
 import uuid
 from collections.abc import Iterator
 from typing import Annotated, Protocol
@@ -35,7 +36,11 @@ from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
 from local_rag.application.services.chat_persistence import ChatPersistenceSession
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
-from local_rag.application.use_cases.answer_question import AnswerQuestion, ChatMessage
+from local_rag.application.use_cases.answer_question import (
+    AnswerQuestion,
+    AnswerQuestionResult,
+    ChatMessage,
+)
 from local_rag.application.use_cases.get_selected_chat_model import (
     GetSelectedChatModel,
 )
@@ -73,9 +78,9 @@ class AnswerQuestionPort(Protocol):
         *,
         question: str,
         conversation_history: list[ChatMessage] | None = None,
-        cancellation_event=None,
+        cancellation_event: threading.Event | None = None,
         model_name: str | None = None,
-    ) -> None:
+    ) -> AnswerQuestionResult:
         """Call the answer question use case."""
         ...
 
