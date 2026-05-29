@@ -72,6 +72,18 @@ tasks:
     cmds:
       - npm test -- --run
 
+  test:coverage:backend:
+    desc: Run pytest with coverage (branch coverage, term-missing report).
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv run pytest --cov --cov-report=term-missing
+
+  test:coverage:frontend:
+    desc: Run Vitest with v8 coverage report.
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npx vitest run --coverage
+
   logs:
     desc: Tail logs from the stack (optional SERVICE arg to filter, e.g. task logs -- backend).
     cmds:
