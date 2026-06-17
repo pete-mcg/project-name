@@ -46,3 +46,9 @@ Targets (run from repo root):
 | `task compose-smoke` | Bring the stack up, wait for health, hit `/api/health` through the app container, then tear down. Local-only — CI does not run this. |
 
 CI (GitHub Actions) runs `lint` and `test` for both backend and frontend on push and pull request.
+
+## Releases
+
+Release Please runs on pushes to `main` and is pinned to open release PRs against `main`. It opens or updates a release PR from Conventional Commits, then merging that PR updates `CHANGELOG.md`, bumps `VERSION`, backend package metadata, and frontend package metadata, and creates the GitHub release notes.
+
+When a release is created, `release.yml` is the only workflow that publishes the production image to GHCR, with semantic tags such as `v1.2.3`, `1.2.3`, `v1`, and `v1.2`, plus `latest`, the release SHA, short SHA, build timestamp, and GitHub run number. Dev images are published by `package-dev.yml` from the `dev` branch, and test images are published by `package-test.yml` from non-`main`/non-`dev` branches. Configure `RELEASE_PLEASE_TOKEN` as a PAT if release PRs or release-created tags need to trigger downstream workflows; otherwise the workflow falls back to `GITHUB_TOKEN`.

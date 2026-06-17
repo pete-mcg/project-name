@@ -1,10 +1,6 @@
-name: Package
+name: Package Test
 
 on:
-  push:
-    branches:
-      - main
-      - dev
   workflow_dispatch:
     inputs:
       commit_sha:
@@ -20,8 +16,8 @@ env:
   IMAGE_BASE: ghcr.io/${{ github.repository }}
 
 jobs:
-  package:
-    name: Build and publish image
+  package-test:
+    name: Build and publish test image
     runs-on: ubuntu-latest
 
     steps:
@@ -48,35 +44,15 @@ jobs:
           build_stamp="$(date -u +'%Y%m%d_%H%M%S')"
           sanitized_branch_name="$(echo "${GITHUB_REF_NAME}" | tr '/_' '--' | tr -cd '[:alnum:].-')"
 
-          if [ "${GITHUB_REF_NAME}" = "main" ]; then
-            {
-              echo "tags<<EOF"
-              echo "${IMAGE_BASE}-prod:latest"
-              echo "${IMAGE_BASE}-prod:${short_sha}"
-              echo "${IMAGE_BASE}-prod:${build_stamp}"
-              echo "${IMAGE_BASE}-prod:${GITHUB_RUN_NUMBER}"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          elif [ "${GITHUB_REF_NAME}" = "dev" ]; then
-            {
-              echo "tags<<EOF"
-              echo "${IMAGE_BASE}-dev:latest"
-              echo "${IMAGE_BASE}-dev:${short_sha}"
-              echo "${IMAGE_BASE}-dev:${build_stamp}"
-              echo "${IMAGE_BASE}-dev:${GITHUB_RUN_NUMBER}"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          else
-            {
-              echo "tags<<EOF"
-              echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${short_sha}"
-              echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${build_stamp}"
-              echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          fi
+          {
+            echo "tags<<EOF"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${short_sha}"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${build_stamp}"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Build and push image
+      - name: Build and push test image
         uses: docker/build-push-action@v6
         with:
           context: .

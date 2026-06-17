@@ -62,7 +62,8 @@ Branch Rules:
 
 ## Allow actions to write packages
 Write permissions are required to push the Docker image to GHCR.
-1. Settings > Actions> General > Workkflow permissions > `Read and write permissions` 
+1. Settings > Actions> General > Workkflow permissions > `Read and write permissions`
+2. Tick `Allow GitHub Actions to create and approve pull requests` (needed for Release Please)
 
 ## Branch Prefixes
 
