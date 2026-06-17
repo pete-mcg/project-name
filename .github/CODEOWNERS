@@ -1,0 +1,11 @@
+# Unhash when in use.
+
+## Codeowners for this repository
+# * @your-github-username`
+
+## Specifically protects the CODEOWNERS file
+# /.github/CODEOWNERS @your-github-username
+
+## Specify project folders where required
+# /folder/ @your-github-username
+# /folder/filename.filetype @your-github-username
