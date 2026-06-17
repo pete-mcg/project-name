@@ -9,11 +9,11 @@ After committing your code to `main`, create a new branch `dev`.
 Used for PRs, SonarQube etc.
 1. Settings > General > Default Branch > Select `dev`.
 
-## [OPTIONAL] Set Collaborators
+## OPTIONAL: Set Collaborators
 1. Settings > Collaborators > Add people > `[Insert as required]`
 2. General > Pull requests > "Creation allowed by:" > "Collaborators only".
 
-## [OPTIONAL] Create Custom Labels
+## OPTIONAL: Create Custom Labels
 Create labels to be used by PRs. This is currently read by `pull_request_template.md`.
 
 1. Issues > Labels > New label
@@ -27,7 +27,7 @@ Create labels to be used by PRs. This is currently read by `pull_request_templat
     - Dependabot version updates
 
 ## Create rulesets
-[Requires GitHub Team organization account] 
+Requires GitHub Team organization account.
 1. Settings > Rules > Rulesets > New Ruleset > New branch ruleset
 
 For dev:
