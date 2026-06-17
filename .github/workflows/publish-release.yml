@@ -1,4 +1,4 @@
-name: Release
+name: Publish Release
 
 on:
   push:
@@ -15,8 +15,8 @@ env:
   IMAGE_BASE: ghcr.io/${{ github.repository }}
 
 jobs:
-  release-please:
-    name: Release and publish prod image
+  publish-release:
+    name: Create release and publish production image
     runs-on: ubuntu-latest
 
     steps:
@@ -59,10 +59,6 @@ jobs:
             echo "tags<<EOF"
             echo "${IMAGE_BASE}-prod:latest"
             echo "${IMAGE_BASE}-prod:${{ steps.release.outputs.tag_name }}"
-            echo "${IMAGE_BASE}-prod:${{ steps.release.outputs.version }}"
-            echo "${IMAGE_BASE}-prod:v${{ steps.release.outputs.major }}"
-            echo "${IMAGE_BASE}-prod:v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}"
-            echo "${IMAGE_BASE}-prod:${{ steps.release.outputs.sha }}"
             echo "${IMAGE_BASE}-prod:${short_sha}"
             echo "${IMAGE_BASE}-prod:${build_stamp}"
             echo "${IMAGE_BASE}-prod:${GITHUB_RUN_NUMBER}"

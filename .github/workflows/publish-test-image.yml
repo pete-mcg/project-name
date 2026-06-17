@@ -1,9 +1,12 @@
-name: Package Dev
+name: Publish Test Image
 
 on:
-  push:
-    branches:
-      - dev
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Commit SHA to package. Leave blank to use the latest commit on the selected branch.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -13,8 +16,8 @@ env:
   IMAGE_BASE: ghcr.io/${{ github.repository }}
 
 jobs:
-  package-dev:
-    name: Build and publish dev image
+  publish-test-image:
+    name: Build and publish test image
     runs-on: ubuntu-latest
 
     steps:
@@ -39,17 +42,17 @@ jobs:
         run: |
           short_sha="$(git rev-parse --short=7 HEAD)"
           build_stamp="$(date -u +'%Y%m%d_%H%M%S')"
+          sanitized_branch_name="$(echo "${GITHUB_REF_NAME}" | tr '/_' '--' | tr -cd '[:alnum:].-')"
 
           {
             echo "tags<<EOF"
-            echo "${IMAGE_BASE}-dev:latest"
-            echo "${IMAGE_BASE}-dev:${short_sha}"
-            echo "${IMAGE_BASE}-dev:${build_stamp}"
-            echo "${IMAGE_BASE}-dev:${GITHUB_RUN_NUMBER}"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${short_sha}"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${build_stamp}"
+            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Build and push dev image
+      - name: Build and push test image
         uses: docker/build-push-action@v6
         with:
           context: .
