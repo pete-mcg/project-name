@@ -59,3 +59,18 @@ Branch Rules:
         Allowed merge methods: `Merge`
     Block force pushes: `TRUE`
 ```
+
+## Allow actions to write packages
+Write permissions are required to push the Docker image to GHCR.
+1. Settings > Actions> General > Workkflow permissions > `Read and write permissions` 
+
+## Branch Prefixes
+
+1. Settings > Rules > Rulesets > New Ruleset > New branch ruleset > Add a metadata restriction
+
+```md
+Applies to: Branch name.
+Requirement: Must match a given regex pattern.
+Matching pattern: ^(main|dev|feat\/.+|fix\/.+|chore\/.+|refactor\/.+|docs\/.+|test\/.+)$
+Description: Branch names must adhere to conventional-branch.
+```
