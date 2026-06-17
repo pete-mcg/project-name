@@ -23,6 +23,8 @@ jobs:
         run: uv run ruff check .
       - name: Ruff format check
         run: uv run ruff format --check .
+      - name: Deptry dependency analysis
+        run: uv run deptry .
       - name: Import Linter (Clean Architecture)
         run: uv run lint-imports
       - name: ty (type check)

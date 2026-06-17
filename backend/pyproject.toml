@@ -27,6 +27,7 @@ dev = [
     "ty>=0.0.39",
     "zensical>=0.0.43",
     "mkdocstrings[python]>=1.0.4",
+    "deptry>=0.25.1",
 ]
 
 [build-system]
@@ -58,6 +59,14 @@ root = ["./src", "./tests"]
 
 [tool.ty.terminal]
 error-on-warning = true
+
+[tool.deptry]
+# src-layout package: internal local_rag imports are first-party, not dependencies.
+known_first_party = ["local_rag"]
+
+[tool.deptry.per_rule_ignores]
+# Uvicorn is used as the ASGI server entrypoint, not imported by app code.
+DEP002 = ["uvicorn"]
 
 [tool.ruff]
 line-length = 100

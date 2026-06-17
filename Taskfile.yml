@@ -32,11 +32,12 @@ tasks:
       - task: lint:frontend
 
   lint:backend:
-    desc: Ruff check + format check + import-linter contracts + ty type check.
+    desc: Ruff check + format check + deptry dependency analysis + import-linter contracts + ty type check.
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv run ruff check .
       - uv run ruff format --check .
+      - uv run deptry .
       - uv run lint-imports
       - uv run ty check
 
