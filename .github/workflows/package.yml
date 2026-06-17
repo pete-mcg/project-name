@@ -52,7 +52,7 @@ jobs:
             {
               echo "tags<<EOF"
               echo "${IMAGE_BASE}-prod:latest"
-              echo "${IMAGE_BASE}-prod:sha-${short_sha}"
+              echo "${IMAGE_BASE}-prod:${short_sha}"
               echo "${IMAGE_BASE}-prod:${build_stamp}"
               echo "${IMAGE_BASE}-prod:${GITHUB_RUN_NUMBER}"
               echo "EOF"
@@ -61,7 +61,7 @@ jobs:
             {
               echo "tags<<EOF"
               echo "${IMAGE_BASE}-dev:latest"
-              echo "${IMAGE_BASE}-dev:sha-${short_sha}"
+              echo "${IMAGE_BASE}-dev:${short_sha}"
               echo "${IMAGE_BASE}-dev:${build_stamp}"
               echo "${IMAGE_BASE}-dev:${GITHUB_RUN_NUMBER}"
               echo "EOF"
