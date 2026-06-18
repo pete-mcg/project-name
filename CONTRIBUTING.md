@@ -190,7 +190,7 @@ Top-level error/warning codes (extend deliberately):
 
 **Conventional Commit** messages.
 
-- Commit Prefixes: `feat:` | `fix:` | `chore:` | `refactor:` | `docs:` | `test:`
+- Commit Prefixes: `feat:` | `fix:` | `chore:` | `refactor:` | `docs:` | `test:` | `perf:`
 - You **only** commit if given permission by the user.
 - Use the following commit message template:
 

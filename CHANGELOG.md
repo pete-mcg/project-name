@@ -173,5 +173,3 @@
 * sonar setup. ([d88e6de](https://github.com/pete-mcg/local-rag/commit/d88e6decee87a7c72e6b47faff9b602da888cb13))
 * steiger modification. ([e45740c](https://github.com/pete-mcg/local-rag/commit/e45740cf4d3925a663bb7e3d5395268c141c1f95))
 * update package versions. ([4e280d1](https://github.com/pete-mcg/local-rag/commit/4e280d130a47233de1c0c559565c131333569067))
-
-## Changelog
