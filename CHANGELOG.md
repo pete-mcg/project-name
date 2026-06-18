@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.2](https://github.com/pete-mcg/local-rag/compare/v0.1.1...v0.1.2) (2026-06-18)
+
+
+### Features
+
+* setup commitlint on PR title. ([#17](https://github.com/pete-mcg/local-rag/issues/17)) ([cc892aa](https://github.com/pete-mcg/local-rag/commit/cc892aa7bb4f56f255b98baef2acb1389be5d83b))
+
+
+### Bug Fixes
+
+* adding boilerplate and fixes to Release Please. ([#15](https://github.com/pete-mcg/local-rag/issues/15)) ([affe93e](https://github.com/pete-mcg/local-rag/commit/affe93e982e09433e50d068d667a50c773126946))
+* package tags, filenames and remove dependency review. ([#14](https://github.com/pete-mcg/local-rag/issues/14)) ([2917786](https://github.com/pete-mcg/local-rag/commit/29177868cbdcbfb133169485df827bf9442a02c4))
+
+
+### Maintenance
+
+* explicit about pull_request types for GitHub actions triggers. ([37be3a2](https://github.com/pete-mcg/local-rag/commit/37be3a2bc3910ef616b282332cd33f707021e37d))
+* Node action runtimes from node20 to node24. ([#16](https://github.com/pete-mcg/local-rag/issues/16)) ([a2e8c0c](https://github.com/pete-mcg/local-rag/commit/a2e8c0c231f467e7712dfca3e445748ec3d3f826))
+* **release:** merge dev into main for release. ([#18](https://github.com/pete-mcg/local-rag/issues/18)) ([f6f2a53](https://github.com/pete-mcg/local-rag/commit/f6f2a5306853d26da5f8bd00b3fb214314aad3a1))
+
 ## [0.1.1](https://github.com/pete-mcg/local-rag/compare/v0.1.0...v0.1.1) (2026-06-17)
 
 
