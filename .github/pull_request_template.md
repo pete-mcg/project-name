@@ -1,6 +1,6 @@
 <!--
 PR Title
-- Prefix your name with what type of change your making.
+- Prefix the title with the change type, for example: feat: add folder indexing.
 - Make your title succinct and descriptive.
 -->
 

@@ -191,6 +191,7 @@ Top-level error/warning codes (extend deliberately):
 **Conventional Commit** messages.
 
 - Commit Prefixes: `feat:` | `fix:` | `chore:` | `refactor:` | `docs:` | `test:` | `perf:`
+- Pull request titles are checked with commitlint and must use the same prefix format.
 - You **only** commit if given permission by the user.
 - Use the following commit message template:
 
