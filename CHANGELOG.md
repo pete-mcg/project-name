@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.3](https://github.com/pete-mcg/local-rag/compare/v0.1.2...v0.1.3) (2026-06-18)
+
+
+### Bug Fixes
+
+* release please failed to update uv.lock ([bfdb509](https://github.com/pete-mcg/local-rag/commit/bfdb5090e76d708dc100b5fc57d715c0662d2af5))
+* release please failed to update uv.lock ([#21](https://github.com/pete-mcg/local-rag/issues/21)) ([556a02b](https://github.com/pete-mcg/local-rag/commit/556a02b6b13ed6e98999fc3d17d0dd17a08a376b))
+
+
+### Maintenance
+
+* **release:** merge dev into main for release. ([#22](https://github.com/pete-mcg/local-rag/issues/22)) ([6dcddfd](https://github.com/pete-mcg/local-rag/commit/6dcddfd3d1df1fd206f403a68830186524c937c8))
+* **sync:** sync main back into dev ([8ef61d6](https://github.com/pete-mcg/local-rag/commit/8ef61d60f5ddd73065ce24d47f36cbac65551da8))
+
 ## [0.1.2](https://github.com/pete-mcg/local-rag/compare/v0.1.1...v0.1.2) (2026-06-18)
 
 
