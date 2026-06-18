@@ -27,6 +27,11 @@
           "jsonpath": "$.project.version"
         },
         {
+          "type": "toml",
+          "path": "backend/uv.lock",
+          "jsonpath": "$.package[?(@.name == 'local-rag')].version"
+        },
+        {
           "type": "json",
           "path": "frontend/package.json",
           "jsonpath": "$.version"
