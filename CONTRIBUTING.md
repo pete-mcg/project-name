@@ -5,61 +5,63 @@
 ## Tech-stack
 
 ### General
-Branching Strategy: Git Flow
-Containerisation: Docker
-SAST: SonarQube
-Documentation: Zensical with MkDocs
-Release Automation: Release Please
-Dependency Management: GitHub Dependabot
+- Development Approach: Test Driven Development (TDD) _(see dedicated section)_
+- Branching Strategy: Git Flow _(see dedicated section)_
+- Containerisation: Docker
+- SAST: SonarQube
+- Release Automation: Release Please _(see dedicated section)_
+- Dependency Management: GitHub Dependabot
+- Documentation: Zensical + mkdocstrings (backend) + TypeDoc (frontend)
+- Commit Naming: i.a.w. Conventional Commit _(see dedicated section)_
+- Branch Naming: i.a.w. Conventional Branch
+- Naming Descriptions: i.a.w. https://github.com/kettanaito/naming-cheatsheet _(see dedicated section)_
 
 ### Backend
-Architecture: Clean Architecture (core layers `api/`, `application/`, `domain/`, `infrastructure/`)
-Language: Python
-Framework: FastAPI + Uvicorn
-Testing: pytest & pytest-cov
-Package Manager: uv
-Formatter: Ruff
-Linter: Ruff
-Architecture Linter: Import Linter
-Dependency Linter: deptry
-Type Checking: ty
-Schema Validation: Pydantic
+- Architecture: Clean Architecture _(see dedicated section)_
+- Language: Python
+- Framework: FastAPI + Uvicorn
+- Testing: pytest & pytest-cov (>= 85%)
+- Package Manager: uv
+- Formatter: Ruff
+- Linter: Ruff
+- Architecture Linter: Import Linter
+- Dependency Linter: deptry
+- Type Checking: ty
+- Schema Validation: Pydantic _(see dedicated section)_
+- Naming Conventions: i.a.w. PEP 8 _(see dedicated section)_
 
-#### More...
-RAG Orchestration: LangGraph
-Local LLM Runtime: Ollama
-Chat model: phi3:mini
-Embeddings: all-minilm:22m
-Vector Store: ChromaDB
-App Database: SQLite
+#### Infrastructure...
+- RAG Orchestration: LangGraph
+- Local LLM Runtime: Ollama
+- Chat model: phi3:mini
+- Embeddings: all-minilm:22m
+- Vector Store: ChromaDB
+- App Database: SQLite
 
 ### Frontend
-Architecture: Feature-Sliced Design (FSD)
-Language: TypeScript 5 (strict mode)
-Framework: React 19
-Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
-Build Tool: Vite 7
-Testing: Vitest & @vitest/coverage-v8 (unit/integration) + Playwright (E2E)
-Package Manager: npm
-Formatter: Oxfmt
-Linter: Oxlint
-Architecture Linter: steiger
-Dependency Linter: knip
-Schema Validation: Zod
+- Architecture: Feature-Sliced Design (FSD) _(see dedicated section)_
+- Language: TypeScript 5 (strict mode)
+- Framework: React 19
+- Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
+- Build Tool: Vite 7
+- Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
+- Package Manager: npm
+- Formatter: Oxfmt
+- Linter: Oxlint
+- Architecture Linter: steiger
+- Dependency Linter: knip
+- Schema Validation: Zod _(see dedicated section)_
+- Naming Conventions: i.a.w. AirBnB & Google Style Guides _(see dedicated section)_
 
 ---
 
 ## Development Approach
 **Test-Driven Development (TDD)**
 
-For every task:
-
-1. Write failing tests first that encode the AC.
+1. Write failing tests.
 2. Implement the minimum to pass.
 3. Refactor without changing behaviour.
 4. Run the full relevant test suite before declaring done.
-
-Per-task rigour:
 
 - **Unit tests:** required for every behaviour added — domain logic, application services, pure utilities.
 - **Integration tests:** required when a task touches a real external — HTTP endpoint, SQLite, ChromaDB, filesystem, Ollama. Mock only true externals you cannot run locally; SQLite, Chroma, filesystem run against real temp instances.
@@ -102,7 +104,7 @@ Rules:
 
 ## Clean Architecture (backend)
 
-Layers under `backend/`:
+Under `backend/`:
 
 - `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
@@ -181,11 +183,11 @@ Top-level error/warning codes (extend deliberately):
 
 ## Commits
 
-> Note, commits are squash-merged into dev, and therefore this is more relevant for the commit going into dev than personal working branches.
+> Note, commits are squash-merged into dev and only by-exception merged, and therefore this is more relevant for the squash-merge commit message than in working branches.
 
-Follow **Conventional Commit** format.
+**Standard**: Conventional Commits
 
-- **Goal**: To be short and specific enough to scan en masse, and enable release automation.
+- Goal: To be short and specific enough to scan en masse, and enable release automation.
 - Commit Prefixes: `build | chore | ci | docs | feat | fix | perf | refactor | revert | style | test`
 - Pull request titles are checked with commitlint and must use the same prefix format.
 - Length of commit message header <= 50 characters
@@ -221,21 +223,21 @@ Other prefixes ignored
 - **Write small pull requests:** Aim to create small, focused pull requests that fulfill a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
     - Aim for changes that can be reviewed in roughly 15-60 minutes.
     - Max LoC: 400. Over this, is by exception. Useful references:
-        - https://staging-graphite-splash.vercel.app/blog/code-review-best-practices
+        - **https://staging-graphite-splash.vercel.app/blog/code-review-best-practices**
         - https://smartbear.com/learn/code-review/best-practices-for-peer-code-review
         - https://google.github.io/eng-practices/review/developer/small-cls.html
 - Before merges, the following must pass:
     - CI (quality gate passes)
     - PR Title Quality Check
     - Closed the issues identified by SonarCloud
-    - GitHub Copilot
+    - Closed comments by GitHub Copilot
 
 ### Reviewing
 
 > Reviewers: please consider these before approval.
 
 - [ ] Does it pass all automated checks?
-- [ ] Does it pass all non-automatable conventions (e.g. SLA functions)
+- [ ] Does it pass all non-automatable conventions (e.g. SLA functions, naming conventions)
 - [ ] Is the approach reasonable? (e.g. not over-engineered)
 - [ ] Is the PR focussed and fulfiling a single purpose?
 
@@ -356,3 +358,65 @@ Must be run as part of every pull request and push to development or main branch
 
 - Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-test-image.yml` for example).
 - Automatic deployment (using GitHub actions) may be configured (see `deploy.yml`)
+
+---
+
+# Naming
+
+## Name Descriptions
+
+**i.a.w. https://github.com/kettanaito/naming-cheatsheet**
+
+- Names must be **S-I-D: short, intuitive, descriptive**.
+- Function pattern: `prefix? + action + highContext + lowContext`
+    - Prefixes (optional): `is | has | should | min | max | prev | next`
+    - Actions: `get | set | reset | remove | delete | compose | handle`
+
+Examples
+```md
+getUser
+getUserMessages
+handleClickOutside
+shouldDisplayMessage
+```
+
+## Naming Conventions
+
+### Backend
+
+**i.a.w. PEP 8**
+
+Ruff already will check most of these for you, with the current configuration (mostly through rule `N`). Be aware of those not covered:
+
+| Item | Naming Style | Example | Ruff coverage |
+|---|---|---|---|
+| Variables | `snake_case` | `user_name` | `N806` |
+| Functions | `snake_case` | `calculate_total` | `N802` |
+| Methods | `snake_case` | `get_value` | `N802` |
+| Classes | `PascalCase` | `HTTPServerError` | `N801` |
+| Modules | short `lowercase`; `snake_case` allowed for readability | `user_service` | `N999` |
+| Constants | `SCREAMING_SNAKE_CASE`, usually module-level | `MAX_OVERFLOW` | |
+| Instance variables | `snake_case` | `item_count` | |
+| Packages | short `lowercase`; underscores discouraged | `mypackage` | |
+| Exceptions | `PascalCase` with `Error` as suffix | `ValidationError` | `N801`, `N818` |
+| Global variables | `snake_case`; usually module-internal | `module_cache` | `N816` |
+| Non-public names | single leading underscore plus the normal style for that object | `_helper`, `_InternalClass`, `_MAX_SIZE` | |
+| Keyword conflicts | trailing underscore | `class_` | |
+| Magic / dunder names | double leading and trailing underscores; only documented names | `__init__` | `N807` |
+| Instance method first argument | `self` | `def method(self): ...` | `N805` |
+| Class method first argument | `cls` | `def build(cls): ...` | `N804` |
+| Type variables | short `PascalCase` | `T`, `AnyStr`, `Num` | |
+| Covariant type variables | short `PascalCase` plus `_co` | `VT_co` | `PLC0105` |
+| Contravariant type variables | short `PascalCase` plus `_contra` | `KT_contra` | `PLC0105` |
+| Name-mangled attributes | double leading underscore, no trailing underscore | `__value` | |
+| C/C++ extension modules with Python wrapper | leading underscore | `_socket` | |
+| Names to avoid | avoid single-character variable names `l`, `O`, `I` | use `L` instead of `l` | `E741` |
+
+**Rule of Thumb:**
+> **Almost everything is `snake_case`.**
+>
+> **Classes and exceptions are `PascalCase`.**
+>
+> **Constants are `SCREAMING_SNAKE_CASE`.**
+
+### Frontend
