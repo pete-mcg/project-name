@@ -2,47 +2,54 @@
 
 ---
 
-## Tech-stack adherence
+## Tech-stack
 
-Use only the technologies listed. Do not introduce additional frameworks, ORMs, runtime languages, or test runners. If a tech-stack change seems required, stop and surface the question — do not make the change.
-
-This will be a clean repository, adhering to coding best practices.
-
-### Development Approach
-Test-Driven Development
+### General
+Branching Strategy: Git Flow
+Containerisation: Docker
+SAST: SonarQube
+Documentation: Zensical with MkDocs
+Release Automation: Release Please
+Dependency Management: GitHub Dependabot
 
 ### Backend
 Architecture: Clean Architecture (core layers `api/`, `application/`, `domain/`, `infrastructure/`)
-Framework: Python + FastAPI + Uvicorn
+Language: Python
+Framework: FastAPI + Uvicorn
+Testing: pytest & pytest-cov
+Package Manager: uv
+Formatter: Ruff
+Linter: Ruff
+Architecture Linter: Import Linter
+Dependency Linter: deptry
+Type Checking: ty
+Schema Validation: Pydantic
+
+#### More...
 RAG Orchestration: LangGraph
 Local LLM Runtime: Ollama
 Chat model: phi3:mini
 Embeddings: all-minilm:22m
 Vector Store: ChromaDB
 App Database: SQLite
-Package Manager: uv
-Formatter: Ruff
-Linter: Ruff
-Schema Validation: Pydantic
 
 ### Frontend
 Architecture: Feature-Sliced Design (FSD)
-Framework: React 19
 Language: TypeScript 5 (strict mode)
+Framework: React 19
 Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
 Build Tool: Vite 7
-Tests: Vitest (unit/integration) + Playwright (E2E)
+Testing: Vitest & @vitest/coverage-v8 (unit/integration) + Playwright (E2E)
 Package Manager: npm
 Formatter: Oxfmt
 Linter: Oxlint
+Architecture Linter: steiger
 Schema Validation: Zod
-
-### Containerisation
-Docker
 
 ---
 
-## TDD is mandatory
+## Development Approach
+**Test-Driven Development (TDD)**
 
 For every task:
 
