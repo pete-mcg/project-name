@@ -8,13 +8,3 @@ This repo is for a minimalist, lightweight, fully-local RAG chatbot with a brows
 # Code Conventions
 
 Please see `CONTRIBUTING.md`
-
-# Running the stack / manual smoke
-
-The Docker Compose file lives at the repo root as `docker-compose.yml`.
-
-Use one of these from the repo root:
-- `task up` / `task down` / `task compose-smoke` (preferred; see `Taskfile.yml`)
-- `docker compose up -d`
-
-The `compose-smoke` task brings the stack up with `--wait`, hits `http://localhost:5173/api/health` through the app container, and tears down on exit.

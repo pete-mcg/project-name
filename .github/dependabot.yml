@@ -1,3 +1,5 @@
+# Dependabot PRs are deliberately ungrouped so breaking dependency updates are easier to identify.
+
 version: 2
 updates:
   - package-ecosystem: npm
@@ -5,7 +7,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "09:00"
+      time: "06:00"
       timezone: Europe/London
     open-pull-requests-limit: 5
     labels:
@@ -16,7 +18,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "09:00"
+      time: "06:00"
       timezone: Europe/London
     open-pull-requests-limit: 5
     labels:
@@ -27,7 +29,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "09:00"
+      time: "06:00"
       timezone: Europe/London
     open-pull-requests-limit: 5
     labels:
@@ -38,7 +40,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "09:00"
+      time: "06:00"
       timezone: Europe/London
     open-pull-requests-limit: 5
     labels:

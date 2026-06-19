@@ -1,19 +1,4 @@
-# Conventions for Implementing Tasks
-
-Every agent picking up a task MUST follow this document. Read it once at session start; refer back when unsure.
-
----
-
-## Philosophies
-
-Engineering philosophies for this project. They take precedence over personal habit and should be visible in the code.
-
-- **TDD (Test-Driven Development)** — failing tests encode the AC first, then minimum code to pass, then refactor. See §3.
-- **DRY (Don't Repeat Yourself)** — every piece of knowledge has one authoritative representation. Don't pre-extract on first occurrence; extract on the second or third when the shared shape is clear.
-- **YAGNI (You Aren't Gonna Need It)** — implement only what the current task's AC require. No speculative abstractions, no hooks for hypothetical futures.
-- **SOLID Principles** — SRP, OCP, LSP, ISP, DIP. **Dependency Inversion** is load-bearing here: it makes the Clean Architecture layering in §4 work — application code depends on ports it owns; infrastructure provides adapters.
-
-When DRY and YAGNI conflict, prefer YAGNI. Duplication is cheaper to fix later than the wrong abstraction.
+# Contributing
 
 ---
 
@@ -188,20 +173,178 @@ Top-level error/warning codes (extend deliberately):
 
 ## Commits
 
-**Conventional Commit** messages.
+> Note, commits are squash-merged into dev, and therefore this is more relevant for the commit going into dev than personal working branches.
 
-- Commit Prefixes: `feat:` | `fix:` | `chore:` | `refactor:` | `docs:` | `test:` | `perf:`
+Follow **Conventional Commit** format.
+
+- **Goal**: To be short and specific enough to scan en masse, and enable release automation.
+- Commit Prefixes: `build | chore | ci | docs | feat | fix | perf | refactor | revert | style | test`
 - Pull request titles are checked with commitlint and must use the same prefix format.
-- You **only** commit if given permission by the user.
+- Length of commit message header <= 50 characters
+- All commits must be GPG signed before they can be merged.
+- Imperative mood, as if you're completing the sentence "If applied, this commit will..."
 - Use the following commit message template:
 
 ```
-[prefix]([optional scope]): short description.
+<prefix>(<optional scope>): <short imperative description>
 ```
 
 ---
 
-## When unsure
+## Releases
 
-- Ambiguous requirement: prefer the simpler interpretation and document the choice in a short comment near the code.
-- Two interpretations both defensible and cross-task impact: stop and ask.
+Follows **SemVer** (Major.Minor.Patch) and managed with **Release Please**
+
+```
+fix: -> patch
+feat: -> minor
+BREAKING CHANGE / ! -> major
+Other prefixes ignored
+```
+
+- Is setup to allow for pre-releases, to maintain v0 major.
+- "fix" is strictly interpreted as "fix to something **already** released". For fixes to something not yet released, use chore.
+
+---
+
+## Pull Requests
+
+- Adhere to the Pull Request template.
+- **Write small pull requests:** Aim to create small, focused pull requests that fulfill a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
+    - Aim for changes that can be reviewed in roughly 15-60 minutes.
+    - Max LoC: 400. Over this, is by exception. Useful references:
+        - https://staging-graphite-splash.vercel.app/blog/code-review-best-practices
+        - https://smartbear.com/learn/code-review/best-practices-for-peer-code-review
+        - https://google.github.io/eng-practices/review/developer/small-cls.html
+- Before merges, the following must pass:
+    - CI (quality gate passes)
+    - PR Title Quality Check
+    - Closed the issues identified by SonarCloud
+    - GitHub Copilot
+
+### Reviewing
+
+> Reviewers: please consider these before approval.
+
+- [ ] Does it pass all automated checks?
+- [ ] Does it pass all non-automatable conventions (e.g. SLA functions)
+- [ ] Is the approach reasonable? (e.g. not over-engineered)
+- [ ] Is the PR focussed and fulfiling a single purpose?
+
+### Commit Messages
+
+**feature --> dev (squash merge)**
+```
+PR Title:
+<Conventional Commit message>
+
+PR Body:
+<Follow Template>
+
+Commit Title
+<PR title> (#<PR Number>)
+
+Commit Body:
+<optional terse enumeration from PR body>
+```
+
+**dev --> main (merge)**
+```
+PR Title:
+chore: sync main with dev.
+
+PR Body:
+<Enumerate all PRs composed>
+
+Commit Title:
+<PR title> (#<PR Number>)
+
+Commit Body:
+<Empty>
+```
+
+**main --> dev (merge)**
+```
+PR Title:
+chore: sync dev with main.
+
+PR Body:
+<Empty>
+
+Commit Title:
+<PR title> (#<PR Number>)
+
+Commit Body:
+<Empty>
+```
+
+---
+
+## Deployment Environments
+
+Intended deployment environments:
+- **Production**: live user facing application.
+- **Staging**: customer facing deployment - usually used for feature previews and UAT.
+- **Testing**: stable internal deployment - usually used to QA new features and changes as part of the development cycle.
+- **Development**: unstable internal deployment.
+
+---
+
+## Braching Strategy
+
+Git Flow branching strategy.
+
+main <- dev <- feature | fix etc.
+
+- feature -> dev are SQUASH MERGE only.
+- dev -> main are MERGE only.
+- main -> dev are MERGE (for synchronisation only)
+
+Descriptions:
+- **main**
+    - Contains Production code; each commit should represent a stable working version of the app.
+    - Merges into this branch are _not_ to be squashed, with the exception of hotfixes.
+- **development**
+    - Primary integration branch for all new code.
+    - Preferred method is squash-merge, unless the source branch is cleaned (follows conventional commits) and merge is preferred.
+- **feature**
+    - Used to incorporate new code into the development branch.
+
+---
+
+## Packages
+
+Three packages:
+- test (uses any branch tagged with commit hash)
+- dev (uses dev branch tagged with commit hash)
+- prod (uses main branch tagged with release)
+
+---
+
+## Dependabot
+
+If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml.`
+
+---
+
+## Other
+
+- Backend follows `src/` layout (https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
+
+---
+
+## CI
+
+- Runs on every pull request into development/main branches.
+- Runs on every push to development/main branches.
+- Ensures that code builds or transpiles.
+- Ensures that tests pass (end-to-end tests not required but can be included if they can run solely within the bounds of the GitHub Actions Runner)
+- Runs Sonar Scan
+- Ensures that publish artefact(s) can be created (i.e. container image is created **but not published**)
+
+Must be run as part of every pull request and push to development or main branches.
+
+## CD
+
+- Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-test-image.yml` for example).
+- Automatic deployment (using GitHub actions) may be configured (see `deploy.yml`)

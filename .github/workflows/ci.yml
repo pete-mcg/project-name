@@ -6,9 +6,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+permissions:
+  contents: read
+
 jobs:
   backend:
-    name: Backend (lint + test)
+    name: Backend quality checks
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,7 +37,7 @@ jobs:
         run: uv run pytest
 
   frontend:
-    name: Frontend (lint + test)
+    name: Frontend quality checks
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -60,7 +63,7 @@ jobs:
         run: npm run build
 
   docker:
-    name: Docker image build
+    name: Container image build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -74,7 +77,7 @@ jobs:
           tags: local-rag:ci
 
   docs:
-    name: Docs (generate + strict build)
+    name: Documentation checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

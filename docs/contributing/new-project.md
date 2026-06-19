@@ -1,9 +1,11 @@
-# GitHub Setup
+# Cloning
 
-To be followed on initial setup of GitHub repository.
+For those looking to initialise a new project based on this repository, follow the below:
+
+# GitHub
 
 ## Create `dev` branch
-After committing your code to `main`, create a new branch `dev`.
+After committing your code to `main`, create a new branch `dev` and commit.
 
 ## Set Default Branch
 Used for PRs, SonarQube etc.
@@ -37,11 +39,17 @@ Enforcement status: `Active`
 Target branches > Add Target > Include by pattern > `dev`
 Branch Rules:
     Restrict deletions: `TRUE`
+    Require signed commits: `TRUE` (see setup below)
     Require a pull request before merging: `TRUE`
         Required approvals: `1`
+        Dismiss stale pull request approvals when new commits are pushed: `TRUE`
         Require approval fo the most recent reviewable push: `TRUE`
         Require converesation resolution before merging: `TRUE`
+        Require review from Code Owners: `TRUE`
         Allowed merge methods: `Merge`, `Squash`
+    Require status checks to pass: `TRUE`
+        Require branches to be up to date before merging: `TRUE`
+        Status checks that are required... [Search and select all relevant jobs]
     Block force pushes: `TRUE`
 ```
 
@@ -52,11 +60,17 @@ Enforcement status: `Active`
 Target branches > Add Target > Include by pattern > `main`
 Branch Rules:
     Restrict deletions: `TRUE`
+    Require signed commits: `TRUE` (see setup below)
     Require a pull request before merging: `TRUE`
         Required approvals: `1`
+        Dismiss stale pull request approvals when new commits are pushed: `TRUE`
         Require approval fo the most recent reviewable push: `TRUE`
         Require converesation resolution before merging: `TRUE`
+        Require review from Code Owners: `TRUE`
         Allowed merge methods: `Merge`
+    Require status checks to pass: `TRUE`
+        Require branches to be up to date before merging: `TRUE`
+        Status checks that are required... [Search and select all relevant jobs]
     Block force pushes: `TRUE`
 ```
 
@@ -72,6 +86,15 @@ Write permissions are required to push the Docker image to GHCR.
 ```md
 Applies to: Branch name.
 Requirement: Must match a given regex pattern.
-Matching pattern: ^(main|dev|feat\/.+|fix\/.+|chore\/.+|refactor\/.+|docs\/.+|test\/.+)$
+Matching pattern: ^(main|dev|(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)\/.+)$
 Description: Branch names must adhere to conventional-branch.
 ```
+
+## Signed Commits
+Setup signed commits with GPG.
+
+## Setup automatic Copilot PR Reviews
+
+# SonarQube
+
+Link SonarCloud to the GitHub repository for static analysis.

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   commitlint:
-    name: Commitlint PR title
+    name: Pull request title validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -1,4 +1,5 @@
 # PLACEHOLDER
+# e.g. deploy to Azure environment
 
 name: Deploy
 
@@ -9,7 +10,7 @@ permissions: {}
 
 jobs:
   placeholder:
-    name: Placeholder
+    name: Deployment placeholder
     runs-on: ubuntu-latest
     steps:
       - name: Deployment not configured

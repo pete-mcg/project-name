@@ -1,7 +1,7 @@
 <!--
-PR Title
-- Prefix the title with the change type, for example: feat: add folder indexing.
-- Make your title succinct and descriptive.
+The PR title must follow Conventional Commits. Re-usable titles:
+dev -> main: chore(release): merge dev into main for release.
+main -> dev: chore(sync): sync main back into dev.
 -->
 
 ### Motivation
@@ -13,7 +13,7 @@ Why is this change required and what problem does it solve?
 ### Description
 
 <!--
-Describe your changes, the overall approach, the underlying design.
+Describe your changes and approach.
 -->
 
 ### Contribution Checklist
@@ -22,8 +22,7 @@ Describe your changes, the overall approach, the underlying design.
 Before submitting this PR, please make sure:
 -->
 
-- [ ] I have built and tested the code locally and in a deployed app.
-- [ ] For frontend changes, I have pulled the latest code from main, built the frontend, and committed all static files.
-- [ ] I have declared the release type in the block above.
-- [ ] I didn't break any existing functionality :smile:
-- [ ] I have checked the release type for this PR is correct
+- [ ] My PR is small, focused and fulfils a single purpose. Greater than 400 line changes are **by exception**.
+- [ ] I have launched the app and interacted with it manually, and not just relied on automated quality checks.
+- [ ] E2E tests pass.
+- [ ] I have updated relevant documentation.
