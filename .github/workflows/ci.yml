@@ -55,6 +55,8 @@ jobs:
         run: npx oxlint
       - name: Oxfmt check
         run: npx oxfmt --check
+      - name: Knip dependency analysis
+        run: npm run lint:deps
       - name: Steiger (FSD architecture)
         run: npm run lint:fsd
       - name: Vitest

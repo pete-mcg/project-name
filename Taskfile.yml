@@ -48,11 +48,12 @@ tasks:
       - uv run ty check
 
   lint:frontend:
-    desc: Oxlint + Oxfmt check + Steiger (FSD) check.
+    desc: Oxlint + Oxfmt check + Knip dependency analysis + Steiger (FSD) check.
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npx oxlint
       - npx oxfmt --check
+      - npm run lint:deps
       - npm run lint:fsd
 
   test:
