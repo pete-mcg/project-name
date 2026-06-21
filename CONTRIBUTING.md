@@ -431,7 +431,7 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 | Functions | `camelCase` | `calculateTotal` | Partial; `PascalCase` functions are also allowed for React/JSX components |
 | Methods | `camelCase` | `getValue` | Yes |
 | Properties | `camelCase` | `itemCount` | Yes; quoted external property names are exempt |
-| Parameters | `camelCase` | `userId` | Yes |
+| Parameters | `camelCase`; intentionally unused parameters may use a single leading underscore | `userId`, `_request` | Yes |
 | Classes | `PascalCase` | `HttpServerError` | Yes |
 | Interfaces | `PascalCase`; no `I` prefix | `UserRepository` | Yes |
 | Type aliases | `PascalCase` | `PaymentStatus` | Yes |
@@ -456,6 +456,8 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 > Anything that names a type is `PascalCase` (classes, interfaces, type aliases, enums, React components and generic type parameters)
 >
 > Stable, shared constants are `SCREAMING_SNAKE_CASE`.
+>
+> Intentionally unused parameters may use a single leading underscore, e.g. `_request`.
 >
 > Files and directories are `kebab-case`.
 

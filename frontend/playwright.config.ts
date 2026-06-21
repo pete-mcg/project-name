@@ -9,6 +9,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- Playwright requires this option name.
     baseURL: "http://localhost:5173",
     trace: "retain-on-failure",
   },
