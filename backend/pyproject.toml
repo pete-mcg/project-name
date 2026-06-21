@@ -73,10 +73,18 @@ line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["D", "E", "F", "I", "B", "N", "UP", "SIM"]
-# Silence ruff warnings about incompatible D rule pairs: keep D211 (no blank
-# line before class) over D203, and D212 (multi-line summary first line) over D213.
+preview = true
+explicit-preview-rules = true
+select = ["D", "E", "F", "I", "B", "N", "UP", "SIM", "C901", "PLR1702"]
+
+# Silence ruff warnings about incompatible D rule pairs:
 ignore = ["D203", "D213"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5
+
+[tool.ruff.lint.pylint]
+max-nested-blocks = 3
 
 [tool.ruff.lint.per-file-ignores]
 # Test code does not require docstrings.
