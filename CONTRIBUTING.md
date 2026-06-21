@@ -40,7 +40,7 @@
 
 ### Frontend
 - Architecture: Feature-Sliced Design (FSD) _(see dedicated section)_
-- Language: TypeScript 5 (strict mode)
+- Language: TypeScript 6 (strict mode)
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
 - Build Tool: Vite 7
