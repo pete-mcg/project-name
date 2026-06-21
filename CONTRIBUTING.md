@@ -47,7 +47,7 @@
 - Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
 - Package Manager: npm
 - Formatter: Oxfmt
-- Linter: Oxlint
+- Linter: Oxlint (+ ESLint `@typescript-eslint/naming-convention` only)
 - Architecture Linter: steiger
 - Dependency Linter: knip
 - Schema Validation: Zod _(see dedicated section)_
@@ -144,7 +144,7 @@ A task is done only when all of the following hold:
 
 1. Full backend test suite passes (`pytest`).
 2. Full frontend test suite passes (`vitest`) — only when the task touches the frontend.
-3. Linter and formatter clean (`ruff check` + `ruff format --check` + `deptry` + `lint-imports` backend; `oxlint` + `oxfmt --check` + `npm run lint:deps` + `npm run lint:fsd` frontend).
+3. Linter and formatter clean (`ruff check` + `ruff format --check` + `deptry` + `lint-imports` backend; `npm run lint` + `npm run lint:naming` + `oxfmt --check` + `npm run lint:deps` + `npm run lint:fsd` frontend).
 4. `docker compose up` still healthy. No service crashes on boot. Applies only after compose exists — from T0.5 onward.
 5. No regressions in prior tasks.
 6. The task's Verification steps pass.
@@ -413,10 +413,56 @@ Ruff already will check most of these for you, with the current configuration (m
 | Names to avoid | avoid single-character variable names `l`, `O`, `I` | use `L` instead of `l` | `E741` |
 
 **Rule of Thumb:**
-> **Almost everything is `snake_case`.**
+> Almost everything is `snake_case`.
 >
-> **Classes and exceptions are `PascalCase`.**
+> Classes and exceptions are `PascalCase`.
 >
-> **Constants are `SCREAMING_SNAKE_CASE`.**
+> Constants are `SCREAMING_SNAKE_CASE`.
+>
+> Files are `snake_case`.
 
 ### Frontend
+Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular, Google, Microsoft, StandardJS, ts.dev).
+
+| Item | Naming Style | Example | Coverage |
+|---|---|---|---|
+| Variables | `camelCase` | `userName` | Yes |
+| Functions | `camelCase` | `calculateTotal` | Partial; `PascalCase` functions are also allowed for React/JSX components |
+| Methods | `camelCase` | `getValue` | Yes |
+| Properties | `camelCase` | `itemCount` | Yes; quoted external property names are exempt |
+| Parameters | `camelCase` | `userId` | Yes |
+| Classes | `PascalCase` | `HttpServerError` | Yes |
+| Interfaces | `PascalCase`; no `I` prefix | `UserRepository` | Yes |
+| Type aliases | `PascalCase` | `PaymentStatus` | Yes |
+| Enums | `PascalCase` | `OrderState` | Yes |
+| Enum members | `PascalCase` | `PendingReview` | Yes |
+| Type parameters | single `PascalCase` letter, or descriptive `PascalCase` | `T`, `TValue` | Yes for casing |
+| Constants | `SCREAMING_SNAKE_CASE` for module-level immutable values | `MAX_RETRY_COUNT` | Partial; casing is allowed, but immutability and shared intent are not proven |
+| Local constants | `camelCase`, unless they are true shared constants | `maxRetryCount` | Yes |
+| Static readonly constants | `SCREAMING_SNAKE_CASE` | `DEFAULT_TIMEOUT_MS` | Yes |
+| Boolean values | `camelCase`, usually with `is`, `has`, `can`, or `should` | `isEnabled` | Partial; casing is enforced, prefixes are guidance only |
+| React/JSX components | `PascalCase` | `UserProfile` | Partial; `PascalCase` is allowed, but component intent is not detected |
+| Hooks | `camelCase`, starting with `use` | `useUserProfile` | Partial; casing is enforced, `use` prefix is guidance only |
+| Namespaces | `PascalCase` | `ValidationRules` | No |
+| Module namespace imports | `camelCase` | `import * as userApi from './user-api'` | Yes |
+| Files | `kebab-case` | `user-profile.ts` | No |
+| Test files | same base name as the file under test, with `.spec` or `.test` | `user-profile.spec.ts` | No |
+| Directories | `kebab-case` | `user-profile` | No |
+
+**Rule of Thumb:**
+> Almost everything that holds a value is `camelCase` (variables, functions, methods, parameters and properties)
+>
+> Anything that names a type is `PascalCase` (classes, interfaces, type aliases, enums, React components and generic type parameters)
+>
+> Stable, shared constants are `SCREAMING_SNAKE_CASE`.
+>
+> Files and directories are `kebab-case`.
+
+**References:**
+- https://raw.githubusercontent.com/airbnb/javascript/master/README.md
+- https://raw.githubusercontent.com/angular/angular/main/adev/src/content/best-practices/style-guide.md
+- https://github.com/basarat/typescript-book/blob/master/docs/styleguide/styleguide.md
+- https://raw.githubusercontent.com/google/styleguide/gh-pages/tsguide.html
+- https://raw.githubusercontent.com/standard/standard/master/RULES.md
+- https://ts.dev/style/
+- https://raw.githubusercontent.com/microsoft/TypeScript-wiki/main/Coding-guidelines.md

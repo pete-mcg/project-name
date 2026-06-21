@@ -52,7 +52,9 @@ jobs:
       - name: Install deps
         run: npm ci
       - name: Oxlint
-        run: npx oxlint
+        run: npm run lint
+      - name: ESLint naming convention
+        run: npm run lint:naming
       - name: Oxfmt check
         run: npx oxfmt --check
       - name: Knip dependency analysis
