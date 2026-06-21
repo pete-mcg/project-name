@@ -4,45 +4,45 @@ import { CitationSchema } from "../model/citation";
 describe("CitationSchema", () => {
   it("parses a valid citation payload", () => {
     const parsed = CitationSchema.parse({
-      source_filename: "guide.md",
+      sourceFilename: "guide.md",
       snippet: "answer text",
-      source_path: "/docs/guide.md",
-      chunk_id: "c1",
+      sourcePath: "/docs/guide.md",
+      chunkId: "c1",
       ordinal: 0,
     });
-    expect(parsed.source_filename).toBe("guide.md");
+    expect(parsed.sourceFilename).toBe("guide.md");
     expect(parsed.ordinal).toBe(0);
   });
 
   it("accepts null ordinal", () => {
     const parsed = CitationSchema.parse({
-      source_filename: "guide.md",
+      sourceFilename: "guide.md",
       snippet: "",
-      source_path: "/docs/guide.md",
-      chunk_id: "c1",
+      sourcePath: "/docs/guide.md",
+      chunkId: "c1",
       ordinal: null,
     });
     expect(parsed.ordinal).toBeNull();
   });
 
-  it("rejects missing source_filename", () => {
+  it("rejects missing sourceFilename", () => {
     expect(() =>
       CitationSchema.parse({
         snippet: "x",
-        source_path: "/p",
-        chunk_id: "c",
+        sourcePath: "/p",
+        chunkId: "c",
         ordinal: 0,
       }),
     ).toThrow();
   });
 
-  it("rejects empty source_filename", () => {
+  it("rejects empty sourceFilename", () => {
     expect(() =>
       CitationSchema.parse({
-        source_filename: "",
+        sourceFilename: "",
         snippet: "x",
-        source_path: "/p",
-        chunk_id: "c",
+        sourcePath: "/p",
+        chunkId: "c",
         ordinal: 0,
       }),
     ).toThrow();

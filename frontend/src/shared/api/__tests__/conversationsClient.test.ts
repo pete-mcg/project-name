@@ -9,26 +9,26 @@ import {
 const summary = {
   id: "c1",
   title: "First question?",
-  last_message_at: "2026-05-15T12:00:00Z",
+  lastMessageAt: "2026-05-15T12:00:00Z",
 };
 
 const detail = {
   id: "c1",
-  created_at: "2026-05-15T11:59:00Z",
-  last_message_at: "2026-05-15T12:00:00Z",
+  createdAt: "2026-05-15T11:59:00Z",
+  lastMessageAt: "2026-05-15T12:00:00Z",
   messages: [
     {
       id: "m1",
       role: "assistant",
       content: "Answer.",
-      created_at: "2026-05-15T12:00:00Z",
+      createdAt: "2026-05-15T12:00:00Z",
       status: "complete",
       citations: [
         {
-          source_filename: "notes.txt",
+          sourceFilename: "notes.txt",
           snippet: "alpha",
-          source_path: "/docs/notes.txt",
-          chunk_id: "chunk-1",
+          sourcePath: "/docs/notes.txt",
+          chunkId: "chunk-1",
           ordinal: 1,
         },
       ],

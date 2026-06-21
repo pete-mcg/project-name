@@ -28,18 +28,18 @@ export function useChatModel() {
         ChatModelResponse,
       ] = await Promise.all([getAvailableChatModels(), getChatModel()]);
       if (!available.reachable) {
-        setState({ status: "unreachable", startCommand: available.start_command });
+        setState({ status: "unreachable", startCommand: available.startCommand });
         return;
       }
       if (available.models.length === 0) {
-        setState({ status: "no-models", startCommand: available.start_command });
+        setState({ status: "no-models", startCommand: available.startCommand });
         return;
       }
       setState({
         status: "ready",
         available: available.models,
         selected: selected.name,
-        startCommand: available.start_command,
+        startCommand: available.startCommand,
       });
     } catch (error) {
       setState({ status: "error", message: errorMessage(error) });

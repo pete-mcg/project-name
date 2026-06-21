@@ -63,27 +63,27 @@ describe("chat model client", () => {
       jsonResponse(200, {
         reachable: true,
         models: ["phi3:mini", "llama3:8b"],
-        start_command: "ollama serve",
+        startCommand: "ollama serve",
       }),
     );
 
     await expect(getAvailableChatModels()).resolves.toEqual({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     expect(fetchMock).toHaveBeenCalledWith("/api/settings/chat-model/available");
   });
 
   it("GET available parses unreachable empty list", async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse(200, { reachable: false, models: [], start_command: "ollama serve" }),
+      jsonResponse(200, { reachable: false, models: [], startCommand: "ollama serve" }),
     );
 
     await expect(getAvailableChatModels()).resolves.toEqual({
       reachable: false,
       models: [],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
   });
 

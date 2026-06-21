@@ -81,12 +81,12 @@ async def test_ac_003_002_001_get_conversations_lists_titles_and_latest_timestam
         {
             "id": "c2",
             "title": "Second question?",
-            "last_message_at": "2026-05-15T12:03:00Z",
+            "lastMessageAt": "2026-05-15T12:03:00Z",
         },
         {
             "id": "c1",
             "title": "First question?",
-            "last_message_at": "2026-05-15T12:02:00Z",
+            "lastMessageAt": "2026-05-15T12:02:00Z",
         },
     ]
 
@@ -104,10 +104,10 @@ async def test_ac_003_002_002_get_conversation_returns_full_messages_with_citati
     assert [message["id"] for message in body["messages"]] == ["c1-u1", "c1-a1"]
     assert body["messages"][1]["citations"] == [
         {
-            "source_filename": "notes.txt",
+            "sourceFilename": "notes.txt",
             "snippet": "alpha",
-            "source_path": "/docs/notes.txt",
-            "chunk_id": "chunk-1",
+            "sourcePath": "/docs/notes.txt",
+            "chunkId": "chunk-1",
             "ordinal": 1,
         }
     ]

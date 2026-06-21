@@ -3,10 +3,12 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from local_rag.api.schemas.base import ApiSchema
 
 
-class ConversationSummaryResponse(BaseModel):
+class ConversationSummaryResponse(ApiSchema):
     """Response with a summary of a conversation."""
 
     id: str
@@ -14,7 +16,7 @@ class ConversationSummaryResponse(BaseModel):
     last_message_at: datetime
 
 
-class ConversationCitationResponse(BaseModel):
+class ConversationCitationResponse(ApiSchema):
     """Response representing a citation in a conversation."""
 
     source_filename: str
@@ -24,7 +26,7 @@ class ConversationCitationResponse(BaseModel):
     ordinal: int | None
 
 
-class ConversationMessageResponse(BaseModel):
+class ConversationMessageResponse(ApiSchema):
     """Response representing a message in a conversation."""
 
     id: str
@@ -35,7 +37,7 @@ class ConversationMessageResponse(BaseModel):
     citations: list[ConversationCitationResponse] = Field(default_factory=list)
 
 
-class ConversationDetailResponse(BaseModel):
+class ConversationDetailResponse(ApiSchema):
     """Response with full details of a conversation."""
 
     id: str

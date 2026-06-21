@@ -7,15 +7,15 @@ export const IndexingRunStatusSchema = z.object({
   processed: z.number().int().nonnegative(),
   skipped: z.number().int().nonnegative(),
   failed: z.number().int().nonnegative(),
-  started_at: z.string(),
-  finished_at: z.string().nullable(),
-  error_reason: z.string().nullable(),
+  startedAt: z.string(),
+  finishedAt: z.string().nullable(),
+  errorReason: z.string().nullable(),
 });
 export type IndexingRunStatus = z.infer<typeof IndexingRunStatusSchema>;
 
 export const AlreadyRunningResponseSchema = z.object({
   detail: z.string(),
-  run_id: z.string(),
+  runId: z.string(),
 });
 export type AlreadyRunningResponse = z.infer<typeof AlreadyRunningResponseSchema>;
 
@@ -76,7 +76,7 @@ export async function startIndexingRun(): Promise<IndexingRunStatus> {
   const res = await fetch("/api/indexing/runs", { method: "POST" });
   if (res.status === 409) {
     const body = AlreadyRunningResponseSchema.parse(await readJson(res));
-    throw new IndexingAlreadyRunningError(res.status, body.detail, body.run_id);
+    throw new IndexingAlreadyRunningError(res.status, body.detail, body.runId);
   }
   if (!res.ok) throw new IndexingApiError(res.status, await readDetail(res));
   return IndexingRunStatusSchema.parse(await readJson(res));

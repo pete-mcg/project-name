@@ -353,5 +353,5 @@ def _token_payload(
         message_id=message_id,
         token=token,
         conversation_id=conversation_id,
-    ).model_dump(mode="json", exclude_none=True)
+    ).model_dump(by_alias=True, mode="json", exclude_none=True)
     return payload  # type: ignore[return-value]

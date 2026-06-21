@@ -26,12 +26,12 @@ function CitationsRegion({ citations }: { citations: Citation[] }) {
           const isOpen = expanded.has(index);
           return (
             <Button
-              key={`${citation.chunk_id}-${index}`}
+              key={`${citation.chunkId}-${index}`}
               type="button"
               variant="outline"
               size="sm"
               aria-expanded={isOpen}
-              aria-label={`Citation ${index + 1}: ${citation.source_filename}`}
+              aria-label={`Citation ${index + 1}: ${citation.sourceFilename}`}
               onClick={() => toggle(index)}
               className="h-6 px-2 py-0 text-xs"
             >
@@ -43,10 +43,10 @@ function CitationsRegion({ citations }: { citations: Citation[] }) {
       {citations.map((citation, index) =>
         expanded.has(index) ? (
           <div
-            key={`panel-${citation.chunk_id}-${index}`}
+            key={`panel-${citation.chunkId}-${index}`}
             className="rounded-md border bg-background p-2 text-xs"
           >
-            <p className="font-semibold">{citation.source_filename}</p>
+            <p className="font-semibold">{citation.sourceFilename}</p>
             <pre className="mt-1 whitespace-pre-wrap break-words font-sans text-xs text-muted-foreground">
               {citation.snippet}
             </pre>

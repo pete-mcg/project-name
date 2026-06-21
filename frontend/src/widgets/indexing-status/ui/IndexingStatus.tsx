@@ -82,7 +82,7 @@ export function IndexingStatus({ refreshKey = 0, pollIntervalMs = 2000 }: Indexi
       <Alert variant="destructive" role="alert">
         <AlertTitle>Indexing did not finish</AlertTitle>
         <AlertDescription>
-          <p>{run.error_reason ?? "Indexing did not finish."}</p>
+          <p>{run.errorReason ?? "Indexing did not finish."}</p>
           <p>Fix the problem, then run indexing again. Partial progress was discarded.</p>
         </AlertDescription>
       </Alert>

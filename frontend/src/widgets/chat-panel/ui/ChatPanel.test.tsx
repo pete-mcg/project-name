@@ -24,13 +24,13 @@ describe("ChatPanel", () => {
   it("AC-002-002-001: streamed tokens appear progressively in assistant message", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Hel" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Hel" } });
       await new Promise<void>((resolve) => {
         release = resolve;
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "lo" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "lo" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     render(<ChatPanel />);
 
@@ -46,12 +46,12 @@ describe("ChatPanel", () => {
   it("AC-002-002-002: stop button calls stop endpoint and partial text remains", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Partial" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
       await new Promise<void>((resolve) => {
         release = resolve;
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "stopped" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "stopped" } });
     });
     const stopSpy = vi.spyOn(api, "stopChatMessage").mockResolvedValue();
     render(<ChatPanel />);
@@ -70,20 +70,20 @@ describe("ChatPanel", () => {
 
   it("AC-002-003-001: assistant message renders citation marker", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "evidence one",
-          source_path: "/docs/guide.md",
-          chunk_id: "c1",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c1",
           ordinal: 0,
         },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     render(<ChatPanel />);
 
@@ -96,20 +96,20 @@ describe("ChatPanel", () => {
 
   it("AC-002-003-002: clicking a citation marker expands the snippet", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "evidence one",
-          source_path: "/docs/guide.md",
-          chunk_id: "c1",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c1",
           ordinal: 0,
         },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     render(<ChatPanel />);
 
@@ -123,31 +123,31 @@ describe("ChatPanel", () => {
 
   it("AC-002-003-003: same-source citations render as separate markers", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "first snippet",
-          source_path: "/docs/guide.md",
-          chunk_id: "c1",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c1",
           ordinal: 0,
         },
       });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "second snippet",
-          source_path: "/docs/guide.md",
-          chunk_id: "c2",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c2",
           ordinal: 1,
         },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     render(<ChatPanel />);
 
@@ -160,12 +160,12 @@ describe("ChatPanel", () => {
 
   it("AC-002-003-004: refusal stream renders no citation markers", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "m1", token: "I cannot answer from the available documents." },
+        payload: { messageId: "m1", token: "I cannot answer from the available documents." },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     render(<ChatPanel />);
 
@@ -179,8 +179,8 @@ describe("ChatPanel", () => {
 
   it("AC-002-002-003: stream error keeps partial answer and renders inline error", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Partial" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
       handlers.onEvent({
         type: "error",
         payload: {

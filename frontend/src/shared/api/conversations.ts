@@ -3,15 +3,15 @@ import { z } from "zod";
 export const conversationSummarySchema = z.object({
   id: z.string(),
   title: z.string(),
-  last_message_at: z.string(),
+  lastMessageAt: z.string(),
 });
 export type ConversationSummary = z.infer<typeof conversationSummarySchema>;
 
 export const conversationCitationSchema = z.object({
-  source_filename: z.string(),
+  sourceFilename: z.string(),
   snippet: z.string(),
-  source_path: z.string(),
-  chunk_id: z.string(),
+  sourcePath: z.string(),
+  chunkId: z.string(),
   ordinal: z.number().int().nullable(),
 });
 export type ConversationCitation = z.infer<typeof conversationCitationSchema>;
@@ -20,7 +20,7 @@ export const conversationMessageSchema = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),
   content: z.string(),
-  created_at: z.string(),
+  createdAt: z.string(),
   status: z.enum(["complete", "stopped", "errored"]),
   citations: z.array(conversationCitationSchema).default([]),
 });
@@ -28,8 +28,8 @@ export type ConversationMessage = z.infer<typeof conversationMessageSchema>;
 
 export const conversationDetailSchema = z.object({
   id: z.string(),
-  created_at: z.string(),
-  last_message_at: z.string(),
+  createdAt: z.string(),
+  lastMessageAt: z.string(),
   messages: z.array(conversationMessageSchema),
 });
 export type ConversationDetail = z.infer<typeof conversationDetailSchema>;

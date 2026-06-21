@@ -1,9 +1,9 @@
 """LLM request and response schemas."""
 
-from pydantic import BaseModel
+from local_rag.api.schemas.base import ApiSchema
 
 
-class LlmStatusResponse(BaseModel):
+class LlmStatusResponse(ApiSchema):
     """Response with LLM runtime status and available models."""
 
     reachable: bool

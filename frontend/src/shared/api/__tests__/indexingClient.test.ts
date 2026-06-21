@@ -14,9 +14,9 @@ const runningRun = {
   processed: 2,
   skipped: 0,
   failed: 0,
-  started_at: "2026-05-15T10:00:00Z",
-  finished_at: null,
-  error_reason: null,
+  startedAt: "2026-05-15T10:00:00Z",
+  finishedAt: null,
+  errorReason: null,
 };
 
 function jsonResponse(body: unknown, init?: ResponseInit) {
@@ -63,7 +63,7 @@ describe("indexing API client", () => {
 
   it("startIndexingRun throws typed already-running error on 409", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse({ detail: "indexing already running", run_id: "run-9" }, { status: 409 }),
+      jsonResponse({ detail: "indexing already running", runId: "run-9" }, { status: 409 }),
     );
     const promise = startIndexingRun();
     await expect(promise).rejects.toMatchObject({

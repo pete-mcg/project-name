@@ -1,32 +1,27 @@
-from pydantic import BaseModel
-
+from local_rag.api.schemas.chat import ChatTokenEventPayload
 from local_rag.api.sse import format_sse
 
 
-class Payload(BaseModel):
-    message_id: str
-    token: str
-
-
 def test_token_sse_event_format_uses_compact_json() -> None:
-    assert format_sse("token", Payload(message_id="m1", token="Hi")) == (
-        'event: token\ndata: {"message_id":"m1","token":"Hi"}\n\n'
-    )
+    assert format_sse(
+        "token",
+        ChatTokenEventPayload(message_id="m1", token="Hi", conversation_id="c1"),
+    ) == ('event: token\ndata: {"messageId":"m1","token":"Hi","conversationId":"c1"}\n\n')
 
 
 def test_citation_sse_event_format_uses_compact_json() -> None:
     payload = {
-        "message_id": "m1",
-        "source_filename": "notes.txt",
+        "messageId": "m1",
+        "sourceFilename": "notes.txt",
         "snippet": "alpha",
-        "source_path": "/docs/notes.txt",
-        "chunk_id": "chunk-1",
+        "sourcePath": "/docs/notes.txt",
+        "chunkId": "chunk-1",
         "ordinal": 2,
     }
 
     assert format_sse("citation", payload) == (
-        'event: citation\ndata: {"message_id":"m1","source_filename":"notes.txt",'
-        '"snippet":"alpha","source_path":"/docs/notes.txt","chunk_id":"chunk-1",'
+        'event: citation\ndata: {"messageId":"m1","sourceFilename":"notes.txt",'
+        '"snippet":"alpha","sourcePath":"/docs/notes.txt","chunkId":"chunk-1",'
         '"ordinal":2}\n\n'
     )
 
@@ -75,6 +70,6 @@ def test_warning_sse_event_format_uses_compact_json() -> None:
 
 
 def test_done_sse_event_format_uses_compact_json() -> None:
-    assert format_sse("done", {"message_id": "m1", "status": "complete"}) == (
-        'event: done\ndata: {"message_id":"m1","status":"complete"}\n\n'
+    assert format_sse("done", {"messageId": "m1", "status": "complete"}) == (
+        'event: done\ndata: {"messageId":"m1","status":"complete"}\n\n'
     )

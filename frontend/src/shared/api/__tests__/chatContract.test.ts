@@ -34,12 +34,12 @@ describe("chat API contract", () => {
   it("parses chat message requests without trimming valid content", () => {
     expect(
       ChatMessageRequestSchema.parse({
-        conversation_id: "conv-1",
+        conversationId: "conv-1",
         question: "  keep spaces  ",
         history: [{ role: "user", content: "previous" }],
       }),
     ).toEqual({
-      conversation_id: "conv-1",
+      conversationId: "conv-1",
       question: "  keep spaces  ",
       history: [{ role: "user", content: "previous" }],
     });
@@ -52,30 +52,30 @@ describe("chat API contract", () => {
   it("parses SSE event payloads", () => {
     expect(
       ChatTokenEventPayloadSchema.parse({
-        message_id: "m1",
+        messageId: "m1",
         token: "Hi",
-        conversation_id: "c1",
+        conversationId: "c1",
       }),
     ).toEqual({
-      message_id: "m1",
+      messageId: "m1",
       token: "Hi",
-      conversation_id: "c1",
+      conversationId: "c1",
     });
     expect(
       ChatCitationEventPayloadSchema.parse({
-        message_id: "m1",
-        source_filename: "notes.txt",
+        messageId: "m1",
+        sourceFilename: "notes.txt",
         snippet: "alpha",
-        source_path: "/docs/notes.txt",
-        chunk_id: "chunk-1",
+        sourcePath: "/docs/notes.txt",
+        chunkId: "chunk-1",
         ordinal: null,
       }),
     ).toEqual({
-      message_id: "m1",
-      source_filename: "notes.txt",
+      messageId: "m1",
+      sourceFilename: "notes.txt",
       snippet: "alpha",
-      source_path: "/docs/notes.txt",
-      chunk_id: "chunk-1",
+      sourcePath: "/docs/notes.txt",
+      chunkId: "chunk-1",
       ordinal: null,
     });
     expect(
@@ -91,8 +91,8 @@ describe("chat API contract", () => {
       recoverable: true,
       hint: null,
     });
-    expect(ChatDoneEventPayloadSchema.parse({ message_id: "m1", status: "complete" })).toEqual({
-      message_id: "m1",
+    expect(ChatDoneEventPayloadSchema.parse({ messageId: "m1", status: "complete" })).toEqual({
+      messageId: "m1",
       status: "complete",
     });
     expect(
@@ -108,9 +108,9 @@ describe("chat API contract", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
         streamFromChunks([
-          'event: token\ndata: {"message_id":"m1","token":"Hel',
+          'event: token\ndata: {"messageId":"m1","token":"Hel',
           'lo"}\n\n',
-          sse("token", { message_id: "m1", token: " world" }),
+          sse("token", { messageId: "m1", token: " world" }),
         ]),
         { status: 200 },
       ),
@@ -122,8 +122,8 @@ describe("chat API contract", () => {
     );
 
     expect(events).toEqual([
-      { type: "token", payload: { message_id: "m1", token: "Hello" } },
-      { type: "token", payload: { message_id: "m1", token: " world" } },
+      { type: "token", payload: { messageId: "m1", token: "Hello" } },
+      { type: "token", payload: { messageId: "m1", token: " world" } },
     ]);
   });
 
@@ -133,11 +133,11 @@ describe("chat API contract", () => {
       new Response(
         streamFromChunks([
           sse("citation", {
-            message_id: "m1",
-            source_filename: "notes.txt",
+            messageId: "m1",
+            sourceFilename: "notes.txt",
             snippet: "alpha",
-            source_path: "/docs/notes.txt",
-            chunk_id: "c1",
+            sourcePath: "/docs/notes.txt",
+            chunkId: "c1",
             ordinal: 1,
           }),
           sse("error", {
@@ -146,7 +146,7 @@ describe("chat API contract", () => {
             recoverable: true,
             hint: null,
           }),
-          sse("done", { message_id: "m1", status: "stopped" }),
+          sse("done", { messageId: "m1", status: "stopped" }),
         ]),
         { status: 200 },
       ),

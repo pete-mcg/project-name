@@ -5,7 +5,7 @@ export const ChatModelUpdateRequestSchema = z.object({ name: z.string() });
 export const AvailableChatModelsResponseSchema = z.object({
   reachable: z.boolean(),
   models: z.array(z.string()),
-  start_command: z.string(),
+  startCommand: z.string(),
 });
 
 export type ChatModelResponse = z.infer<typeof ChatModelResponseSchema>;

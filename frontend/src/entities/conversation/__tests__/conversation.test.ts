@@ -5,14 +5,14 @@ import type { ConversationDetail } from "@shared/api";
 function detailWith(status: "complete" | "stopped" | "errored"): ConversationDetail {
   return {
     id: "conv-1",
-    created_at: "2026-05-15T10:00:00Z",
-    last_message_at: "2026-05-15T10:01:00Z",
+    createdAt: "2026-05-15T10:00:00Z",
+    lastMessageAt: "2026-05-15T10:01:00Z",
     messages: [
       {
         id: "msg-1",
         role: "assistant",
         content: "Answer",
-        created_at: "2026-05-15T10:01:00Z",
+        createdAt: "2026-05-15T10:01:00Z",
         status,
         citations: [],
       },
@@ -39,10 +39,10 @@ describe("conversationDetailToChatMessages", () => {
     const detail = detailWith("complete");
     detail.messages[0]!.citations = [
       {
-        source_filename: "guide.md",
+        sourceFilename: "guide.md",
         snippet: "evidence",
-        source_path: "/docs/guide.md",
-        chunk_id: "chunk-1",
+        sourcePath: "/docs/guide.md",
+        chunkId: "chunk-1",
         ordinal: 1,
       },
     ];

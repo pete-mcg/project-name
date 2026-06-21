@@ -11,9 +11,9 @@ const status: api.IndexingRunStatus = {
   processed: 0,
   skipped: 0,
   failed: 0,
-  started_at: "2026-05-15T10:00:00Z",
-  finished_at: null,
-  error_reason: null,
+  startedAt: "2026-05-15T10:00:00Z",
+  finishedAt: null,
+  errorReason: null,
 };
 
 describe("ReindexButton", () => {

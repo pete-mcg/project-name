@@ -1,21 +1,21 @@
 """Settings request and response schemas."""
 
-from pydantic import BaseModel
+from local_rag.api.schemas.base import ApiSchema
 
 
-class ChatModelResponse(BaseModel):
+class ChatModelResponse(ApiSchema):
     """Response with the currently selected chat model."""
 
     name: str
 
 
-class ChatModelUpdateRequest(BaseModel):
+class ChatModelUpdateRequest(ApiSchema):
     """Request to update the selected chat model."""
 
     name: str
 
 
-class AvailableChatModelsResponse(BaseModel):
+class AvailableChatModelsResponse(ApiSchema):
     """Response with available chat models from the LLM runtime."""
 
     reachable: bool

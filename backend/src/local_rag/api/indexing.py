@@ -7,7 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 
 from local_rag.api.deps import get_indexing_scheduler, get_queryable_document_count
-from local_rag.api.schemas.indexing import DocumentCountResponse, RunStatusResponse
+from local_rag.api.schemas.indexing import (
+    AlreadyRunningResponse,
+    DocumentCountResponse,
+    RunStatusResponse,
+)
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.domain.indexing_run import IndexingRun
 
@@ -39,7 +43,10 @@ def start_run(scheduler: SchedulerDep) -> RunStatusResponse | JSONResponse:
     if result.already_running:
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
-            content={"detail": "indexing already running", "run_id": result.run_id},
+            content=AlreadyRunningResponse(
+                detail="indexing already running",
+                run_id=result.run_id,
+            ).model_dump(by_alias=True, mode="json"),
         )
     run = scheduler.current_run_status()
     if run is None:

@@ -4,7 +4,7 @@ import { listFolders, addFolder, removeFolder, FolderApiError } from "../folders
 const folder = {
   id: "f1",
   path: "/abs/path",
-  added_at: "2026-01-01T00:00:00Z",
+  addedAt: "2026-01-01T00:00:00Z",
 };
 
 function jsonResponse(status: number, body: unknown): Response {

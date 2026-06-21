@@ -3,10 +3,10 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from local_rag.api.schemas.base import ApiSchema
 
 
-class RunStatusResponse(BaseModel):
+class RunStatusResponse(ApiSchema):
     """Response with the status of an indexing run."""
 
     id: str
@@ -20,14 +20,14 @@ class RunStatusResponse(BaseModel):
     error_reason: str | None
 
 
-class AlreadyRunningResponse(BaseModel):
+class AlreadyRunningResponse(ApiSchema):
     """Response indicating an indexing run is already in progress."""
 
     detail: str
     run_id: str
 
 
-class DocumentCountResponse(BaseModel):
+class DocumentCountResponse(ApiSchema):
     """Response with the count of queryable documents."""
 
     count: int

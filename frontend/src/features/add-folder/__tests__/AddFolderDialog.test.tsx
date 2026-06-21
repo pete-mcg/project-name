@@ -7,7 +7,7 @@ import * as api from "@shared/api";
 const sampleFolder = {
   id: "f1",
   path: "/abs/path",
-  added_at: "2026-01-01T00:00:00Z",
+  addedAt: "2026-01-01T00:00:00Z",
 };
 
 describe("AddFolderDialog", () => {

@@ -90,7 +90,7 @@ export function HistorySidebar({
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="truncate text-sm font-medium">{conversation.title}</span>
                       <span className="text-xs text-muted-foreground">
-                        {formatLatestTimestamp(conversation.last_message_at)}
+                        {formatLatestTimestamp(conversation.lastMessageAt)}
                       </span>
                     </span>
                   </Button>

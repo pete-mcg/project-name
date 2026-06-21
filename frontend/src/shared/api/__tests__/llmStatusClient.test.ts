@@ -23,31 +23,31 @@ describe("llmStatus client", () => {
       jsonResponse(200, {
         reachable: true,
         models: ["phi3:mini", "all-minilm:22m"],
-        start_command: "ollama serve",
+        startCommand: "ollama serve",
         error: null,
       }),
     );
     const out = await fetchLlmStatus();
     expect(out.reachable).toBe(true);
     expect(out.models).toEqual(["phi3:mini", "all-minilm:22m"]);
-    expect(out.start_command).toBe("ollama serve");
+    expect(out.startCommand).toBe("ollama serve");
     expect(out.error).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith("/api/llm/status");
   });
 
-  it("parses unreachable status with start_command and error", async () => {
+  it("parses unreachable status with startCommand and error", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, {
         reachable: false,
         models: [],
-        start_command: "ollama serve",
+        startCommand: "ollama serve",
         error: "connect error: Name or service not known",
       }),
     );
     const out = await fetchLlmStatus();
     expect(out.reachable).toBe(false);
     expect(out.models).toEqual([]);
-    expect(out.start_command).toBe("ollama serve");
+    expect(out.startCommand).toBe("ollama serve");
     expect(out.error).toBe("connect error: Name or service not known");
   });
 

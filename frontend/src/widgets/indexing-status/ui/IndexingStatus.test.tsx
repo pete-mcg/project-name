@@ -16,9 +16,9 @@ const run = (overrides: Partial<api.IndexingRunStatus>): api.IndexingRunStatus =
   processed: 2,
   skipped: 0,
   failed: 0,
-  started_at: "2026-05-15T10:00:00Z",
-  finished_at: null,
-  error_reason: null,
+  startedAt: "2026-05-15T10:00:00Z",
+  finishedAt: null,
+  errorReason: null,
   ...overrides,
 });
 
@@ -62,7 +62,7 @@ describe("IndexingStatus", () => {
 
   it("AC-001-004-004: failed state renders destructive error with retry guidance", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
-      run({ status: "failed", error_reason: "disk full" }),
+      run({ status: "failed", errorReason: "disk full" }),
     );
     render(<IndexingStatus />);
     const alert = await screen.findByRole("alert");

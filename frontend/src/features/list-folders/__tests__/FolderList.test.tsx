@@ -7,7 +7,7 @@ import * as api from "@shared/api";
 const f = (id: string, path: string) => ({
   id,
   path,
-  added_at: "2026-01-01T00:00:00Z",
+  addedAt: "2026-01-01T00:00:00Z",
 });
 
 describe("FolderList", () => {

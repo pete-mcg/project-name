@@ -2,17 +2,19 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from local_rag.api.schemas.base import ApiSchema
 
 
-class ChatHistoryMessage(BaseModel):
+class ChatHistoryMessage(ApiSchema):
     """A message from chat history."""
 
     role: Literal["user", "assistant"]
     content: str
 
 
-class ChatMessageRequest(BaseModel):
+class ChatMessageRequest(ApiSchema):
     """Request to create a chat message and get an answer."""
 
     conversation_id: str | None = None
@@ -20,7 +22,7 @@ class ChatMessageRequest(BaseModel):
     history: list[ChatHistoryMessage] = Field(default_factory=list)
 
 
-class ChatTokenEventPayload(BaseModel):
+class ChatTokenEventPayload(ApiSchema):
     """Event payload for a single token from the answer stream."""
 
     message_id: str
@@ -28,7 +30,7 @@ class ChatTokenEventPayload(BaseModel):
     conversation_id: str | None = None
 
 
-class ChatCitationEventPayload(BaseModel):
+class ChatCitationEventPayload(ApiSchema):
     """Event payload for a citation in the answer."""
 
     message_id: str
@@ -39,7 +41,7 @@ class ChatCitationEventPayload(BaseModel):
     ordinal: int | None
 
 
-class ChatErrorEventPayload(BaseModel):
+class ChatErrorEventPayload(ApiSchema):
     """Event payload for an error during message generation."""
 
     code: str
@@ -48,14 +50,14 @@ class ChatErrorEventPayload(BaseModel):
     hint: str | None = None
 
 
-class ChatDoneEventPayload(BaseModel):
+class ChatDoneEventPayload(ApiSchema):
     """Event payload indicating message generation is complete."""
 
     message_id: str
     status: Literal["complete", "stopped"]
 
 
-class ChatWarningEventPayload(BaseModel):
+class ChatWarningEventPayload(ApiSchema):
     """Event payload for a warning during message generation."""
 
     code: str

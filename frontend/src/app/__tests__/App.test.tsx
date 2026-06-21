@@ -8,7 +8,7 @@ describe("App", () => {
     window.history.pushState(null, "", "/");
     vi.restoreAllMocks();
     vi.spyOn(api, "listFolders").mockResolvedValue({
-      folders: [{ id: "folder-1", path: "/docs", added_at: "2026-05-15T10:00:00Z" }],
+      folders: [{ id: "folder-1", path: "/docs", addedAt: "2026-05-15T10:00:00Z" }],
       recoveryFailed: false,
     });
     vi.spyOn(api, "listConversations").mockResolvedValue([]);

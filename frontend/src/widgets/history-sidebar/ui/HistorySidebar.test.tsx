@@ -8,12 +8,12 @@ const conversations: ConversationSummary[] = [
   {
     id: "conv-1",
     title: "First saved question",
-    last_message_at: "2026-05-15T10:30:00Z",
+    lastMessageAt: "2026-05-15T10:30:00Z",
   },
   {
     id: "conv-2",
     title: "Second saved question",
-    last_message_at: "2026-05-14T09:15:00Z",
+    lastMessageAt: "2026-05-14T09:15:00Z",
   },
 ];
 

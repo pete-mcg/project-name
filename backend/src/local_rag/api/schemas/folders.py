@@ -3,16 +3,18 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import StringConstraints
+
+from local_rag.api.schemas.base import ApiSchema
 
 
-class AddFolderRequest(BaseModel):
+class AddFolderRequest(ApiSchema):
     """Request to add a folder for indexing."""
 
     path: Annotated[str, StringConstraints(min_length=1, strip_whitespace=True)]
 
 
-class FolderResponse(BaseModel):
+class FolderResponse(ApiSchema):
     """Response representing a folder."""
 
     id: str
@@ -20,16 +22,14 @@ class FolderResponse(BaseModel):
     added_at: datetime
 
 
-class ListFoldersResponse(BaseModel):
+class ListFoldersResponse(ApiSchema):
     """Response containing a list of folders."""
 
-    model_config = ConfigDict(populate_by_name=True)
-
     folders: list[FolderResponse]
-    recovery_failed: bool = Field(alias="recoveryFailed")
+    recovery_failed: bool
 
 
-class ErrorResponse(BaseModel):
+class ErrorResponse(ApiSchema):
     """Generic error response."""
 
     detail: str

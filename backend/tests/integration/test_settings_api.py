@@ -80,7 +80,7 @@ async def test_ac_004_001_002_available_returns_empty_models_list(
     assert response.json() == {
         "reachable": True,
         "models": [],
-        "start_command": "ollama serve",
+        "startCommand": "ollama serve",
     }
 
 
@@ -96,7 +96,7 @@ async def test_ac_004_001_002_available_returns_unreachable_with_empty_models(
     assert response.json() == {
         "reachable": False,
         "models": [],
-        "start_command": "ollama serve",
+        "startCommand": "ollama serve",
     }
 
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const LlmStatusResponseSchema = z.object({
   reachable: z.boolean(),
   models: z.array(z.string()),
-  start_command: z.string(),
+  startCommand: z.string(),
   error: z.string().nullable().optional().default(null),
 });
 export type LlmStatusResponse = z.infer<typeof LlmStatusResponseSchema>;

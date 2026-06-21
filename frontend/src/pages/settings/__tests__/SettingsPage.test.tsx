@@ -7,7 +7,7 @@ import * as api from "@shared/api";
 const f = (id: string, path: string) => ({
   id,
   path,
-  added_at: "2026-01-01T00:00:00Z",
+  addedAt: "2026-01-01T00:00:00Z",
 });
 
 describe("SettingsPage", () => {
@@ -18,7 +18,7 @@ describe("SettingsPage", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
   });
@@ -101,9 +101,9 @@ describe("SettingsPage", () => {
       processed: 1,
       skipped: 0,
       failed: 0,
-      started_at: "2026-05-15T10:00:00Z",
-      finished_at: "2026-05-15T10:00:01Z",
-      error_reason: null,
+      startedAt: "2026-05-15T10:00:00Z",
+      finishedAt: "2026-05-15T10:00:01Z",
+      errorReason: null,
     });
     vi.mocked(api.getDocumentCount).mockResolvedValueOnce({ count: 1 });
     render(<SettingsPage />);
@@ -122,9 +122,9 @@ describe("SettingsPage", () => {
       processed: 0,
       skipped: 0,
       failed: 0,
-      started_at: "2026-05-15T10:00:00Z",
-      finished_at: null,
-      error_reason: null,
+      startedAt: "2026-05-15T10:00:00Z",
+      finishedAt: null,
+      errorReason: null,
     });
     vi.spyOn(api, "startIndexingRun").mockResolvedValueOnce({
       id: "run-1",
@@ -133,9 +133,9 @@ describe("SettingsPage", () => {
       processed: 0,
       skipped: 0,
       failed: 0,
-      started_at: "2026-05-15T10:00:00Z",
-      finished_at: null,
-      error_reason: null,
+      startedAt: "2026-05-15T10:00:00Z",
+      finishedAt: null,
+      errorReason: null,
     });
     render(<SettingsPage />);
     await screen.findByRole("button", { name: /re-index/i });
@@ -152,7 +152,7 @@ describe("SettingsPage", () => {
     vi.mocked(api.getAvailableChatModels).mockResolvedValueOnce({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.mocked(api.getChatModel).mockResolvedValueOnce({ name: "phi3:mini" });
     const updateSpy = vi.spyOn(api, "updateChatModel").mockResolvedValueOnce({ name: "llama3:8b" });
@@ -173,7 +173,7 @@ describe("SettingsPage", () => {
     vi.mocked(api.getAvailableChatModels).mockResolvedValueOnce({
       reachable: true,
       models: [],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
 
     render(<SettingsPage />);

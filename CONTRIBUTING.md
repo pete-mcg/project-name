@@ -135,6 +135,7 @@ Upper layers may import from lower layers, never reverse. Cross-feature imports 
 - Request and response bodies validated with **Pydantic** on backend, **Zod** on frontend.
 - Frontend imports types derived from Zod schemas — no hand-rolled response types.
 - When a task adds or changes an endpoint, both the Pydantic schema and the Zod schema update in the same task. Never leave the contract half-applied across tasks.
+- Public JSON/SSE payloads use `camelCase`. The frontend always sends `camelCase`; the backend always sends back `camelCase`. Backend API DTOs keep Python `snake_case` fields internally and expose `camelCase` through the shared Pydantic alias configuration (see class `ApiSchema`).
 
 ---
 
@@ -158,11 +159,11 @@ The chat endpoint streams events that multiple phases produce or consume. To pre
 
 Event types:
 
-- `token` — incremental answer text. Payload: token (or chunk) + `message_id`.
+- `token` — incremental answer text. Payload: token (or chunk) + `messageId`.
 - `citation` — single citation. Multiple `citation` events allowed, one per distinct snippet.
 - `warning` — non-terminal advisory. Stream continues. Payload: `{ code, message }`.
 - `error` — terminal failure. Stream ends after this event. Payload: `{ code, message, recoverable: bool, hint? }`.
-- `done` — clean end-of-stream. Payload: `{ message_id, status: "complete" | "stopped" }`.
+- `done` — clean end-of-stream. Payload: `{ messageId, status: "complete" | "stopped" }`.
 
 Top-level error/warning codes (extend deliberately):
 

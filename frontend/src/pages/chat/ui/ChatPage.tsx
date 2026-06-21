@@ -86,7 +86,7 @@ export function ChatPage() {
         if (cancelled) return;
         if (!status.reachable) {
           setOllamaUnreachable({
-            startCommand: status.start_command,
+            startCommand: status.startCommand,
             error: status.error ?? null,
           });
         }
@@ -108,7 +108,7 @@ export function ChatPage() {
         setOllamaUnreachable(null);
       } else {
         setOllamaUnreachable({
-          startCommand: status.start_command,
+          startCommand: status.startCommand,
           error: status.error ?? null,
         });
       }

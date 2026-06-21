@@ -97,8 +97,8 @@ describe("ChatPage", () => {
         type: "warning",
         payload: { code: "saving_unavailable", message: "Saving unavailable." },
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
 
     render(<ChatPage />);
@@ -117,11 +117,11 @@ describe("ChatPage", () => {
       .mockImplementation(async (_request, handlers) => {
         handlers.onEvent({
           type: "token",
-          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+          payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
         });
         handlers.onEvent({
           type: "done",
-          payload: { message_id: "assistant-1", status: "complete" },
+          payload: { messageId: "assistant-1", status: "complete" },
         });
       });
 
@@ -140,7 +140,7 @@ describe("ChatPage", () => {
     await userEvent.click(screen.getByRole("button", { name: /send/i }));
 
     expect(sendSpy).toHaveBeenLastCalledWith(
-      expect.objectContaining({ conversation_id: null, history: [], question: "Second?" }),
+      expect.objectContaining({ conversationId: null, history: [], question: "Second?" }),
       expect.any(Object),
     );
   });
@@ -150,11 +150,11 @@ describe("ChatPage", () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
       });
       handlers.onEvent({
         type: "done",
-        payload: { message_id: "assistant-1", status: "complete" },
+        payload: { messageId: "assistant-1", status: "complete" },
       });
     });
 
@@ -176,17 +176,17 @@ describe("ChatPage", () => {
         {
           id: "conv-1",
           title: "Fresh saved question",
-          last_message_at: "2026-05-15T10:30:00Z",
+          lastMessageAt: "2026-05-15T10:30:00Z",
         },
       ]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+        payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
       });
       handlers.onEvent({
         type: "done",
-        payload: { message_id: "assistant-1", status: "complete" },
+        payload: { messageId: "assistant-1", status: "complete" },
       });
     });
 
@@ -206,7 +206,7 @@ describe("ChatPage", () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "assistant-1", token: "Partial", conversation_id: "conv-1" },
+        payload: { messageId: "assistant-1", token: "Partial", conversationId: "conv-1" },
       });
       await new Promise(() => {});
     });
@@ -229,8 +229,8 @@ describe("ChatPage", () => {
         type: "warning",
         payload: { code: "saving_unavailable", message: "Saving unavailable." },
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
 
     render(<ChatPage />);
@@ -267,7 +267,7 @@ describe("ChatPage", () => {
     vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
       reachable: false,
       models: [],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
       error: "connect error",
     });
 
@@ -284,13 +284,13 @@ describe("ChatPage", () => {
       .mockResolvedValueOnce({
         reachable: false,
         models: [],
-        start_command: "ollama serve",
+        startCommand: "ollama serve",
         error: null,
       })
       .mockResolvedValueOnce({
         reachable: true,
         models: ["phi3:mini"],
-        start_command: "ollama serve",
+        startCommand: "ollama serve",
         error: null,
       });
 
@@ -308,7 +308,7 @@ describe("ChatPage", () => {
     vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
       error: null,
     });
     let sendCall = 0;
@@ -317,11 +317,11 @@ describe("ChatPage", () => {
       if (sendCall === 1) {
         handlers.onEvent({
           type: "token",
-          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+          payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
         });
         handlers.onEvent({
           type: "done",
-          payload: { message_id: "assistant-1", status: "complete" },
+          payload: { messageId: "assistant-1", status: "complete" },
         });
       } else {
         handlers.onEvent({
@@ -421,7 +421,7 @@ function folder() {
   return {
     id: "folder-1",
     path: "/docs",
-    added_at: "2026-05-15T10:00:00Z",
+    addedAt: "2026-05-15T10:00:00Z",
   };
 }
 
@@ -430,12 +430,12 @@ function summaries(): ConversationSummary[] {
     {
       id: "conv-1",
       title: "First saved question",
-      last_message_at: "2026-05-15T10:30:00Z",
+      lastMessageAt: "2026-05-15T10:30:00Z",
     },
     {
       id: "conv-2",
       title: "Second saved question",
-      last_message_at: "2026-05-14T09:15:00Z",
+      lastMessageAt: "2026-05-14T09:15:00Z",
     },
   ];
 }
@@ -443,14 +443,14 @@ function summaries(): ConversationSummary[] {
 function detail(opts: { id?: string; first?: string; answer?: string } = {}): ConversationDetail {
   return {
     id: opts.id ?? "conv-1",
-    created_at: "2026-05-15T10:00:00Z",
-    last_message_at: "2026-05-15T10:01:00Z",
+    createdAt: "2026-05-15T10:00:00Z",
+    lastMessageAt: "2026-05-15T10:01:00Z",
     messages: [
       {
         id: "user-1",
         role: "user",
         content: opts.first ?? "Saved question?",
-        created_at: "2026-05-15T10:00:00Z",
+        createdAt: "2026-05-15T10:00:00Z",
         status: "complete",
         citations: [],
       },
@@ -458,14 +458,14 @@ function detail(opts: { id?: string; first?: string; answer?: string } = {}): Co
         id: "assistant-1",
         role: "assistant",
         content: opts.answer ?? "Saved answer.",
-        created_at: "2026-05-15T10:01:00Z",
+        createdAt: "2026-05-15T10:01:00Z",
         status: "complete",
         citations: [
           {
-            source_filename: "guide.md",
+            sourceFilename: "guide.md",
             snippet: "saved evidence",
-            source_path: "/docs/guide.md",
-            chunk_id: "chunk-1",
+            sourcePath: "/docs/guide.md",
+            chunkId: "chunk-1",
             ordinal: 1,
           },
         ],

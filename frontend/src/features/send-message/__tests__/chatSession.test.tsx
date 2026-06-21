@@ -12,13 +12,13 @@ describe("useChatSession", () => {
   it("AC-002-002-001: token events update assistant message progressively", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Hel" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Hel" } });
       await new Promise<void>((resolve) => {
         release = resolve;
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "lo" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "lo" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 
@@ -34,8 +34,8 @@ describe("useChatSession", () => {
 
   it("AC-002-002-003: mid-stream error keeps partial content and exposes inline error text", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Partial" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
       handlers.onEvent({
         type: "error",
         payload: {
@@ -93,8 +93,8 @@ describe("useChatSession", () => {
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
       .mockImplementation(async (_request, handlers) => {
-        handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-        handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+        handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+        handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
       });
     const { result } = renderHook(() => useChatSession());
 
@@ -107,7 +107,7 @@ describe("useChatSession", () => {
 
     expect(sendSpy).toHaveBeenLastCalledWith(
       {
-        conversation_id: null,
+        conversationId: null,
         question: "Follow-up?",
         history: [
           { role: "user", content: "First?" },
@@ -120,20 +120,20 @@ describe("useChatSession", () => {
 
   it("AC-002-003-001: citation event appends a citation to the assistant message", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "evidence",
-          source_path: "/docs/guide.md",
-          chunk_id: "c1",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c1",
           ordinal: 0,
         },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 
@@ -143,10 +143,10 @@ describe("useChatSession", () => {
 
     expect(result.current.messages.at(-1)?.citations).toEqual([
       {
-        source_filename: "guide.md",
+        sourceFilename: "guide.md",
         snippet: "evidence",
-        source_path: "/docs/guide.md",
-        chunk_id: "c1",
+        sourcePath: "/docs/guide.md",
+        chunkId: "c1",
         ordinal: 0,
       },
     ]);
@@ -154,31 +154,31 @@ describe("useChatSession", () => {
 
   it("AC-002-003-003: same-source citations stay as distinct entries", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "A" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "first",
-          source_path: "/docs/guide.md",
-          chunk_id: "c1",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c1",
           ordinal: 0,
         },
       });
       handlers.onEvent({
         type: "citation",
         payload: {
-          message_id: "m1",
-          source_filename: "guide.md",
+          messageId: "m1",
+          sourceFilename: "guide.md",
           snippet: "second",
-          source_path: "/docs/guide.md",
-          chunk_id: "c2",
+          sourcePath: "/docs/guide.md",
+          chunkId: "c2",
           ordinal: 1,
         },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 
@@ -188,17 +188,17 @@ describe("useChatSession", () => {
 
     const citations = result.current.messages.at(-1)?.citations ?? [];
     expect(citations).toHaveLength(2);
-    expect(citations.map((c) => c.chunk_id)).toEqual(["c1", "c2"]);
+    expect(citations.map((c) => c.chunkId)).toEqual(["c1", "c2"]);
   });
 
   it("AC-002-003-004: refusal stream leaves citations undefined", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "m1", token: "I cannot answer from the available documents." },
+        payload: { messageId: "m1", token: "I cannot answer from the available documents." },
       });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 
@@ -211,7 +211,7 @@ describe("useChatSession", () => {
 
   it("does not send a second message while streaming", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Partial" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
       await new Promise(() => {});
     });
     const { result } = renderHook(() => useChatSession());
@@ -230,14 +230,14 @@ describe("useChatSession", () => {
   it("AC-003-002-002: loadConversation replaces current messages with detail messages and citations", async () => {
     const detail: ConversationDetail = {
       id: "conv-1",
-      created_at: "2026-05-15T10:00:00Z",
-      last_message_at: "2026-05-15T10:01:00Z",
+      createdAt: "2026-05-15T10:00:00Z",
+      lastMessageAt: "2026-05-15T10:01:00Z",
       messages: [
         {
           id: "user-1",
           role: "user",
           content: "Saved question?",
-          created_at: "2026-05-15T10:00:00Z",
+          createdAt: "2026-05-15T10:00:00Z",
           status: "complete",
           citations: [],
         },
@@ -245,14 +245,14 @@ describe("useChatSession", () => {
           id: "assistant-1",
           role: "assistant",
           content: "Saved answer.",
-          created_at: "2026-05-15T10:01:00Z",
+          createdAt: "2026-05-15T10:01:00Z",
           status: "complete",
           citations: [
             {
-              source_filename: "guide.md",
+              sourceFilename: "guide.md",
               snippet: "saved evidence",
-              source_path: "/docs/guide.md",
-              chunk_id: "chunk-1",
+              sourcePath: "/docs/guide.md",
+              chunkId: "chunk-1",
               ordinal: 1,
             },
           ],
@@ -282,11 +282,11 @@ describe("useChatSession", () => {
       .mockImplementation(async (_request, handlers) => {
         handlers.onEvent({
           type: "token",
-          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+          payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
         });
         handlers.onEvent({
           type: "done",
-          payload: { message_id: "assistant-1", status: "complete" },
+          payload: { messageId: "assistant-1", status: "complete" },
         });
       });
     const { result } = renderHook(() => useChatSession());
@@ -299,7 +299,7 @@ describe("useChatSession", () => {
     });
 
     expect(sendSpy).toHaveBeenLastCalledWith(
-      expect.objectContaining({ conversation_id: "conv-1", question: "Second?" }),
+      expect.objectContaining({ conversationId: "conv-1", question: "Second?" }),
       expect.any(Object),
     );
   });
@@ -310,8 +310,8 @@ describe("useChatSession", () => {
         type: "warning",
         payload: { code: "saving_unavailable", message: "Saving unavailable." },
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 
@@ -329,11 +329,11 @@ describe("useChatSession", () => {
       .mockImplementation(async (_request, handlers) => {
         handlers.onEvent({
           type: "token",
-          payload: { message_id: "assistant-1", token: "Answer", conversation_id: "conv-1" },
+          payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
         });
         handlers.onEvent({
           type: "done",
-          payload: { message_id: "assistant-1", status: "complete" },
+          payload: { messageId: "assistant-1", status: "complete" },
         });
       });
     const { result } = renderHook(() => useChatSession());
@@ -357,7 +357,7 @@ describe("useChatSession", () => {
 
     expect(sendSpy).toHaveBeenLastCalledWith(
       {
-        conversation_id: null,
+        conversationId: null,
         question: "Second?",
         history: [],
       },
@@ -369,7 +369,7 @@ describe("useChatSession", () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "token",
-        payload: { message_id: "assistant-1", token: "Partial", conversation_id: "conv-1" },
+        payload: { messageId: "assistant-1", token: "Partial", conversationId: "conv-1" },
       });
       await new Promise(() => {});
     });
@@ -420,8 +420,8 @@ describe("useChatSession", () => {
     vi.spyOn(api, "sendChatMessage").mockImplementation(async (_request, handlers) => {
       call += 1;
       if (call === 1) {
-        handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-        handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+        handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+        handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
       } else {
         handlers.onEvent({
           type: "error",
@@ -459,8 +459,8 @@ describe("useChatSession", () => {
         type: "warning",
         payload: { code: "saving_unavailable", message: "Saving unavailable." },
       });
-      handlers.onEvent({ type: "token", payload: { message_id: "m1", token: "Answer" } });
-      handlers.onEvent({ type: "done", payload: { message_id: "m1", status: "complete" } });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
     });
     const { result } = renderHook(() => useChatSession());
 

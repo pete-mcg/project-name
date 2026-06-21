@@ -140,7 +140,7 @@ async def test_ac_001_003_003_double_post_returns_409(tmp_path: Path) -> None:
     assert first.status_code == 201
     assert first.json()["id"] == "run-active"
     assert second.status_code == 409
-    assert second.json() == {"detail": "indexing already running", "run_id": "run-active"}
+    assert second.json() == {"detail": "indexing already running", "runId": "run-active"}
 
 
 async def test_get_current_returns_404_when_no_runs_and_no_folders(tmp_path: Path) -> None:

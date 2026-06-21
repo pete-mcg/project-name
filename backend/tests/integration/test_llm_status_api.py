@@ -56,7 +56,7 @@ async def test_get_llm_status_reachable_returns_models(tmp_path: Path) -> None:
     assert response.json() == {
         "reachable": True,
         "models": ["phi3:mini"],
-        "start_command": "ollama serve",
+        "startCommand": "ollama serve",
         "error": None,
     }
 
@@ -79,7 +79,7 @@ async def test_get_llm_status_unreachable_returns_error_and_command(tmp_path: Pa
     assert response.json() == {
         "reachable": False,
         "models": [],
-        "start_command": "ollama serve",
+        "startCommand": "ollama serve",
         "error": "connect refused",
     }
 

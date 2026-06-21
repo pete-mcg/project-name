@@ -12,7 +12,7 @@ describe("useChatModel", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
 
@@ -32,7 +32,7 @@ describe("useChatModel", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: false,
       models: [],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
 
@@ -47,7 +47,7 @@ describe("useChatModel", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: [],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
 
@@ -62,7 +62,7 @@ describe("useChatModel", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
     const updateSpy = vi.spyOn(api, "updateChatModel").mockResolvedValue({ name: "llama3:8b" });
@@ -81,7 +81,7 @@ describe("useChatModel", () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini"],
-      start_command: "ollama serve",
+      startCommand: "ollama serve",
     });
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
     vi.spyOn(api, "updateChatModel").mockRejectedValue(

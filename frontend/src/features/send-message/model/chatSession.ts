@@ -105,18 +105,18 @@ export function chatSessionReducer(
     return {
       ...replaceActiveAssistant(state, (message) => ({
         ...message,
-        id: event.payload.message_id,
+        id: event.payload.messageId,
         content: message.content + event.payload.token,
       })),
-      conversationId: event.payload.conversation_id ?? state.conversationId,
+      conversationId: event.payload.conversationId ?? state.conversationId,
     };
   }
   if (event.type === "citation") {
-    const { message_id, ...rest } = event.payload;
+    const { messageId, ...rest } = event.payload;
     return {
       ...state,
       messages: state.messages.map((message) =>
-        message.id === message_id && message.role === "assistant"
+        message.id === messageId && message.role === "assistant"
           ? { ...message, citations: [...(message.citations ?? []), rest] }
           : message,
       ),
@@ -127,7 +127,7 @@ export function chatSessionReducer(
       ...state,
       activeMessageId: null,
       messages: state.messages.map((message) =>
-        message.id === event.payload.message_id
+        message.id === event.payload.messageId
           ? { ...message, status: event.payload.status === "stopped" ? "stopped" : "complete" }
           : message,
       ),
@@ -212,7 +212,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
 
       try {
         await sendChatMessage(
-          { question: trimmed, history, conversation_id: state.conversationId },
+          { question: trimmed, history, conversationId: state.conversationId },
           {
             onEvent: (event) => {
               if (event.type === "error" && event.payload.code === "ollama_unreachable") {
@@ -221,7 +221,7 @@ export function useChatSession(options: UseChatSessionOptions = {}) {
               if (event.type === "token") {
                 setState((current) => ({
                   ...chatSessionReducer(current, { type: "stream-event", event }),
-                  activeMessageId: event.payload.message_id,
+                  activeMessageId: event.payload.messageId,
                 }));
                 return;
               }
