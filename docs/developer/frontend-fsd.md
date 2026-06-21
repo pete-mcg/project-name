@@ -12,3 +12,5 @@ The project follows Feature-Sliced Design:
 - `shared/` holds API clients, schema validation, shared UI primitives, and utilities.
 
 Imports should flow from higher layers to lower layers. Cross-feature contracts should move through `entities` or `shared` rather than direct feature-to-feature imports.
+
+Frontend files and folders use `kebab-case`. This is enforced by `npm run lint:naming` with `eslint-plugin-check-file`; `__tests__` and FSD `@x` directories are explicit exceptions.

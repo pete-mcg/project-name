@@ -2,6 +2,7 @@
 // this style rule. Full frontend linting remains handled by Oxlint.
 const tsParser = require("@typescript-eslint/parser");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
+const checkFile = require("eslint-plugin-check-file");
 
 const noUnderscoreAffixes = {
   leadingUnderscore: "forbid",
@@ -16,8 +17,27 @@ module.exports = [
     },
     plugins: {
       "@typescript-eslint": tsPlugin,
+      "check-file": checkFile,
     },
     rules: {
+      "check-file/filename-naming-convention": [
+        "error",
+        {
+          "**/*.{ts,tsx}": "KEBAB_CASE",
+        },
+        {
+          ignoreMiddleExtensions: true,
+        },
+      ],
+      "check-file/folder-naming-convention": [
+        "error",
+        {
+          "{src,tests}/**/": "KEBAB_CASE",
+        },
+        {
+          ignoreWords: ["__tests__", "@x"],
+        },
+      ],
       "@typescript-eslint/naming-convention": [
         "error",
 

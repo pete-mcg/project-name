@@ -47,7 +47,7 @@
 - Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
 - Package Manager: npm
 - Formatter: Oxfmt
-- Linter: Oxlint (+ ESLint `@typescript-eslint/naming-convention` only)
+- Linter: Oxlint (+ ESLint naming checks for TypeScript identifiers and frontend file/folder casing)
 - Architecture Linter: steiger
 - Dependency Linter: knip
 - Schema Validation: Zod _(see dedicated section)_
@@ -446,9 +446,9 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 | Hooks | `camelCase`, starting with `use` | `useUserProfile` | Partial; casing is enforced, `use` prefix is guidance only |
 | Namespaces | `PascalCase` | `ValidationRules` | No |
 | Module namespace imports | `camelCase` | `import * as userApi from './user-api'` | Yes |
-| Files | `kebab-case` | `user-profile.ts` | No |
-| Test files | same base name as the file under test, with `.spec` or `.test` | `user-profile.spec.ts` | No |
-| Directories | `kebab-case` | `user-profile` | No |
+| Files | `kebab-case` | `user-profile.ts` | Yes |
+| Test files | same base name as the file under test, with `.spec` or `.test` | `user-profile.spec.ts` | Yes |
+| Directories | `kebab-case` | `user-profile` | Yes |
 
 **Rule of Thumb:**
 > Almost everything that holds a value is `camelCase` (variables, functions, methods, parameters and properties)
@@ -459,7 +459,7 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 >
 > Intentionally unused parameters may use a single leading underscore, e.g. `_request`.
 >
-> Files and directories are `kebab-case`.
+> Files and directories are `kebab-case`, enforced by `eslint-plugin-check-file` through `npm run lint:naming`. The existing `__tests__` test directory and Feature-Sliced Design `@x` cross-import directory names are explicit exceptions.
 
 **References:**
 - https://raw.githubusercontent.com/airbnb/javascript/master/README.md

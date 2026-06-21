@@ -69,7 +69,7 @@ Targets (run from repo root):
 | Target | Description |
 | --- | --- |
 | `task install` | Install backend (uv) and frontend (npm) dependencies. |
-| `task lint` | Run Ruff (backend) and Oxlint + Oxfmt (frontend) checks. |
+| `task lint` | Run Ruff (backend) and Oxlint, ESLint naming, Oxfmt, Knip, and Steiger (frontend) checks. |
 | `task test` | Run pytest (backend) and Vitest (frontend). |
 | `task up` | Start the Docker Compose stack in the background. |
 | `task down` | Stop the Docker Compose stack (volumes preserved). |
