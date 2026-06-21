@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { OllamaUnreachableScreen } from "../OllamaUnreachableScreen";
+import { OllamaUnreachableScreen } from "../ollama-unreachable-screen";
 
 describe("OllamaUnreachableScreen", () => {
   it("AC-004-002-001: shows message, start command, and Retry", () => {

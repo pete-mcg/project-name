@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { HistorySidebar } from "./HistorySidebar";
+import { HistorySidebar } from "./history-sidebar";
 import type { ConversationSummary } from "@shared/api";
 
 const conversations: ConversationSummary[] = [

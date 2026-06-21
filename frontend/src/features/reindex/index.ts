@@ -1,2 +1,2 @@
-export { ReindexButton } from "./ui/ReindexButton";
-export type { ReindexButtonProps } from "./ui/ReindexButton";
+export { ReindexButton } from "./ui/reindex-button";
+export type { ReindexButtonProps } from "./ui/reindex-button";

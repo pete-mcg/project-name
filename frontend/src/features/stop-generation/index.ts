@@ -1,1 +1,1 @@
-export { StopGenerationButton } from "./ui/StopGenerationButton";
+export { StopGenerationButton } from "./ui/stop-generation-button";

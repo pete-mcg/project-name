@@ -1,1 +1,1 @@
-export { useChatSession, chatSessionReducer } from "./model/chatSession";
+export { useChatSession, chatSessionReducer } from "./model/chat-session";

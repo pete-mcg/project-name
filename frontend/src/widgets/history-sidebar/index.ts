@@ -1,1 +1,1 @@
-export { HistorySidebar } from "./ui/HistorySidebar";
+export { HistorySidebar } from "./ui/history-sidebar";

@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle, Button, Label } from "@shared/ui";
-import type { ChatModelState } from "../model/useChatModel";
+import type { ChatModelState } from "../model/use-chat-model";
 
 export type { ChatModelState };
 

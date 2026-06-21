@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ReindexButton } from "../ui/ReindexButton";
+import { ReindexButton } from "../ui/reindex-button";
 import * as api from "@shared/api";
 
 const status: api.IndexingRunStatus = {

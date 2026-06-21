@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useChatModel } from "../model/useChatModel";
+import { useChatModel } from "../model/use-chat-model";
 import * as api from "@shared/api";
 
 describe("useChatModel", () => {

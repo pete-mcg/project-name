@@ -1,3 +1,3 @@
-export { useChatModel } from "./model/useChatModel";
-export type { ChatModelState } from "./model/useChatModel";
-export { ChatModelPicker } from "./ui/ChatModelPicker";
+export { useChatModel } from "./model/use-chat-model";
+export type { ChatModelState } from "./model/use-chat-model";
+export { ChatModelPicker } from "./ui/chat-model-picker";

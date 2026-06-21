@@ -4,7 +4,7 @@ import {
   getAvailableChatModels,
   getChatModel,
   updateChatModel,
-} from "../chatModel";
+} from "../chat-model";
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {

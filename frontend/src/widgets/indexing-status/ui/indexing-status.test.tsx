@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { IndexingStatus } from "./IndexingStatus";
+import { IndexingStatus } from "./indexing-status";
 import * as api from "@shared/api";
 
 vi.mock("@shared/api", async (importOriginal) => ({

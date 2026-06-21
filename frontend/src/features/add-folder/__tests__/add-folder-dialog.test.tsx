@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AddFolderDialog } from "../ui/AddFolderDialog";
+import { AddFolderDialog } from "../ui/add-folder-dialog";
 import * as api from "@shared/api";
 
 const sampleFolder = {

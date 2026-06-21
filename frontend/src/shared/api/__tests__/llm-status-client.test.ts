@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { fetchLlmStatus, LlmStatusApiError } from "../llmStatus";
+import { fetchLlmStatus, LlmStatusApiError } from "../llm-status";
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {

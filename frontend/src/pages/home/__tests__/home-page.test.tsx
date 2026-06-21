@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
-import { HomePage } from "../ui/HomePage";
+import { HomePage } from "../ui/home-page";
 import * as api from "@shared/api";
 
 describe("HomePage", () => {

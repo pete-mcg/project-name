@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { StopGenerationButton } from "../ui/StopGenerationButton";
+import { StopGenerationButton } from "../ui/stop-generation-button";
 
 describe("StopGenerationButton", () => {
   it("is absent when not visible", () => {

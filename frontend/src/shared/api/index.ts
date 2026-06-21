@@ -1,5 +1,5 @@
-export { fetchHealth, HealthResponseSchema } from "./healthClient";
-export type { HealthResponse } from "./healthClient";
+export { fetchHealth, HealthResponseSchema } from "./health-client";
+export type { HealthResponse } from "./health-client";
 export {
   listFolders,
   addFolder,
@@ -43,8 +43,8 @@ export type {
   ChatDoneEventPayload,
   ChatStreamEvent,
 } from "./chat";
-export { fetchLlmStatus, LlmStatusApiError, LlmStatusResponseSchema } from "./llmStatus";
-export type { LlmStatusResponse } from "./llmStatus";
+export { fetchLlmStatus, LlmStatusApiError, LlmStatusResponseSchema } from "./llm-status";
+export type { LlmStatusResponse } from "./llm-status";
 export {
   getChatModel,
   updateChatModel,
@@ -53,8 +53,8 @@ export {
   ChatModelResponseSchema,
   ChatModelUpdateRequestSchema,
   AvailableChatModelsResponseSchema,
-} from "./chatModel";
-export type { ChatModelResponse, AvailableChatModelsResponse } from "./chatModel";
+} from "./chat-model";
+export type { ChatModelResponse, AvailableChatModelsResponse } from "./chat-model";
 export {
   conversationSummarySchema,
   conversationCitationSchema,

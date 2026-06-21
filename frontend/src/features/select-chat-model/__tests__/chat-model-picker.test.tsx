@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ChatModelPicker, type ChatModelState } from "../ui/ChatModelPicker";
+import { ChatModelPicker, type ChatModelState } from "../ui/chat-model-picker";
 
 describe("ChatModelPicker", () => {
   it("AC-004-001-001: renders options and selects another model", async () => {

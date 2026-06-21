@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { NoFoldersEmptyState } from "../NoFoldersEmptyState";
+import { NoFoldersEmptyState } from "../no-folders-empty-state";
 
 describe("NoFoldersEmptyState", () => {
   it("AC-004-003-001: renders Add folder CTA and explains folders are required before chatting", async () => {

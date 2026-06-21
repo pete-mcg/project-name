@@ -1,1 +1,1 @@
-export { AddFolderDialog } from "./ui/AddFolderDialog";
+export { AddFolderDialog } from "./ui/add-folder-dialog";

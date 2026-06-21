@@ -1,2 +1,2 @@
-export { IndexingStatus } from "./ui/IndexingStatus";
-export type { IndexingStatusProps } from "./ui/IndexingStatus";
+export { IndexingStatus } from "./ui/indexing-status";
+export type { IndexingStatusProps } from "./ui/indexing-status";

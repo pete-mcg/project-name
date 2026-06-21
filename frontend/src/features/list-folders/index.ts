@@ -1,1 +1,1 @@
-export { FolderList } from "./ui/FolderList";
+export { FolderList } from "./ui/folder-list";

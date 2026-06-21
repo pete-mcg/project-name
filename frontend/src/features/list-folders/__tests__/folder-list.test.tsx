@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { FolderList } from "../ui/FolderList";
+import { FolderList } from "../ui/folder-list";
 import * as api from "@shared/api";
 
 const f = (id: string, path: string) => ({
