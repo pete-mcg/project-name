@@ -141,59 +141,11 @@ class SqliteConversationRepository:
     def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None:
         """Retrieve a conversation with all messages and citations in order."""
         try:
-            conn = self._connect()
-            try:
-                conversation_row = conn.execute(
-                    "SELECT id, created_at, last_message_at FROM conversations WHERE id = ?",
-                    (conversation_id,),
-                ).fetchone()
-                if conversation_row is None:
-                    return None
-                message_rows = conn.execute(
-                    "SELECT id, conversation_id, role, content, created_at, status, ordinal "
-                    "FROM messages WHERE conversation_id = ? ORDER BY ordinal ASC",
-                    (conversation_id,),
-                ).fetchall()
-                message_ids = [row["id"] for row in message_rows]
-                citations_by_message = {message_id: [] for message_id in message_ids}
-                if message_ids:
-                    placeholders = ",".join("?" for _ in message_ids)
-                    citation_rows = conn.execute(
-                        "SELECT message_id, source_filename, snippet, source_path, chunk_id, "
-                        f"ordinal FROM citations WHERE message_id IN ({placeholders}) "
-                        "ORDER BY citation_index ASC",
-                        message_ids,
-                    ).fetchall()
-                    for row in citation_rows:
-                        citations_by_message[row["message_id"]].append(
-                            Citation(
-                                source_filename=row["source_filename"],
-                                snippet=row["snippet"],
-                                source_path=row["source_path"],
-                                chunk_id=row["chunk_id"],
-                                ordinal=row["ordinal"],
-                            )
-                        )
-            finally:
-                conn.close()
-            return ConversationDetail(
-                id=conversation_row["id"],
-                created_at=datetime.fromisoformat(conversation_row["created_at"]),
-                last_message_at=datetime.fromisoformat(conversation_row["last_message_at"]),
-                messages=[
-                    PersistedMessage(
-                        id=row["id"],
-                        conversation_id=row["conversation_id"],
-                        role=_parse_role(row["role"]),
-                        content=row["content"],
-                        created_at=datetime.fromisoformat(row["created_at"]),
-                        status=_parse_status(row["status"]),
-                        ordinal=row["ordinal"],
-                        citations=list(citations_by_message[row["id"]]),
-                    )
-                    for row in message_rows
-                ],
-            )
+            rows = self._fetch_conversation_rows(conversation_id)
+            if rows is None:
+                return None
+            conversation_row, message_rows, citations_by_message = rows
+            return _conversation_detail(conversation_row, message_rows, citations_by_message)
         except ConversationCorruptError:
             raise
         except sqlite3.Error as exc:
@@ -239,52 +191,78 @@ class SqliteConversationRepository:
             conn = self._connect()
             try:
                 with conn:
-                    next_ordinal_row = conn.execute(
-                        "SELECT COALESCE(MAX(ordinal) + 1, 0) AS next_ordinal "
-                        "FROM messages WHERE conversation_id = ?",
-                        (conversation_id,),
-                    ).fetchone()
-                    next_ordinal = next_ordinal_row["next_ordinal"]
-                    conn.execute(
-                        "INSERT INTO messages(id, conversation_id, role, content, "
-                        "created_at, status, ordinal) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                        (
-                            message_id,
-                            conversation_id,
-                            role,
-                            content,
-                            created_at.isoformat(),
-                            status,
-                            next_ordinal,
-                        ),
+                    self._insert_message(
+                        conn=conn,
+                        conversation_id=conversation_id,
+                        message_id=message_id,
+                        role=role,
+                        content=content,
+                        status=status,
+                        created_at=created_at,
+                        citations=citations,
                     )
-                    parent_updated = conn.execute(
-                        "UPDATE conversations SET last_message_at = ? WHERE id = ?",
-                        (created_at.isoformat(), conversation_id),
-                    ).rowcount
-                    if parent_updated == 0:
-                        raise sqlite3.IntegrityError(f"No parent conversation {conversation_id!r}")
-                    for index, citation in enumerate(citations, start=1):
-                        conn.execute(
-                            "INSERT INTO citations(message_id, source_filename, snippet, "
-                            "source_path, chunk_id, ordinal, citation_index) "
-                            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            (
-                                message_id,
-                                citation.source_filename,
-                                citation.snippet,
-                                citation.source_path,
-                                citation.chunk_id,
-                                citation.ordinal,
-                                index,
-                            ),
-                        )
             finally:
                 conn.close()
         except sqlite3.Error as exc:
             raise ConversationRepositoryError(
                 f"Failed to append {role} message to conversation {conversation_id!r}"
             ) from exc
+
+    def _fetch_conversation_rows(
+        self,
+        conversation_id: str,
+    ) -> tuple[sqlite3.Row, list[sqlite3.Row], dict[str, list[Citation]]] | None:
+        conn = self._connect()
+        try:
+            conversation_row = conn.execute(
+                "SELECT id, created_at, last_message_at FROM conversations WHERE id = ?",
+                (conversation_id,),
+            ).fetchone()
+            if conversation_row is None:
+                return None
+            message_rows = conn.execute(
+                "SELECT id, conversation_id, role, content, created_at, status, ordinal "
+                "FROM messages WHERE conversation_id = ? ORDER BY ordinal ASC",
+                (conversation_id,),
+            ).fetchall()
+            citations_by_message = _load_citations(conn, [row["id"] for row in message_rows])
+            return conversation_row, message_rows, citations_by_message
+        finally:
+            conn.close()
+
+    def _insert_message(
+        self,
+        *,
+        conn: sqlite3.Connection,
+        conversation_id: str,
+        message_id: str,
+        role: str,
+        content: str,
+        status: MessageStatus,
+        created_at: datetime,
+        citations: list[Citation],
+    ) -> None:
+        next_ordinal = _next_message_ordinal(conn, conversation_id)
+        conn.execute(
+            "INSERT INTO messages(id, conversation_id, role, content, "
+            "created_at, status, ordinal) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                message_id,
+                conversation_id,
+                role,
+                content,
+                created_at.isoformat(),
+                status,
+                next_ordinal,
+            ),
+        )
+        parent_updated = conn.execute(
+            "UPDATE conversations SET last_message_at = ? WHERE id = ?",
+            (created_at.isoformat(), conversation_id),
+        ).rowcount
+        if parent_updated == 0:
+            raise sqlite3.IntegrityError(f"No parent conversation {conversation_id!r}")
+        _insert_citations(conn, message_id=message_id, citations=citations)
 
 
 def _conversation_title(content: str) -> str:
@@ -295,6 +273,99 @@ def _conversation_title(content: str) -> str:
     if len(normalized) > TITLE_LIMIT:
         return f"{normalized[: TITLE_LIMIT - 3]}..."
     return normalized
+
+
+def _load_citations(
+    conn: sqlite3.Connection,
+    message_ids: list[str],
+) -> dict[str, list[Citation]]:
+    citations_by_message: dict[str, list[Citation]] = {message_id: [] for message_id in message_ids}
+    if not message_ids:
+        return citations_by_message
+    placeholders = ",".join("?" for _ in message_ids)
+    citation_rows = conn.execute(
+        "SELECT message_id, source_filename, snippet, source_path, chunk_id, "
+        f"ordinal FROM citations WHERE message_id IN ({placeholders}) "
+        "ORDER BY citation_index ASC",
+        message_ids,
+    ).fetchall()
+    for row in citation_rows:
+        citations_by_message[row["message_id"]].append(_citation_from_row(row))
+    return citations_by_message
+
+
+def _conversation_detail(
+    conversation_row: sqlite3.Row,
+    message_rows: list[sqlite3.Row],
+    citations_by_message: dict[str, list[Citation]],
+) -> ConversationDetail:
+    return ConversationDetail(
+        id=conversation_row["id"],
+        created_at=datetime.fromisoformat(conversation_row["created_at"]),
+        last_message_at=datetime.fromisoformat(conversation_row["last_message_at"]),
+        messages=[
+            _persisted_message_from_row(row, citations_by_message[row["id"]])
+            for row in message_rows
+        ],
+    )
+
+
+def _persisted_message_from_row(
+    row: sqlite3.Row,
+    citations: list[Citation],
+) -> PersistedMessage:
+    return PersistedMessage(
+        id=row["id"],
+        conversation_id=row["conversation_id"],
+        role=_parse_role(row["role"]),
+        content=row["content"],
+        created_at=datetime.fromisoformat(row["created_at"]),
+        status=_parse_status(row["status"]),
+        ordinal=row["ordinal"],
+        citations=list(citations),
+    )
+
+
+def _citation_from_row(row: sqlite3.Row) -> Citation:
+    return Citation(
+        source_filename=row["source_filename"],
+        snippet=row["snippet"],
+        source_path=row["source_path"],
+        chunk_id=row["chunk_id"],
+        ordinal=row["ordinal"],
+    )
+
+
+def _next_message_ordinal(conn: sqlite3.Connection, conversation_id: str) -> int:
+    row = conn.execute(
+        "SELECT COALESCE(MAX(ordinal) + 1, 0) AS next_ordinal "
+        "FROM messages WHERE conversation_id = ?",
+        (conversation_id,),
+    ).fetchone()
+    return row["next_ordinal"]
+
+
+def _insert_citations(
+    conn: sqlite3.Connection,
+    *,
+    message_id: str,
+    citations: list[Citation],
+) -> None:
+    for index, citation in enumerate(citations, start=1):
+        conn.execute(
+            "INSERT INTO citations(message_id, source_filename, snippet, "
+            "source_path, chunk_id, ordinal, citation_index) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                message_id,
+                citation.source_filename,
+                citation.snippet,
+                citation.source_path,
+                citation.chunk_id,
+                citation.ordinal,
+                index,
+            ),
+        )
 
 
 def _parse_role(value: str) -> MessageRole:

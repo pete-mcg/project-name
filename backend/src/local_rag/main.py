@@ -52,20 +52,30 @@ log = logging.getLogger(__name__)
 
 def mount_frontend(app: FastAPI) -> None:
     """Serve the built browser UI when LOCAL_RAG_STATIC_DIR is present."""
+    frontend_paths = _frontend_paths()
+    if frontend_paths is None:
+        return
+    frontend_dir, index_path = frontend_paths
+    assets_dir = frontend_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="frontend-assets")
+    _register_frontend_route(app, frontend_dir=frontend_dir, index_path=index_path)
+
+
+def _frontend_paths() -> tuple[Path, Path] | None:
     static_dir = os.environ.get("LOCAL_RAG_STATIC_DIR")
     if static_dir is None:
-        return
+        return None
 
     frontend_dir = Path(static_dir).resolve()
     index_path = frontend_dir / "index.html"
     if not index_path.is_file():
         log.warning("frontend static directory is not ready: %s", frontend_dir)
-        return
+        return None
+    return frontend_dir, index_path
 
-    assets_dir = frontend_dir / "assets"
-    if assets_dir.is_dir():
-        app.mount("/assets", StaticFiles(directory=assets_dir), name="frontend-assets")
 
+def _register_frontend_route(app: FastAPI, *, frontend_dir: Path, index_path: Path) -> None:
     @app.get("/{path:path}", include_in_schema=False)
     async def serve_frontend(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
@@ -90,91 +100,190 @@ def create_app(
     llm_runtime_status_probe_override=None,
 ) -> FastAPI:
     """Create and configure the FastAPI application with all routers and state."""
+    app = FastAPI(
+        title="local-rag",
+        lifespan=_lifespan(
+            settings_override=settings_override,
+            embedder_override=embedder_override,
+            scheduler_override=scheduler_override,
+            llm_runtime_status_probe_override=llm_runtime_status_probe_override,
+        ),
+    )
+    _include_routers(app)
+    mount_frontend(app)
+    return app
 
+
+def _lifespan(
+    *,
+    settings_override: Settings | None,
+    embedder_override,
+    scheduler_override,
+    llm_runtime_status_probe_override,
+):
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings = settings_override or Settings()
-        run_migrations(settings.sqlite_path)
-        vector_store = ChromaVectorStore(settings.chroma_path)
-        app.state.settings = settings
-        app.state.vector_store = vector_store
-        app.state.chat_cancellation_registry = ChatCancellationRegistry()
-        app.state.clock = SystemClock()
-        app.state.llm_runtime_status_probe = (
-            llm_runtime_status_probe_override
-            or OllamaRuntimeStatusProbe(
-                base_url=settings.ollama_base_url,
-                start_command=settings.ollama_start_command,
-            )
+        _initialize_app_state(
+            app,
+            settings=settings,
+            embedder_override=embedder_override,
+            scheduler_override=scheduler_override,
+            llm_runtime_status_probe_override=llm_runtime_status_probe_override,
         )
-
-        folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
-        run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
-        if scheduler_override is None:
-            embedder = embedder_override or OllamaEmbedder(
-                base_url=settings.ollama_base_url,
-                model=settings.ollama_embed_model,
-            )
-            chat_model = OllamaChatModel(
-                base_url=settings.ollama_base_url,
-                model=settings.ollama_chat_model,
-                timeout_s=settings.chat_model_timeout_s,
-            )
-            app.state.answer_question = AnswerQuestion(
-                embedder=embedder,
-                vector_store=vector_store,
-                chat_model=chat_model,
-                collection_name=settings.chroma_collection,
-                top_k=settings.retrieval_top_k,
-                min_similarity=settings.retrieval_min_similarity,
-                input_budget_tokens=settings.chat_input_budget_tokens,
-                context_reserve_tokens=settings.chat_context_reserve_tokens,
-            )
-            ingest_one = IngestOne(
-                loaders={
-                    ".txt": TxtLoader(),
-                    ".md": MarkdownLoader(),
-                    ".pdf": PdfLoader(),
-                    ".docx": DocxLoader(),
-                },
-                chunker=RecursiveCharacterChunker(),
-                embedder=embedder,
-                vector_store=vector_store,
-                collection_name=settings.chroma_collection,
-            )
-            run_indexing = RunIndexing(
-                folder_repository=folder_repository,
-                filesystem_probe=FilesystemProbe(),
-                walker=default_walker(),
-                ingest_one=ingest_one,
-                run_repository=run_repository,
-                vector_store=vector_store,
-                collection_name=settings.chroma_collection,
-                clock=SystemClock(),
-            )
-            loop = asyncio.get_running_loop()
-
-            def submit(fn) -> None:
-                loop.run_in_executor(None, fn)
-
-            app.state.indexing_scheduler = IndexingScheduler(
-                run_indexing=run_indexing,
-                run_repository=run_repository,
-                executor=submit,
-            )
-        else:
-            app.state.indexing_scheduler = scheduler_override
-
-        log.info(
-            "infrastructure ready (sqlite=%s, chroma=%s)",
-            settings.sqlite_path,
-            settings.chroma_path,
-        )
-        if scheduler_override is None and folder_repository.list().folders:
-            app.state.indexing_scheduler.start_if_idle()
         yield
 
-    app = FastAPI(title="local-rag", lifespan=lifespan)
+    return lifespan
+
+
+def _initialize_app_state(
+    app: FastAPI,
+    *,
+    settings: Settings,
+    embedder_override,
+    scheduler_override,
+    llm_runtime_status_probe_override,
+) -> None:
+    run_migrations(settings.sqlite_path)
+    vector_store = ChromaVectorStore(settings.chroma_path)
+    _configure_base_state(
+        app,
+        settings=settings,
+        vector_store=vector_store,
+        llm_runtime_status_probe_override=llm_runtime_status_probe_override,
+    )
+
+    folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
+    run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
+    if scheduler_override is None:
+        _configure_default_services(
+            app,
+            settings=settings,
+            vector_store=vector_store,
+            folder_repository=folder_repository,
+            run_repository=run_repository,
+            embedder_override=embedder_override,
+        )
+    else:
+        app.state.indexing_scheduler = scheduler_override
+
+    log.info(
+        "infrastructure ready (sqlite=%s, chroma=%s)",
+        settings.sqlite_path,
+        settings.chroma_path,
+    )
+    if scheduler_override is None and folder_repository.list().folders:
+        app.state.indexing_scheduler.start_if_idle()
+
+
+def _configure_base_state(
+    app: FastAPI,
+    *,
+    settings: Settings,
+    vector_store: ChromaVectorStore,
+    llm_runtime_status_probe_override,
+) -> None:
+    app.state.settings = settings
+    app.state.vector_store = vector_store
+    app.state.chat_cancellation_registry = ChatCancellationRegistry()
+    app.state.clock = SystemClock()
+    app.state.llm_runtime_status_probe = (
+        llm_runtime_status_probe_override
+        or OllamaRuntimeStatusProbe(
+            base_url=settings.ollama_base_url,
+            start_command=settings.ollama_start_command,
+        )
+    )
+
+
+def _configure_default_services(
+    app: FastAPI,
+    *,
+    settings: Settings,
+    vector_store: ChromaVectorStore,
+    folder_repository: SqliteFolderRepository,
+    run_repository: SqliteIndexingRunRepository,
+    embedder_override,
+) -> None:
+    embedder = embedder_override or OllamaEmbedder(
+        base_url=settings.ollama_base_url,
+        model=settings.ollama_embed_model,
+    )
+    chat_model = OllamaChatModel(
+        base_url=settings.ollama_base_url,
+        model=settings.ollama_chat_model,
+        timeout_s=settings.chat_model_timeout_s,
+    )
+    app.state.answer_question = AnswerQuestion(
+        embedder=embedder,
+        vector_store=vector_store,
+        chat_model=chat_model,
+        collection_name=settings.chroma_collection,
+        top_k=settings.retrieval_top_k,
+        min_similarity=settings.retrieval_min_similarity,
+        input_budget_tokens=settings.chat_input_budget_tokens,
+        context_reserve_tokens=settings.chat_context_reserve_tokens,
+    )
+    ingest_one = _ingest_one(settings, embedder=embedder, vector_store=vector_store)
+    run_indexing = _run_indexing(
+        settings,
+        folder_repository=folder_repository,
+        run_repository=run_repository,
+        vector_store=vector_store,
+        ingest_one=ingest_one,
+    )
+    app.state.indexing_scheduler = IndexingScheduler(
+        run_indexing=run_indexing,
+        run_repository=run_repository,
+        executor=_executor_submitter(),
+    )
+
+
+def _ingest_one(settings: Settings, *, embedder, vector_store: ChromaVectorStore) -> IngestOne:
+    return IngestOne(
+        loaders={
+            ".txt": TxtLoader(),
+            ".md": MarkdownLoader(),
+            ".pdf": PdfLoader(),
+            ".docx": DocxLoader(),
+        },
+        chunker=RecursiveCharacterChunker(),
+        embedder=embedder,
+        vector_store=vector_store,
+        collection_name=settings.chroma_collection,
+    )
+
+
+def _run_indexing(
+    settings: Settings,
+    *,
+    folder_repository: SqliteFolderRepository,
+    run_repository: SqliteIndexingRunRepository,
+    vector_store: ChromaVectorStore,
+    ingest_one: IngestOne,
+) -> RunIndexing:
+    return RunIndexing(
+        folder_repository=folder_repository,
+        filesystem_probe=FilesystemProbe(),
+        walker=default_walker(),
+        ingest_one=ingest_one,
+        run_repository=run_repository,
+        vector_store=vector_store,
+        collection_name=settings.chroma_collection,
+        clock=SystemClock(),
+    )
+
+
+def _executor_submitter():
+    loop = asyncio.get_running_loop()
+
+    def submit(fn) -> None:
+        loop.run_in_executor(None, fn)
+
+    return submit
+
+
+def _include_routers(app: FastAPI) -> None:
     api_routers = [
         health_router,
         folders_router,
@@ -188,8 +297,6 @@ def create_app(
         app.include_router(router, prefix="/api")
     for router in api_routers:
         app.include_router(router, include_in_schema=False)
-    mount_frontend(app)
-    return app
 
 
 app = create_app()

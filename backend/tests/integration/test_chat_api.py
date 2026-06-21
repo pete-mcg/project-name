@@ -9,9 +9,12 @@ from httpx import ASGITransport, AsyncClient
 from local_rag.api.chat import AnswerQuestionPort, _stream_chat
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
+from local_rag.application.ports.conversation_repository import ConversationRepositoryError
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
+from local_rag.application.services.chat_persistence import open_session
 from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
 from local_rag.domain.citation import Citation
+from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.config import Settings
 
 
@@ -117,6 +120,29 @@ class RunningScheduler:
         return True
 
 
+class FailingConversationRepository:
+    def create_conversation(self, **_kwargs):
+        raise ConversationRepositoryError("ro")
+
+    def append_user_message(self, **_kwargs):
+        raise ConversationRepositoryError("ro")
+
+    def append_assistant_message(self, **_kwargs):
+        raise ConversationRepositoryError("ro")
+
+    def conversation_exists(self, **_kwargs):
+        return False
+
+    def list_conversations(self):
+        return []
+
+    def get_conversation(self, **_kwargs):
+        return None
+
+    def delete_conversation(self, **_kwargs):
+        return False
+
+
 def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
@@ -166,6 +192,16 @@ async def _iter_sse_events(response):
             event_name = lines[0].removeprefix("event: ")
             data = lines[1].removeprefix("data: ")
             yield event_name, json.loads(data)
+
+
+def _failing_persistence_factory_provider():
+    repo = FailingConversationRepository()
+    clock = SystemClock()
+
+    def factory(conversation_id):
+        return open_session(repository=repo, clock=clock, conversation_id=conversation_id)
+
+    return factory
 
 
 async def test_ac_002_001_003_empty_question_returns_400_empty_input_without_stream(
@@ -556,9 +592,6 @@ async def test_ac_003_001_003_write_failure_emits_warning_and_stream_completes(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_chat_persistence_factory
-    from local_rag.application.ports.conversation_repository import (
-        ConversationRepositoryError,
-    )
 
     fake = FakeAnswerQuestion(
         tokens=["ok"],
@@ -573,42 +606,10 @@ async def test_ac_003_001_003_write_failure_emits_warning_and_stream_completes(
         ],
     )
 
-    class FailingRepo:
-        def create_conversation(self, **_kwargs):
-            raise ConversationRepositoryError("ro")
-
-        def append_user_message(self, **_kwargs):
-            raise ConversationRepositoryError("ro")
-
-        def append_assistant_message(self, **_kwargs):
-            raise ConversationRepositoryError("ro")
-
-        def conversation_exists(self, **_kwargs):
-            return False
-
-        def list_conversations(self):
-            return []
-
-        def get_conversation(self, **_kwargs):
-            return None
-
-        def delete_conversation(self, **_kwargs):
-            return False
-
-    from local_rag.application.services.chat_persistence import open_session
-    from local_rag.infrastructure.clock import SystemClock
-
-    def failing_factory_provider():
-        repo = FailingRepo()
-        clock = SystemClock()
-
-        def factory(conversation_id):
-            return open_session(repository=repo, clock=clock, conversation_id=conversation_id)
-
-        return factory
-
     async for client, app in _client_with_fake(tmp_path, fake):
-        app.dependency_overrides[get_chat_persistence_factory] = failing_factory_provider
+        app.dependency_overrides[get_chat_persistence_factory] = (
+            _failing_persistence_factory_provider
+        )
         response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         events = parse_sse_events(response.text)
 

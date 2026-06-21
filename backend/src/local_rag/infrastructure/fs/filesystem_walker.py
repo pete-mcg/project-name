@@ -29,23 +29,27 @@ class FilesystemWalker:
         skipped: list[SkippedFile] = []
         root = Path(folder_path)
         for entry in root.rglob("*"):
-            if not entry.is_file():
-                continue
-            abs_path = str(entry.resolve())
-            if not os.access(entry, os.R_OK):
-                skipped.append(SkippedFile(path=abs_path, reason="unreadable"))
-                continue
-            loader = self._loaders.get(entry.suffix.lower())
-            if loader is None:
-                skipped.append(SkippedFile(path=abs_path, reason="unsupported_type"))
-                continue
-            try:
-                loader.load(path=abs_path)
-            except DocumentLoadError as err:
-                skipped.append(SkippedFile(path=abs_path, reason=f"parse_error: {err.reason}"))
-                continue
-            supported.append(abs_path)
+            supported_path, skipped_file = self._validate_entry(entry)
+            if supported_path is not None:
+                supported.append(supported_path)
+            if skipped_file is not None:
+                skipped.append(skipped_file)
         return WalkResult(supported_files=tuple(supported), skipped=tuple(skipped))
+
+    def _validate_entry(self, entry: Path) -> tuple[str | None, SkippedFile | None]:
+        if not entry.is_file():
+            return None, None
+        abs_path = str(entry.resolve())
+        if not os.access(entry, os.R_OK):
+            return None, SkippedFile(path=abs_path, reason="unreadable")
+        loader = self._loaders.get(entry.suffix.lower())
+        if loader is None:
+            return None, SkippedFile(path=abs_path, reason="unsupported_type")
+        try:
+            loader.load(path=abs_path)
+        except DocumentLoadError as err:
+            return None, SkippedFile(path=abs_path, reason=f"parse_error: {err.reason}")
+        return abs_path, None
 
 
 def default_walker() -> FilesystemWalker:
