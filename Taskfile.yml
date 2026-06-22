@@ -85,7 +85,7 @@ tasks:
     desc: Run Vitest with v8 coverage report.
     dir: '{{.FRONTEND_DIR}}'
     cmds:
-      - npx vitest run --coverage
+      - npm run test:coverage
 
   logs:
     desc: Tail logs from the stack (optional SERVICE arg to filter, e.g. task logs -- backend).
