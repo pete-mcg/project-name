@@ -1,5 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": { "correctness": "error", "suspicious": "warn" },
-  "env": { "browser": true, "es2024": true, "node": true }
+  "env": { "browser": true, "es2024": true, "node": true },
+  "rules": {
+    "complexity": ["error", 5],
+    "max-depth": ["error", 3]
+  }
 }
