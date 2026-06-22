@@ -62,42 +62,89 @@ function navigateToPicker() {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-function MessageBubble({ message }: { message: ChatMessage }) {
-  const isUser = message.role === "user";
-  const hasCitations = message.role === "assistant" && (message.citations?.length ?? 0) > 0;
+function messageBubbleClass(message: ChatMessage) {
+  if (message.role === "user") {
+    return "ml-auto max-w-[80%] rounded-md bg-primary px-3 py-2 text-primary-foreground";
+  }
+  return "mr-auto max-w-[80%] rounded-md bg-muted px-3 py-2 text-foreground";
+}
 
+function MessageText({ message }: { message: ChatMessage }) {
+  const fallback = message.status === "streaming" ? " " : "";
   return (
-    <article
-      className={
-        isUser
-          ? "ml-auto max-w-[80%] rounded-md bg-primary px-3 py-2 text-primary-foreground"
-          : "mr-auto max-w-[80%] rounded-md bg-muted px-3 py-2 text-foreground"
-      }
+    <p className="whitespace-pre-wrap break-words text-sm leading-6">
+      {message.content || fallback}
+    </p>
+  );
+}
+
+function getMessageCitations(message: ChatMessage): Citation[] {
+  if (message.role !== "assistant") return [];
+  return message.citations ?? [];
+}
+
+function MessageCitations({ message }: { message: ChatMessage }) {
+  const citations = getMessageCitations(message);
+  if (citations.length === 0) return null;
+  return <CitationsRegion citations={citations} />;
+}
+
+function MessageError({ message }: { message: ChatMessage }) {
+  if (message.status !== "error" || !message.error) return null;
+  return (
+    <Alert variant="destructive" className="mt-2">
+      <AlertDescription>{message.error}</AlertDescription>
+    </Alert>
+  );
+}
+
+function ModelFailureAction({ message }: { message: ChatMessage }) {
+  if (message.status !== "error" || message.errorCode !== "model_failed") return null;
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      aria-label="Choose a different model"
+      className="mt-2"
+      onClick={navigateToPicker}
     >
-      <p className="whitespace-pre-wrap break-words text-sm leading-6">
-        {message.content || (message.status === "streaming" ? " " : "")}
-      </p>
-      {hasCitations ? <CitationsRegion citations={message.citations ?? []} /> : null}
-      {message.status === "error" && message.error ? (
-        <Alert variant="destructive" className="mt-2">
-          <AlertDescription>{message.error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {message.status === "error" && message.errorCode === "model_failed" ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-label="Choose a different model"
-          className="mt-2"
-          onClick={navigateToPicker}
-        >
-          Choose a different model
-        </Button>
-      ) : null}
-      {message.status === "stopped" ? (
-        <p className="mt-2 text-xs text-muted-foreground">Stopped</p>
-      ) : null}
+      Choose a different model
+    </Button>
+  );
+}
+
+function StoppedStatus({ message }: { message: ChatMessage }) {
+  if (message.status !== "stopped") return null;
+  return <p className="mt-2 text-xs text-muted-foreground">Stopped</p>;
+}
+
+function shouldShowEmptyPrompt(input: string, blockedEmptySubmit: boolean) {
+  const isEmpty = input.trim().length === 0;
+  return blockedEmptySubmit || (input.length > 0 && isEmpty);
+}
+
+function getEmptyPromptId(showEmptyPrompt: boolean) {
+  return showEmptyPrompt ? "chat-question-error" : undefined;
+}
+
+function ChatQuestionError({ showEmptyPrompt }: { showEmptyPrompt: boolean }) {
+  if (!showEmptyPrompt) return null;
+  return (
+    <p id="chat-question-error" className="text-sm text-destructive">
+      Enter a question first.
+    </p>
+  );
+}
+
+function MessageBubble({ message }: { message: ChatMessage }) {
+  return (
+    <article className={messageBubbleClass(message)}>
+      <MessageText message={message} />
+      <MessageCitations message={message} />
+      <MessageError message={message} />
+      <ModelFailureAction message={message} />
+      <StoppedStatus message={message} />
     </article>
   );
 }
@@ -129,7 +176,7 @@ function ChatInputBar({
 }) {
   const [blockedEmptySubmit, setBlockedEmptySubmit] = useState(false);
   const isEmpty = input.trim().length === 0;
-  const showEmptyPrompt = blockedEmptySubmit || (input.length > 0 && isEmpty);
+  const showEmptyPrompt = shouldShowEmptyPrompt(input, blockedEmptySubmit);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,27 +188,25 @@ function ChatInputBar({
     onSubmit(input);
   }
 
+  function handleInputChange(value: string) {
+    setInput(value);
+    if (value.trim().length > 0) setBlockedEmptySubmit(false);
+  }
+
   return (
     <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
       <Label htmlFor="chat-question">Question</Label>
       <Textarea
         id="chat-question"
         value={input}
-        onChange={(event) => {
-          setInput(event.target.value);
-          if (event.target.value.trim().length > 0) setBlockedEmptySubmit(false);
-        }}
+        onChange={(event) => handleInputChange(event.target.value)}
         placeholder="Ask about your documents"
         disabled={isStreaming}
         aria-invalid={showEmptyPrompt}
-        aria-describedby={showEmptyPrompt ? "chat-question-error" : undefined}
+        aria-describedby={getEmptyPromptId(showEmptyPrompt)}
         className="min-h-24 resize-y"
       />
-      {showEmptyPrompt ? (
-        <p id="chat-question-error" className="text-sm text-destructive">
-          Enter a question first.
-        </p>
-      ) : null}
+      <ChatQuestionError showEmptyPrompt={showEmptyPrompt} />
       <div className="flex justify-end">
         <Button type="submit" disabled={isEmpty || isStreaming}>
           Send

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readApiError } from "./error";
 
 export const ChatHistoryMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -91,34 +92,42 @@ function isStreamEventType(value: string | null): value is StreamEventType {
   return value !== null && value in streamEventSchemas;
 }
 
-async function readError(res: Response): Promise<{ code?: string; detail: string }> {
-  try {
-    const body = await res.json();
-    const detail = body?.detail;
-    if (typeof detail === "string") return { detail };
-    if (detail && typeof detail === "object") {
-      const code = typeof detail.code === "string" ? detail.code : undefined;
-      const message = typeof detail.message === "string" ? detail.message : res.statusText;
-      return { code, detail: message };
-    }
-  } catch {
-    // Fall through to status text.
-  }
-  return { detail: res.statusText };
+type FrameLine = {
+  field: string;
+  value: string;
+};
+
+function splitFrameLine(line: string): FrameLine {
+  const separator = line.indexOf(":");
+  if (separator === -1) return { field: line, value: "" };
+  const rawValue = line.slice(separator + 1);
+  return {
+    field: line.slice(0, separator),
+    value: rawValue.startsWith(" ") ? rawValue.slice(1) : rawValue,
+  };
+}
+
+function parseFrameLine(line: string): FrameLine | null {
+  if (line === "" || line.startsWith(":")) return null;
+  return splitFrameLine(line);
+}
+
+function applyFrameLine(
+  frameLine: FrameLine,
+  currentEventName: string | null,
+  dataLines: string[],
+) {
+  if (frameLine.field === "data") dataLines.push(frameLine.value);
+  return frameLine.field === "event" ? frameLine.value : currentEventName;
 }
 
 function parseFrame(frame: string): { eventName: string | null; data: string } {
-  let eventName: string | null = null;
   const dataLines: string[] = [];
+  let eventName: string | null = null;
 
   for (const line of frame.split(/\r?\n/)) {
-    if (line === "" || line.startsWith(":")) continue;
-    const separator = line.indexOf(":");
-    const field = separator === -1 ? line : line.slice(0, separator);
-    const rawValue = separator === -1 ? "" : line.slice(separator + 1);
-    const value = rawValue.startsWith(" ") ? rawValue.slice(1) : rawValue;
-    if (field === "event") eventName = value;
-    if (field === "data") dataLines.push(value);
+    const frameLine = parseFrameLine(line);
+    if (frameLine) eventName = applyFrameLine(frameLine, eventName, dataLines);
   }
 
   return { eventName, data: dataLines.join("\n") };
@@ -131,25 +140,43 @@ function emitFrame(frame: string, handlers: ChatStreamHandlers) {
   handlers.onEvent({ type: eventName, payload } as ChatStreamEvent);
 }
 
-export async function sendChatMessage(
+function createChatRequestInit(
   request: ChatMessageRequestInput,
-  handlers: ChatStreamHandlers,
-  options: SendChatMessageOptions = {},
-): Promise<void> {
+  options: SendChatMessageOptions,
+): RequestInit {
   const init: RequestInit = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(ChatMessageRequestSchema.parse(request)),
   };
   if (options.signal) init.signal = options.signal;
-  const res = await fetch("/api/chat/messages", init);
+  return init;
+}
 
+async function throwIfChatError(res: Response) {
   if (!res.ok) {
-    const error = await readError(res);
+    const error = await readApiError(res);
     throw new ChatApiError(res.status, error.code, error.detail);
   }
-  if (!res.body) return;
+}
 
+function emitFrames(frames: string[], handlers: ChatStreamHandlers) {
+  for (const frame of frames) emitFrame(frame, handlers);
+}
+
+function emitBufferedFrame(buffer: string, handlers: ChatStreamHandlers) {
+  if (buffer.trim().length > 0) emitFrame(buffer, handlers);
+}
+
+function nextStreamBuffer(buffer: string, handlers: ChatStreamHandlers) {
+  const normalized = buffer.replace(/\r\n/g, "\n");
+  const frames = normalized.split("\n\n");
+  emitFrames(frames.slice(0, -1), handlers);
+  return frames.at(-1) ?? "";
+}
+
+async function readChatStream(res: Response, handlers: ChatStreamHandlers) {
+  if (!res.body) return;
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -157,13 +184,20 @@ export async function sendChatMessage(
   while (true) {
     const { value, done } = await reader.read();
     buffer += decoder.decode(value, { stream: !done });
-    const normalized = buffer.replace(/\r\n/g, "\n");
-    const frames = normalized.split("\n\n");
-    buffer = frames.pop() ?? "";
-    for (const frame of frames) emitFrame(frame, handlers);
+    buffer = nextStreamBuffer(buffer, handlers);
     if (done) break;
   }
-  if (buffer.trim().length > 0) emitFrame(buffer, handlers);
+  emitBufferedFrame(buffer, handlers);
+}
+
+export async function sendChatMessage(
+  request: ChatMessageRequestInput,
+  handlers: ChatStreamHandlers,
+  options: SendChatMessageOptions = {},
+): Promise<void> {
+  const res = await fetch("/api/chat/messages", createChatRequestInit(request, options));
+  await throwIfChatError(res);
+  await readChatStream(res, handlers);
 }
 
 export async function stopChatMessage(messageId: string): Promise<void> {
@@ -172,7 +206,7 @@ export async function stopChatMessage(messageId: string): Promise<void> {
   });
   if (res.status === 204) return;
   if (!res.ok) {
-    const error = await readError(res);
+    const error = await readApiError(res);
     throw new ChatApiError(res.status, error.code, error.detail);
   }
 }

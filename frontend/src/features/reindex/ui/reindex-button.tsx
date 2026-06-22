@@ -13,6 +13,15 @@ export function ReindexButton({ onRunStarted, onRunAlreadyRunning }: ReindexButt
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  function handleIndexingError(err: unknown) {
+    if (err instanceof IndexingAlreadyRunningError) {
+      setNotice("indexing is already underway");
+      onRunAlreadyRunning?.(err.runId);
+      return;
+    }
+    setError(err instanceof Error ? err.message : "Failed to start indexing");
+  }
+
   async function handleClick() {
     setSubmitting(true);
     setNotice(null);
@@ -21,12 +30,7 @@ export function ReindexButton({ onRunStarted, onRunAlreadyRunning }: ReindexButt
       const status = await startIndexingRun();
       onRunStarted?.(status.id);
     } catch (err) {
-      if (err instanceof IndexingAlreadyRunningError) {
-        setNotice("indexing is already underway");
-        onRunAlreadyRunning?.(err.runId);
-        return;
-      }
-      setError(err instanceof Error ? err.message : "Failed to start indexing");
+      handleIndexingError(err);
     } finally {
       setSubmitting(false);
     }

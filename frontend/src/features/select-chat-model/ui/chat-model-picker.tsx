@@ -38,52 +38,92 @@ function Instructions({
   );
 }
 
+function ReadyModelPicker({
+  state,
+  onSelect,
+  selectError,
+}: {
+  state: Extract<ChatModelState, { status: "ready" }>;
+  onSelect: (name: string) => void;
+  selectError?: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="chat-model-select">Chat model</Label>
+      <select
+        id="chat-model-select"
+        aria-label="Chat model"
+        value={state.selected}
+        onChange={(event) => onSelect(event.target.value)}
+        className="h-9 w-full max-w-sm rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        {state.available.map((model) => (
+          <option key={model} value={model}>
+            {model}
+          </option>
+        ))}
+      </select>
+      {selectError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{selectError}</AlertDescription>
+        </Alert>
+      ) : null}
+    </div>
+  );
+}
+
+function ErrorModelPicker({
+  state,
+  onRefresh,
+}: {
+  state: Extract<ChatModelState, { status: "error" }>;
+  onRefresh: () => void;
+}) {
+  return (
+    <Alert variant="destructive" role="alert">
+      <AlertTitle>Could not load chat models</AlertTitle>
+      <AlertDescription className="flex flex-col gap-3">
+        <span>{state.message}</span>
+        <span>
+          <Button type="button" variant="outline" onClick={onRefresh}>
+            Retry
+          </Button>
+        </span>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+function RemainingModelPickerStatus({
+  state,
+  onRefresh,
+}: {
+  state: Exclude<ChatModelState, { status: "loading" } | { status: "ready" }>;
+  onRefresh: () => void;
+}) {
+  if (state.status === "error") return <ErrorModelPicker state={state} onRefresh={onRefresh} />;
+  return <Instructions startCommand={state.startCommand} onRefresh={onRefresh} />;
+}
+
+function ModelPickerStatus({ state, onSelect, onRefresh, selectError }: Props) {
+  if (state.status === "loading")
+    return <p className="text-sm text-muted-foreground">Loading...</p>;
+  if (state.status === "ready") {
+    return <ReadyModelPicker state={state} onSelect={onSelect} selectError={selectError} />;
+  }
+  return <RemainingModelPickerStatus state={state} onRefresh={onRefresh} />;
+}
+
 export function ChatModelPicker({ state, onSelect, onRefresh, selectError }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Chat model</h2>
-      {state.status === "loading" ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
-      ) : null}
-      {state.status === "ready" ? (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="chat-model-select">Chat model</Label>
-          <select
-            id="chat-model-select"
-            aria-label="Chat model"
-            value={state.selected}
-            onChange={(event) => onSelect(event.target.value)}
-            className="h-9 w-full max-w-sm rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            {state.available.map((model) => (
-              <option key={model} value={model}>
-                {model}
-              </option>
-            ))}
-          </select>
-          {selectError ? (
-            <Alert variant="destructive" role="alert">
-              <AlertDescription>{selectError}</AlertDescription>
-            </Alert>
-          ) : null}
-        </div>
-      ) : null}
-      {state.status === "no-models" || state.status === "unreachable" ? (
-        <Instructions startCommand={state.startCommand} onRefresh={onRefresh} />
-      ) : null}
-      {state.status === "error" ? (
-        <Alert variant="destructive" role="alert">
-          <AlertTitle>Could not load chat models</AlertTitle>
-          <AlertDescription className="flex flex-col gap-3">
-            <span>{state.message}</span>
-            <span>
-              <Button type="button" variant="outline" onClick={onRefresh}>
-                Retry
-              </Button>
-            </span>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <ModelPickerStatus
+        state={state}
+        onSelect={onSelect}
+        onRefresh={onRefresh}
+        selectError={selectError}
+      />
     </div>
   );
 }

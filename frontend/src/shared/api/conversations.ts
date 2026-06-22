@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readApiError } from "./error";
 
 export const conversationSummarySchema = z.object({
   id: z.string(),
@@ -50,26 +51,10 @@ async function readJson(res: Response): Promise<unknown> {
   return res.json();
 }
 
-async function readError(res: Response): Promise<{ code?: string; detail: string }> {
-  try {
-    const body = await res.json();
-    const detail = body?.detail;
-    if (typeof detail === "string") return { detail };
-    if (detail && typeof detail === "object") {
-      const code = typeof detail.code === "string" ? detail.code : undefined;
-      const message = typeof detail.message === "string" ? detail.message : res.statusText;
-      return { code, detail: message };
-    }
-  } catch {
-    // Fall through to status text.
-  }
-  return { detail: res.statusText };
-}
-
 export async function listConversations(): Promise<ConversationSummary[]> {
   const res = await fetch("/api/conversations");
   if (!res.ok) {
-    const error = await readError(res);
+    const error = await readApiError(res);
     throw new ConversationApiError(res.status, error.code, error.detail);
   }
   return z.array(conversationSummarySchema).parse(await readJson(res));
@@ -78,7 +63,7 @@ export async function listConversations(): Promise<ConversationSummary[]> {
 export async function getConversation(id: string): Promise<ConversationDetail> {
   const res = await fetch(`/api/conversations/${encodeURIComponent(id)}`);
   if (!res.ok) {
-    const error = await readError(res);
+    const error = await readApiError(res);
     throw new ConversationApiError(res.status, error.code, error.detail);
   }
   return conversationDetailSchema.parse(await readJson(res));
@@ -90,7 +75,7 @@ export async function deleteConversation(id: string): Promise<void> {
   });
   if (res.status === 204) return;
   if (!res.ok) {
-    const error = await readError(res);
+    const error = await readApiError(res);
     throw new ConversationApiError(res.status, error.code, error.detail);
   }
 }

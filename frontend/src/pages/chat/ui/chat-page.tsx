@@ -22,40 +22,64 @@ type OllamaUnreachableState = {
   error: string | null;
 };
 
-export function ChatPage() {
+type ChatSession = ReturnType<typeof useChatSession>;
+
+function useOllamaStatus() {
   const [ollamaUnreachable, setOllamaUnreachable] = useState<OllamaUnreachableState | null>(null);
   const [retryingOllama, setRetryingOllama] = useState(false);
-  const chatSession = useChatSession({
-    onOllamaUnreachable: (hint) => setOllamaUnreachable({ startCommand: hint, error: null }),
-  });
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
-  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
-  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
-  const [folders, setFolders] = useState<Folder[] | null>(null);
-  const [recoveryFailed, setRecoveryFailed] = useState(false);
-  const [addFolderDialogOpen, setAddFolderDialogOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    async function loadHistory() {
+    async function checkOllama() {
       try {
-        const summaries = await listConversations();
-        if (!cancelled) setConversations(summaries);
+        const status = await fetchLlmStatus();
+        if (cancelled) return;
+        if (!status.reachable) {
+          setOllamaUnreachable({
+            startCommand: status.startCommand,
+            error: status.error ?? null,
+          });
+        }
       } catch {
-        if (!cancelled) setHistoryError("Conversation history cannot be loaded.");
-      } finally {
-        if (!cancelled) setHistoryLoading(false);
+        // Backend itself is down - out of scope for this AC.
       }
     }
-    void loadHistory();
+    void checkOllama();
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const handleRetryOllama = useCallback(async () => {
+    setRetryingOllama(true);
+    try {
+      const status = await fetchLlmStatus();
+      setOllamaUnreachable(
+        status.reachable
+          ? null
+          : {
+              startCommand: status.startCommand,
+              error: status.error ?? null,
+            },
+      );
+    } catch {
+      // keep surface visible
+    } finally {
+      setRetryingOllama(false);
+    }
+  }, []);
+
+  return {
+    ollamaUnreachable,
+    retryingOllama,
+    handleRetryOllama,
+    setOllamaUnreachable,
+  };
+}
+
+function useFolders() {
+  const [folders, setFolders] = useState<Folder[] | null>(null);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,45 +102,50 @@ export function ChatPage() {
     };
   }, []);
 
+  return { folders, setFolders, recoveryFailed };
+}
+
+function getOpenConversationError(error: unknown) {
+  if (
+    error instanceof ConversationApiError &&
+    error.detail.includes("Conversation cannot be loaded")
+  ) {
+    return error.detail;
+  }
+  return "Conversation cannot be loaded.";
+}
+
+function removeRowError(current: Record<string, string>, id: string) {
+  const next = { ...current };
+  delete next[id];
+  return next;
+}
+
+function useConversationHistory(chatSession: ChatSession) {
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+
   useEffect(() => {
     let cancelled = false;
-    async function checkOllama() {
+    async function loadHistory() {
       try {
-        const status = await fetchLlmStatus();
-        if (cancelled) return;
-        if (!status.reachable) {
-          setOllamaUnreachable({
-            startCommand: status.startCommand,
-            error: status.error ?? null,
-          });
-        }
+        const summaries = await listConversations();
+        if (!cancelled) setConversations(summaries);
       } catch {
-        // Backend itself is down — out of scope for this AC.
+        if (!cancelled) setHistoryError("Conversation history cannot be loaded.");
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
       }
     }
-    void checkOllama();
+    void loadHistory();
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const handleRetryOllama = useCallback(async () => {
-    setRetryingOllama(true);
-    try {
-      const status = await fetchLlmStatus();
-      if (status.reachable) {
-        setOllamaUnreachable(null);
-      } else {
-        setOllamaUnreachable({
-          startCommand: status.startCommand,
-          error: status.error ?? null,
-        });
-      }
-    } catch {
-      // keep surface visible
-    } finally {
-      setRetryingOllama(false);
-    }
   }, []);
 
   useEffect(() => {
@@ -142,18 +171,9 @@ export function ChatPage() {
         const detail = await getConversation(id);
         chatSession.loadConversation(detail);
         setSelectedConversationId(id);
-        setRowErrors((current) => {
-          const next = { ...current };
-          delete next[id];
-          return next;
-        });
+        setRowErrors((current) => removeRowError(current, id));
       } catch (error) {
-        const message =
-          error instanceof ConversationApiError &&
-          error.detail.includes("Conversation cannot be loaded")
-            ? error.detail
-            : "Conversation cannot be loaded.";
-        setRowErrors((current) => ({ ...current, [id]: message }));
+        setRowErrors((current) => ({ ...current, [id]: getOpenConversationError(error) }));
       }
     },
     [chatSession],
@@ -166,11 +186,7 @@ export function ChatPage() {
       try {
         await deleteConversation(id);
         setConversations((current) => current.filter((conversation) => conversation.id !== id));
-        setRowErrors((current) => {
-          const next = { ...current };
-          delete next[id];
-          return next;
-        });
+        setRowErrors((current) => removeRowError(current, id));
         if (selectedConversationId === id) {
           setSelectedConversationId(null);
           void chatSession.startNewChat();
@@ -185,56 +201,133 @@ export function ChatPage() {
     [chatSession, selectedConversationId],
   );
 
+  return {
+    conversations,
+    historyLoading,
+    historyError,
+    deleteError,
+    deletingConversationId,
+    selectedConversationId,
+    rowErrors,
+    openConversation,
+    handleDeleteConversation,
+  };
+}
+
+function StatusAlerts({
+  ollamaUnreachable,
+  retryingOllama,
+  savingUnavailable,
+  onRetryOllama,
+}: {
+  ollamaUnreachable: OllamaUnreachableState | null;
+  retryingOllama: boolean;
+  savingUnavailable: boolean;
+  onRetryOllama: () => void;
+}) {
   return (
-    <main className="flex min-h-0 flex-1 flex-col bg-background">
+    <>
       {ollamaUnreachable ? (
         <div className="m-4 mb-0">
           <OllamaUnreachableScreen
             startCommand={ollamaUnreachable.startCommand}
             errorDetail={ollamaUnreachable.error}
-            onRetry={handleRetryOllama}
+            onRetry={onRetryOllama}
             isRetrying={retryingOllama}
           />
         </div>
       ) : null}
-      {chatSession.savingUnavailable ? (
+      {savingUnavailable ? (
         <Alert variant="destructive" className="m-4 mb-0">
           <AlertDescription>
             Saving is unavailable. Current session will not persist.
           </AlertDescription>
         </Alert>
       ) : null}
-      {folders === null ? null : folders.length === 0 ? (
-        <NoFoldersEmptyState
-          recoveryFailed={recoveryFailed}
-          onAddFolder={() => setAddFolderDialogOpen(true)}
+    </>
+  );
+}
+
+function ChatWorkspace({
+  chatSession,
+  history,
+}: {
+  chatSession: ChatSession;
+  history: ReturnType<typeof useConversationHistory>;
+}) {
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
+      <div className="flex min-h-0 flex-col">
+        {history.historyError ? (
+          <Alert variant="destructive" className="m-4 mb-0">
+            <AlertDescription>{history.historyError}</AlertDescription>
+          </Alert>
+        ) : null}
+        {history.deleteError ? (
+          <Alert variant="destructive" className="m-4 mb-0">
+            <AlertDescription>{history.deleteError}</AlertDescription>
+          </Alert>
+        ) : null}
+        <HistorySidebar
+          conversations={history.conversations}
+          loading={history.historyLoading}
+          selectedConversationId={history.selectedConversationId}
+          rowErrors={history.rowErrors}
+          deletingConversationId={history.deletingConversationId}
+          onOpenConversation={(id) => void history.openConversation(id)}
+          onDeleteConversation={(id) => void history.handleDeleteConversation(id)}
         />
-      ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
-          <div className="flex min-h-0 flex-col">
-            {historyError ? (
-              <Alert variant="destructive" className="m-4 mb-0">
-                <AlertDescription>{historyError}</AlertDescription>
-              </Alert>
-            ) : null}
-            {deleteError ? (
-              <Alert variant="destructive" className="m-4 mb-0">
-                <AlertDescription>{deleteError}</AlertDescription>
-              </Alert>
-            ) : null}
-            <HistorySidebar
-              conversations={conversations}
-              loading={historyLoading}
-              selectedConversationId={selectedConversationId}
-              rowErrors={rowErrors}
-              deletingConversationId={deletingConversationId}
-              onOpenConversation={(id) => void openConversation(id)}
-              onDeleteConversation={(id) => void handleDeleteConversation(id)}
-            />
-          </div>
-          <ChatPanel session={chatSession} />
-        </div>
-      )}
+      </div>
+      <ChatPanel session={chatSession} />
+    </div>
+  );
+}
+
+function ChatPageBody({
+  folders,
+  recoveryFailed,
+  onAddFolder,
+  chatSession,
+  history,
+}: {
+  folders: Folder[] | null;
+  recoveryFailed: boolean;
+  onAddFolder: () => void;
+  chatSession: ChatSession;
+  history: ReturnType<typeof useConversationHistory>;
+}) {
+  if (folders === null) return null;
+  if (folders.length === 0) {
+    return <NoFoldersEmptyState recoveryFailed={recoveryFailed} onAddFolder={onAddFolder} />;
+  }
+  return <ChatWorkspace chatSession={chatSession} history={history} />;
+}
+
+export function ChatPage() {
+  const { ollamaUnreachable, retryingOllama, handleRetryOllama, setOllamaUnreachable } =
+    useOllamaStatus();
+  const chatSession = useChatSession({
+    onOllamaUnreachable: (hint) => setOllamaUnreachable({ startCommand: hint, error: null }),
+  });
+  const history = useConversationHistory(chatSession);
+  const { folders, setFolders, recoveryFailed } = useFolders();
+  const [addFolderDialogOpen, setAddFolderDialogOpen] = useState(false);
+
+  return (
+    <main className="flex min-h-0 flex-1 flex-col bg-background">
+      <StatusAlerts
+        ollamaUnreachable={ollamaUnreachable}
+        retryingOllama={retryingOllama}
+        savingUnavailable={chatSession.savingUnavailable}
+        onRetryOllama={handleRetryOllama}
+      />
+      <ChatPageBody
+        folders={folders}
+        recoveryFailed={recoveryFailed}
+        onAddFolder={() => setAddFolderDialogOpen(true)}
+        chatSession={chatSession}
+        history={history}
+      />
       <AddFolderDialog
         open={addFolderDialogOpen}
         onOpenChange={setAddFolderDialogOpen}
