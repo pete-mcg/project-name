@@ -469,3 +469,23 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 - https://raw.githubusercontent.com/standard/standard/master/RULES.md
 - https://ts.dev/style/
 - https://raw.githubusercontent.com/microsoft/TypeScript-wiki/main/Coding-guidelines.md
+
+---
+
+## Linters
+A lot of time can be spent configuring the rules for the linter.
+The philosophy here is to use the defaults configured by the creators -- the presumed subject matter experts -- and then add additional rules as required.
+
+## Backend
+Out of the box, Ruff (0.15.17) enables a set of rules; in `preview` mode which our conig is set to, this default ruleset is being expanded.
+Our linter is configured to use the `preview` default ruleset, and extended with the following rules:
+    - `D` (docstrings)
+    - `N` (naming)
+    - `C901` (complexity)
+    - `PLR1702` (nesting)
+
+## Frontend
+Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following sources/plugins: ESLint, unicorn, typescript, and oxc.
+Our linter is configured to use this same default ruleset, except elevated to `error`, and extended with the following rules:
+    - `complexity`
+    - `max-depth`

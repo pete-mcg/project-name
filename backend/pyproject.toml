@@ -69,16 +69,17 @@ known_first_party = ["local_rag"]
 DEP002 = ["uvicorn"]
 
 [tool.ruff]
-line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-preview = true
-explicit-preview-rules = true
-select = ["D", "E", "F", "I", "B", "N", "UP", "SIM", "C901", "PLR1702"]
-
-# Silence ruff warnings about incompatible D rule pairs:
-ignore = ["D203", "D213"]
+preview = true  # Look to move to non-preview defaults, when new preview defaults are stable.
+extend-select = [
+    "D",        # We like docstrings
+    "N",        # We like naming conventions
+    "C901",     # We like enforcing complexity
+    "PLR1702",  # We like restricting nesting
+    ]
+ignore = ["D203", "D213"] # Silence ruff warnings about incompatible D rule pairs:
 
 [tool.ruff.lint.mccabe]
 max-complexity = 5
