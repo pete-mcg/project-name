@@ -35,7 +35,9 @@ async def _client(tmp_path: Path, probe: StubProbe):
 
 
 def _reachable_probe(models: tuple[str, ...] = ("phi3:mini",)) -> StubProbe:
-    return StubProbe(LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=models))
+    return StubProbe(
+        LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=models)
+    )
 
 
 async def test_ac_004_001_001_get_returns_default_when_nothing_persisted(
@@ -88,7 +90,9 @@ async def test_ac_004_001_002_available_returns_unreachable_with_empty_models(
     tmp_path: Path,
 ) -> None:
     probe = StubProbe(
-        LlmRuntimeStatus(reachable=False, start_command="ollama serve", error_detail="down")
+        LlmRuntimeStatus(
+            reachable=False, start_command="ollama serve", error_detail="down"
+        )
     )
     async for client, _app in _client(tmp_path, probe):
         response = await client.get("/settings/chat-model/available")

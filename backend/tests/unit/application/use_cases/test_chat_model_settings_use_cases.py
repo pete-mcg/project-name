@@ -59,14 +59,20 @@ def test_select_rejects_whitespace_only_name() -> None:
 
 
 def test_ac_004_001_002_list_returns_empty_models_when_probe_reports_none() -> None:
-    probe = FakeProbe(LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=()))
+    probe = FakeProbe(
+        LlmRuntimeStatus(reachable=True, start_command="ollama serve", models=())
+    )
     result = ListAvailableChatModels(probe=probe)()
-    assert result == AvailableChatModels(reachable=True, models=(), start_command="ollama serve")
+    assert result == AvailableChatModels(
+        reachable=True, models=(), start_command="ollama serve"
+    )
 
 
 def test_ac_004_001_002_list_returns_unreachable_with_empty_models() -> None:
     probe = FakeProbe(
-        LlmRuntimeStatus(reachable=False, start_command="ollama serve", error_detail="down")
+        LlmRuntimeStatus(
+            reachable=False, start_command="ollama serve", error_detail="down"
+        )
     )
     result = ListAvailableChatModels(probe=probe)()
     assert result.reachable is False

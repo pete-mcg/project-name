@@ -4,7 +4,11 @@ from datetime import datetime
 from typing import Protocol
 
 from local_rag.domain.citation import Citation
-from local_rag.domain.conversation import ConversationDetail, ConversationSummary, MessageStatus
+from local_rag.domain.conversation import (
+    ConversationDetail,
+    ConversationSummary,
+    MessageStatus,
+)
 
 
 class ConversationRepositoryError(Exception):

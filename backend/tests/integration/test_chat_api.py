@@ -9,10 +9,15 @@ from httpx import ASGITransport, AsyncClient
 from local_rag.api.chat import AnswerQuestionPort, _stream_chat
 from local_rag.application.errors import QuestionTooLargeError
 from local_rag.application.ports.chat_model import ChatModelError
-from local_rag.application.ports.conversation_repository import ConversationRepositoryError
+from local_rag.application.ports.conversation_repository import (
+    ConversationRepositoryError,
+)
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
 from local_rag.application.services.chat_persistence import open_session
-from local_rag.application.use_cases.answer_question import AnswerQuestionResult, ChatMessage
+from local_rag.application.use_cases.answer_question import (
+    AnswerQuestionResult,
+    ChatMessage,
+)
 from local_rag.domain.citation import Citation
 from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.config import Settings
@@ -199,7 +204,9 @@ def _failing_persistence_factory_provider():
     clock = SystemClock()
 
     def factory(conversation_id):
-        return open_session(repository=repo, clock=clock, conversation_id=conversation_id)
+        return open_session(
+            repository=repo, clock=clock, conversation_id=conversation_id
+        )
 
     return factory
 
@@ -210,8 +217,12 @@ async def test_ac_002_001_003_empty_question_returns_400_empty_input_without_str
     fake = FakeAnswerQuestion(tokens=["unused"])
 
     async for client, _app in _client_with_fake(tmp_path, fake):
-        empty = await client.post("/chat/messages", json={"question": "", "history": []})
-        whitespace = await client.post("/chat/messages", json={"question": "   ", "history": []})
+        empty = await client.post(
+            "/chat/messages", json={"question": "", "history": []}
+        )
+        whitespace = await client.post(
+            "/chat/messages", json={"question": "   ", "history": []}
+        )
 
     assert empty.status_code == 400
     assert empty.json()["detail"]["code"] == "empty_input"
@@ -237,7 +248,9 @@ async def test_ac_002_002_001_happy_path_streams_token_citation_done_in_order(
     )
 
     async for client, app in _client_with_fake(tmp_path, fake):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
@@ -247,7 +260,10 @@ async def test_ac_002_002_001_happy_path_streams_token_citation_done_in_order(
     assert response.headers["content-type"].startswith("text/event-stream")
     assert message_id
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         ("token", {"messageId": message_id, "token": "Hel"}),
         ("token", {"messageId": message_id, "token": "lo"}),
         (
@@ -273,7 +289,9 @@ async def test_ac_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
     fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
 
     async for client, app in _client_with_fake(tmp_path, fake):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
@@ -281,7 +299,10 @@ async def test_ac_002_002_003_mid_stream_llm_failure_preserves_partial_tokens_th
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         ("token", {"messageId": message_id, "token": "partial"}),
         (
             "error",
@@ -338,7 +359,9 @@ async def test_ac_002_002_002_stop_active_generation_ends_stream_with_stopped_do
     assert token_payload == {"messageId": "message-stop", "token": "one"}
     assert stop_response.status_code == 204
     assert fake.cancel_observed.is_set() is True
-    assert remaining_events == [("done", {"messageId": "message-stop", "status": "stopped"})]
+    assert remaining_events == [
+        ("done", {"messageId": "message-stop", "status": "stopped"})
+    ]
 
 
 async def test_stop_unknown_message_returns_404(tmp_path: Path) -> None:
@@ -381,8 +404,12 @@ async def test_ac_002_001_004_running_zero_docs_returns_indexing_error_no_tokens
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+    async for client, _app in _client_with_fake(
+        tmp_path, fake, scheduler=RunningScheduler()
+    ):
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
 
     assert response.status_code == 200
@@ -406,7 +433,9 @@ async def test_indexing_running_with_existing_documents_allows_normal_chat_strea
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, app in _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()):
+    async for client, app in _client_with_fake(
+        tmp_path, fake, scheduler=RunningScheduler()
+    ):
         collection = app.state.vector_store.get_or_create_collection(
             name=app.state.settings.chroma_collection
         )
@@ -416,14 +445,19 @@ async def test_indexing_running_with_existing_documents_allows_normal_chat_strea
             documents=["indexed text"],
             metadatas=[{"source_path": "/docs/source.txt"}],
         )
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         ("token", {"messageId": message_id, "token": "ok"}),
         ("done", {"messageId": message_id, "status": "complete"}),
     ]
@@ -453,7 +487,9 @@ async def test_ac_002_004_002_question_too_large_emits_terminal_error_event(
     fake = QuestionTooLargeAnswerQuestion()
 
     async for client, app in _client_with_fake(tmp_path, fake):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
@@ -461,7 +497,10 @@ async def test_ac_002_004_002_question_too_large_emits_terminal_error_event(
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         (
             "error",
             {
@@ -494,7 +533,9 @@ async def test_ac_003_001_001_round_trip_persists_user_assistant_citations(
     )
 
     async for client, app in _client_with_fake(tmp_path, fake):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         conversation_id = events[0][1]["conversationId"]
         sqlite_path = app.state.settings.sqlite_path
@@ -540,13 +581,17 @@ async def test_ac_003_001_002_empty_session_writes_no_row(tmp_path: Path) -> Non
     assert row[0] == 0
 
 
-async def test_ac_003_001_002_existing_conversation_only_appends(tmp_path: Path) -> None:
+async def test_ac_003_001_002_existing_conversation_only_appends(
+    tmp_path: Path,
+) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
     async for client, app in _client_with_fake(tmp_path, fake):
         sqlite_path = app.state.settings.sqlite_path
         # First POST creates conversation.
-        first = await client.post("/chat/messages", json={"question": "Q1?", "history": []})
+        first = await client.post(
+            "/chat/messages", json={"question": "Q1?", "history": []}
+        )
         events1 = parse_sse_events(first.text)
         conv_id = events1[0][1]["conversationId"]
         import sqlite3
@@ -610,13 +655,18 @@ async def test_ac_003_001_003_write_failure_emits_warning_and_stream_completes(
         app.dependency_overrides[get_chat_persistence_factory] = (
             _failing_persistence_factory_provider
         )
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
 
     assert response.status_code == 200
     assert events[0] == (
         "warning",
-        {"code": "saving_unavailable", "message": "Saving is unavailable for this session."},
+        {
+            "code": "saving_unavailable",
+            "message": "Saving is unavailable for this session.",
+        },
     )
     event_names = [name for name, _ in events]
     assert event_names.count("warning") == 1
@@ -640,7 +690,9 @@ async def test_ac_004_002_001_pre_request_ollama_unreachable_emits_error_event(
     )
 
     async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         sqlite_path = app.state.settings.sqlite_path
 
@@ -648,7 +700,9 @@ async def test_ac_004_002_001_pre_request_ollama_unreachable_emits_error_event(
 
     conn = sqlite3.connect(sqlite_path)
     try:
-        conversation_count = conn.execute("SELECT COUNT(*) FROM conversations").fetchone()[0]
+        conversation_count = conn.execute(
+            "SELECT COUNT(*) FROM conversations"
+        ).fetchone()[0]
         message_count = conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
     finally:
         conn.close()
@@ -691,7 +745,9 @@ async def test_ac_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollam
     )
 
     async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
@@ -710,7 +766,10 @@ async def test_ac_004_002_003_mid_stream_loss_when_probe_unreachable_emits_ollam
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         ("token", {"messageId": message_id, "token": "partial"}),
         (
             "error",
@@ -743,14 +802,19 @@ async def test_ac_004_002_003_mid_stream_loss_when_probe_reachable_keeps_llm_str
     )
 
     async for client, _app in _client_with_fake(tmp_path, fake, probe=probe):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         ("token", {"messageId": message_id, "token": "partial"}),
         (
             "error",
@@ -807,7 +871,9 @@ async def test_ac_004_001_001_chat_uses_selected_model_for_existing_conversation
 
     async for client, _app in _client_with_fake(tmp_path, fake):
         await client.put("/settings/chat-model", json={"name": "llama3:8b"})
-        first = await client.post("/chat/messages", json={"question": "Q1?", "history": []})
+        first = await client.post(
+            "/chat/messages", json={"question": "Q1?", "history": []}
+        )
         conv_id = parse_sse_events(first.text)[0][1]["conversationId"]
         await client.post(
             "/chat/messages",
@@ -835,7 +901,9 @@ async def test_ac_004_001_003_model_not_available_emits_model_failed_event(
     fake = ModelFailingAnswerQuestion(model_name="phi3:mini")
 
     async for client, app in _client_with_fake(tmp_path, fake):
-        response = await client.post("/chat/messages", json={"question": "Hi?", "history": []})
+        response = await client.post(
+            "/chat/messages", json={"question": "Hi?", "history": []}
+        )
         events = parse_sse_events(response.text)
         message_id = events[0][1]["messageId"]
         conversation_id = events[0][1]["conversationId"]
@@ -854,7 +922,10 @@ async def test_ac_004_001_003_model_not_available_emits_model_failed_event(
 
     assert response.status_code == 200
     assert events == [
-        ("token", {"messageId": message_id, "token": "", "conversationId": conversation_id}),
+        (
+            "token",
+            {"messageId": message_id, "token": "", "conversationId": conversation_id},
+        ),
         (
             "error",
             {
@@ -871,7 +942,9 @@ async def test_ac_004_001_003_model_not_available_emits_model_failed_event(
     ]
 
 
-async def test_non_empty_history_passes_roles_and_content_in_order(tmp_path: Path) -> None:
+async def test_non_empty_history_passes_roles_and_content_in_order(
+    tmp_path: Path,
+) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
     async for client, _app in _client_with_fake(tmp_path, fake):

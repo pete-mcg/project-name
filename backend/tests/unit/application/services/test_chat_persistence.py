@@ -69,7 +69,9 @@ def test_open_session_without_id_generates_id_and_lazy_creates_on_first_save() -
 
 def test_open_session_with_existing_id_skips_create_conversation() -> None:
     repo = FakeRepo()
-    session = open_session(repository=repo, clock=FakeClock(), conversation_id="conv-existing")
+    session = open_session(
+        repository=repo, clock=FakeClock(), conversation_id="conv-existing"
+    )
 
     session.save_user_message(message_id="m1", content="Hi")
 
@@ -84,7 +86,9 @@ def test_save_user_message_failure_disables_session_and_no_assistant_save() -> N
     session.save_user_message(message_id="m1", content="Hi")
     assert session.saving_unavailable is True
 
-    session.save_assistant_message(message_id="m2", content="ok", status="complete", citations=[])
+    session.save_assistant_message(
+        message_id="m2", content="ok", status="complete", citations=[]
+    )
     assert repo.assistant_calls == []
     assert repo.user_calls == []
 

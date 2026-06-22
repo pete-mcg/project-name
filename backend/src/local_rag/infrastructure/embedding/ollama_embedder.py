@@ -33,9 +33,13 @@ class OllamaEmbedder:
         except httpx.HTTPError as exc:
             raise EmbedderError(reason=f"http_error: {exc}") from exc
         if response.status_code != 200:
-            raise EmbedderError(reason=f"status_{response.status_code}: {response.text[:200]}")
+            raise EmbedderError(
+                reason=f"status_{response.status_code}: {response.text[:200]}"
+            )
         payload = response.json()
         embeddings = payload.get("embeddings")
         if not isinstance(embeddings, list) or len(embeddings) != len(texts):
-            raise EmbedderError(reason=f"invalid_response: expected {len(texts)} embeddings")
+            raise EmbedderError(
+                reason=f"invalid_response: expected {len(texts)} embeddings"
+            )
         return embeddings

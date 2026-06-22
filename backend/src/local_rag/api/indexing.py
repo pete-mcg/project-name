@@ -36,7 +36,9 @@ def _status_response(run: IndexingRun) -> RunStatusResponse:
     )
 
 
-@router.post("/runs", status_code=status.HTTP_201_CREATED, response_model=RunStatusResponse)
+@router.post(
+    "/runs", status_code=status.HTTP_201_CREATED, response_model=RunStatusResponse
+)
 def start_run(scheduler: SchedulerDep) -> RunStatusResponse | JSONResponse:
     """Start a new document indexing run."""
     result = scheduler.start_if_idle()

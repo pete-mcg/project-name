@@ -18,12 +18,16 @@ from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
 from local_rag.api.llm import router as llm_router
 from local_rag.api.settings import router as settings_router
-from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
+from local_rag.application.services.chat_cancellation_registry import (
+    ChatCancellationRegistry,
+)
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.ingest_one import IngestOne
 from local_rag.application.use_cases.run_indexing import RunIndexing
-from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
+from local_rag.infrastructure.chunking.recursive_chunker import (
+    RecursiveCharacterChunker,
+)
 from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.config import Settings
 from local_rag.infrastructure.db.migrator import run_migrations
@@ -75,7 +79,9 @@ def _frontend_paths() -> tuple[Path, Path] | None:
     return frontend_dir, index_path
 
 
-def _register_frontend_route(app: FastAPI, *, frontend_dir: Path, index_path: Path) -> None:
+def _register_frontend_route(
+    app: FastAPI, *, frontend_dir: Path, index_path: Path
+) -> None:
     @app.get("/{path:path}", include_in_schema=False)
     async def serve_frontend(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
@@ -153,8 +159,12 @@ def _initialize_app_state(
         llm_runtime_status_probe_override=llm_runtime_status_probe_override,
     )
 
-    folder_repository = SqliteFolderRepository(connect=lambda: connect(settings.sqlite_path))
-    run_repository = SqliteIndexingRunRepository(connect=lambda: connect(settings.sqlite_path))
+    folder_repository = SqliteFolderRepository(
+        connect=lambda: connect(settings.sqlite_path)
+    )
+    run_repository = SqliteIndexingRunRepository(
+        connect=lambda: connect(settings.sqlite_path)
+    )
     if scheduler_override is None:
         _configure_default_services(
             app,
@@ -239,7 +249,9 @@ def _configure_default_services(
     )
 
 
-def _ingest_one(settings: Settings, *, embedder, vector_store: ChromaVectorStore) -> IngestOne:
+def _ingest_one(
+    settings: Settings, *, embedder, vector_store: ChromaVectorStore
+) -> IngestOne:
     return IngestOne(
         loaders={
             ".txt": TxtLoader(),

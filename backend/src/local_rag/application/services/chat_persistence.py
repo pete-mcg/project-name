@@ -34,7 +34,9 @@ class ChatPersistenceSession:
         try:
             now = self.clock.now()
             if not self._conversation_created:
-                self.repository.create_conversation(conversation_id=self.conversation_id, now=now)
+                self.repository.create_conversation(
+                    conversation_id=self.conversation_id, now=now
+                )
                 self._conversation_created = True
             self.repository.append_user_message(
                 conversation_id=self.conversation_id,

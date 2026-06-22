@@ -1,6 +1,8 @@
 """Get a single conversation by ID."""
 
-from local_rag.application.ports.conversation_repository import ConversationRepositoryPort
+from local_rag.application.ports.conversation_repository import (
+    ConversationRepositoryPort,
+)
 from local_rag.domain.conversation import ConversationDetail
 
 

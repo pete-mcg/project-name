@@ -1,6 +1,8 @@
 """List all conversations."""
 
-from local_rag.application.ports.conversation_repository import ConversationRepositoryPort
+from local_rag.application.ports.conversation_repository import (
+    ConversationRepositoryPort,
+)
 from local_rag.domain.conversation import ConversationSummary
 
 

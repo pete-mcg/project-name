@@ -31,7 +31,9 @@ class FakeFolderRepository:
 
 
 class FakeProbe:
-    def __init__(self, readable: set[str] | None = None, *, all_readable: bool = False) -> None:
+    def __init__(
+        self, readable: set[str] | None = None, *, all_readable: bool = False
+    ) -> None:
         self._readable = readable or set()
         self._all = all_readable
 

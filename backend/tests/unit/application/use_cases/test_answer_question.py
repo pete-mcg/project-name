@@ -134,7 +134,13 @@ def test_ac_002_001_001_relevant_result_returns_grounded_answer_and_citations() 
             documents=[["Alice keeps the backup key in the blue binder."]],
             distances=[[0.2]],
             metadatas=[
-                [{"source_path": "/docs/home-notes.txt", "ordinal": "4", "topic": "backup"}]
+                [
+                    {
+                        "source_path": "/docs/home-notes.txt",
+                        "ordinal": "4",
+                        "topic": "backup",
+                    }
+                ]
             ],
         )
     )
@@ -148,13 +154,17 @@ def test_ac_002_001_001_relevant_result_returns_grounded_answer_and_citations() 
     assert "Alice keeps the backup key in the blue binder." in chat_model.prompts[0]
     assert "Where is the backup key?" in chat_model.prompts[0]
     assert result.citations[0].source_filename == "home-notes.txt"
-    assert result.citations[0].snippet == "Alice keeps the backup key in the blue binder."
+    assert (
+        result.citations[0].snippet == "Alice keeps the backup key in the blue binder."
+    )
     assert result.citations[0].source_path == "/docs/home-notes.txt"
     assert result.citations[0].chunk_id == "chunk-1"
     assert result.citations[0].ordinal == 4
 
 
-def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> None:
+def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> (
+    None
+):
     uc, _, _, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1"]],
@@ -166,12 +176,16 @@ def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citati
 
     result = uc(question="Where is the backup key?")
 
-    assert list(result.answer_tokens_stream) == ["I cannot answer from the available documents."]
+    assert list(result.answer_tokens_stream) == [
+        "I cannot answer from the available documents."
+    ]
     assert result.citations == []
     assert chat_model.prompts == []
 
 
-def test_ac_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> None:
+def test_ac_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> (
+    None
+):
     uc, _, _, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1", "chunk-2"]],

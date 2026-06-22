@@ -12,7 +12,9 @@ from local_rag.domain.indexing_run import IndexingRun, RunStatus
 from local_rag.infrastructure.config import Settings
 from local_rag.infrastructure.db.migrator import run_migrations
 from local_rag.infrastructure.db.sqlite import connect
-from local_rag.infrastructure.repositories.sqlite_folder_repository import SqliteFolderRepository
+from local_rag.infrastructure.repositories.sqlite_folder_repository import (
+    SqliteFolderRepository,
+)
 
 
 class StubEmbedder:
@@ -132,7 +134,9 @@ async def test_ac_001_003_003_double_post_returns_409(tmp_path: Path) -> None:
     from local_rag.main import create_app
 
     settings = _settings(tmp_path)
-    app = create_app(settings_override=settings, scheduler_override=DoublePostScheduler())
+    app = create_app(
+        settings_override=settings, scheduler_override=DoublePostScheduler()
+    )
     async for client in _client(app):
         first = await client.post("/indexing/runs")
         second = await client.post("/indexing/runs")
@@ -140,13 +144,20 @@ async def test_ac_001_003_003_double_post_returns_409(tmp_path: Path) -> None:
     assert first.status_code == 201
     assert first.json()["id"] == "run-active"
     assert second.status_code == 409
-    assert second.json() == {"detail": "indexing already running", "runId": "run-active"}
+    assert second.json() == {
+        "detail": "indexing already running",
+        "runId": "run-active",
+    }
 
 
-async def test_get_current_returns_404_when_no_runs_and_no_folders(tmp_path: Path) -> None:
+async def test_get_current_returns_404_when_no_runs_and_no_folders(
+    tmp_path: Path,
+) -> None:
     from local_rag.main import create_app
 
-    app = create_app(settings_override=_settings(tmp_path), embedder_override=StubEmbedder())
+    app = create_app(
+        settings_override=_settings(tmp_path), embedder_override=StubEmbedder()
+    )
     async for client in _client(app):
         response = await client.get("/indexing/runs/current")
 
@@ -157,7 +168,9 @@ async def test_get_current_returns_404_when_no_runs_and_no_folders(tmp_path: Pat
 async def test_document_count_zero_when_empty_collection(tmp_path: Path) -> None:
     from local_rag.main import create_app
 
-    app = create_app(settings_override=_settings(tmp_path), embedder_override=StubEmbedder())
+    app = create_app(
+        settings_override=_settings(tmp_path), embedder_override=StubEmbedder()
+    )
     async for client in _client(app):
         response = await client.get("/indexing/documents/count")
 

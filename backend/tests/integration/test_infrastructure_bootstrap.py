@@ -28,7 +28,9 @@ async def test_app_bootstraps_sqlite_and_chroma(
         import sqlite3
 
         with sqlite3.connect(sqlite_path) as conn:
-            rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
             names = {r[0] for r in rows}
         assert "schema_bootstrap" in names
         assert any(n.startswith("_yoyo") for n in names)
@@ -42,7 +44,9 @@ async def test_app_bootstraps_sqlite_and_chroma(
             documents=["alpha", "beta"],
             metadatas=[{"k": "1"}, {"k": "2"}],
         )
-        result = vector_store.query(collection, query_embeddings=[[0.0, 1.0]], n_results=1)
+        result = vector_store.query(
+            collection, query_embeddings=[[0.0, 1.0]], n_results=1
+        )
         assert result.ids[0][0] == "a"
 
         chroma_dir = data_dir / "chroma"

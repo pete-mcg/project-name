@@ -9,7 +9,9 @@ from local_rag.application.use_cases.ingest_one import IngestOne
 from local_rag.application.use_cases.run_indexing import RunIndexing
 from local_rag.domain.folder import Folder
 from local_rag.domain.indexing_run import ItemOutcome, RunStatus
-from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
+from local_rag.infrastructure.chunking.recursive_chunker import (
+    RecursiveCharacterChunker,
+)
 from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.db.migrator import run_migrations
 from local_rag.infrastructure.db.sqlite import connect
@@ -19,7 +21,9 @@ from local_rag.infrastructure.loaders.docx_loader import DocxLoader
 from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader
 from local_rag.infrastructure.loaders.pdf_loader import PdfLoader
 from local_rag.infrastructure.loaders.txt_loader import TxtLoader
-from local_rag.infrastructure.repositories.sqlite_folder_repository import SqliteFolderRepository
+from local_rag.infrastructure.repositories.sqlite_folder_repository import (
+    SqliteFolderRepository,
+)
 from local_rag.infrastructure.repositories.sqlite_indexing_run_repository import (
     SqliteIndexingRunRepository,
 )
@@ -101,7 +105,9 @@ def _run_indexing(
 def _add_folder(folder_repo: SqliteFolderRepository, path: Path) -> None:
     folder_repo.add(
         folder=Folder(
-            id=f"folder-{path.name}", path=str(path), added_at=datetime(2026, 5, 15, tzinfo=UTC)
+            id=f"folder-{path.name}",
+            path=str(path),
+            added_at=datetime(2026, 5, 15, tzinfo=UTC),
         )
     )
 

@@ -23,7 +23,9 @@ class IndexingRunRepositoryPort(Protocol):
         """Mark a run as successfully completed."""
         ...
 
-    def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+    def mark_failed(
+        self, *, run_id: str, finished_at: datetime, error_reason: str
+    ) -> None:
         """Mark a run as failed with an error reason."""
         ...
 

@@ -16,7 +16,9 @@ from local_rag.infrastructure.repositories.sqlite_folder_repository import (
 
 
 @pytest.fixture
-def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[SqliteFolderRepository]:
+def repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[SqliteFolderRepository]:
     data_dir = tmp_path / "data"
     monkeypatch.setenv("LOCAL_RAG_DATA_DIR", str(data_dir))
     settings = Settings()

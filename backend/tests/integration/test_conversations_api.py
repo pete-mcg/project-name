@@ -7,7 +7,9 @@ from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from local_rag.application.ports.conversation_repository import ConversationRepositoryError
+from local_rag.application.ports.conversation_repository import (
+    ConversationRepositoryError,
+)
 from local_rag.application.use_cases.get_conversation import GetConversation
 from local_rag.domain.citation import Citation
 from local_rag.infrastructure.config import Settings
@@ -32,7 +34,9 @@ async def _client(tmp_path: Path) -> AsyncIterator[tuple[AsyncClient, FastAPI]]:
 
 
 def _repo(app: FastAPI) -> SqliteConversationRepository:
-    return SqliteConversationRepository(connect=lambda: connect(app.state.settings.sqlite_path))
+    return SqliteConversationRepository(
+        connect=lambda: connect(app.state.settings.sqlite_path)
+    )
 
 
 def _seed_conversations(repo: SqliteConversationRepository) -> None:
@@ -125,8 +129,8 @@ async def test_ac_003_002_004_unreadable_conversation_returns_error_and_list_sti
     async for client, app in _client(tmp_path):
         repo = _repo(app)
         _seed_conversations(repo)
-        app.dependency_overrides[get_get_conversation] = lambda repo=repo: FailingGetConversation(
-            repo=repo
+        app.dependency_overrides[get_get_conversation] = lambda repo=repo: (
+            FailingGetConversation(repo=repo)
         )
         detail = await client.get("/conversations/c1")
         app.dependency_overrides.clear()
@@ -184,7 +188,9 @@ async def test_ac_003_004_003_delete_failure_returns_error_and_row_remains(
 
     async for client, app in _client(tmp_path):
         _seed_conversations(_repo(app))
-        app.dependency_overrides[get_delete_conversation] = lambda: FailingDeleteConversation()
+        app.dependency_overrides[get_delete_conversation] = lambda: (
+            FailingDeleteConversation()
+        )
         response = await client.delete("/conversations/c1")
         app.dependency_overrides.clear()
         listing = await client.get("/conversations")

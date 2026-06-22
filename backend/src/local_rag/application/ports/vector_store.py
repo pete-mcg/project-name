@@ -63,7 +63,9 @@ class VectorStorePort(Protocol):
         """Delete all documents from an indexing run."""
         ...
 
-    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+    def snapshot_by_source_path(
+        self, collection: Any, *, source_path: str
+    ) -> SourceSnapshot:
         """Return embeddings for all documents from a source file."""
         ...
 

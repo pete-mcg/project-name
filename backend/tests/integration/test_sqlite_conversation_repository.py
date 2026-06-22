@@ -26,7 +26,9 @@ def test_round_trip_persists_user_assistant_citations(tmp_path: Path) -> None:
     base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
 
     repo.create_conversation(conversation_id="c1", now=base)
-    repo.append_user_message(conversation_id="c1", message_id="u1", content="Hi?", created_at=base)
+    repo.append_user_message(
+        conversation_id="c1", message_id="u1", content="Hi?", created_at=base
+    )
     later = base + timedelta(seconds=2)
     citations = [
         Citation(
@@ -90,9 +92,15 @@ def test_ordinal_isolated_per_conversation(tmp_path: Path) -> None:
 
     repo.create_conversation(conversation_id="c1", now=t)
     repo.create_conversation(conversation_id="c2", now=t)
-    repo.append_user_message(conversation_id="c1", message_id="c1u1", content="a", created_at=t)
-    repo.append_user_message(conversation_id="c1", message_id="c1u2", content="b", created_at=t)
-    repo.append_user_message(conversation_id="c2", message_id="c2u1", content="x", created_at=t)
+    repo.append_user_message(
+        conversation_id="c1", message_id="c1u1", content="a", created_at=t
+    )
+    repo.append_user_message(
+        conversation_id="c1", message_id="c1u2", content="b", created_at=t
+    )
+    repo.append_user_message(
+        conversation_id="c2", message_id="c2u1", content="x", created_at=t
+    )
 
     conn = repo._connect()
     try:
@@ -136,7 +144,9 @@ def test_sqlite_error_wrapped_as_repository_error(tmp_path: Path) -> None:
 
     repo = SqliteConversationRepository(connect=broken_connect)
     with pytest.raises(ConversationRepositoryError):
-        repo.create_conversation(conversation_id="c1", now=datetime(2026, 5, 15, tzinfo=UTC))
+        repo.create_conversation(
+            conversation_id="c1", now=datetime(2026, 5, 15, tzinfo=UTC)
+        )
 
 
 def test_ac_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp(
@@ -288,7 +298,9 @@ def test_ac_003_004_001_delete_conversation_removes_parent_messages_and_citation
 
     conn = connect(db_path)
     try:
-        conversations = conn.execute("SELECT id FROM conversations ORDER BY id").fetchall()
+        conversations = conn.execute(
+            "SELECT id FROM conversations ORDER BY id"
+        ).fetchall()
         messages = conn.execute("SELECT id FROM messages ORDER BY id").fetchall()
         citations = conn.execute("SELECT message_id FROM citations").fetchall()
     finally:

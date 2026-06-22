@@ -95,7 +95,9 @@ class AnswerQuestion:
 
         question_tokens = estimate_tokens(question)
         if question_tokens + self._context_reserve_tokens >= self._input_budget_tokens:
-            raise QuestionTooLargeError("Question alone exceeds input budget after reserve.")
+            raise QuestionTooLargeError(
+                "Question alone exceeds input budget after reserve."
+            )
 
         state: AnswerState = {
             "question": question,
@@ -143,7 +145,9 @@ class AnswerQuestion:
 
     def _vector_search(self, state: AnswerState) -> AnswerState:
         """Search the vector store for relevant documents."""
-        collection = self._vector_store.get_or_create_collection(name=self._collection_name)
+        collection = self._vector_store.get_or_create_collection(
+            name=self._collection_name
+        )
         state["raw_result"] = self._vector_store.query(
             collection,
             query_embeddings=[state["query_embedding"]],
@@ -194,12 +198,17 @@ class AnswerQuestion:
         if not state["citations"]:
             return state
 
-        from local_rag.application.services.prompt_window import estimate_tokens, trim_history
+        from local_rag.application.services.prompt_window import (
+            estimate_tokens,
+            trim_history,
+        )
 
         context_blocks = []
         for index, row in enumerate(state["rows"], start=1):
             source = state["citations"][index - 1].source_filename
-            context_blocks.append(f"Citation {index}\nSource: {source}\nSnippet:\n{row.document}")
+            context_blocks.append(
+                f"Citation {index}\nSource: {source}\nSnippet:\n{row.document}"
+            )
 
         context_tokens = sum(estimate_tokens(row.document) for row in state["rows"])
         history_budget = (
@@ -208,11 +217,15 @@ class AnswerQuestion:
             - context_tokens
             - estimate_tokens(state["question"])
         )
-        state["history"] = trim_history(state["history"], budget_tokens=max(history_budget, 0))
+        state["history"] = trim_history(
+            state["history"], budget_tokens=max(history_budget, 0)
+        )
 
         history_block = ""
         if state["history"]:
-            lines = [f"{message.role}: {message.content}" for message in state["history"]]
+            lines = [
+                f"{message.role}: {message.content}" for message in state["history"]
+            ]
             history_block = "\n\nConversation history:\n" + "\n".join(lines)
 
         state["prompt"] = (

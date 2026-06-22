@@ -29,4 +29,6 @@ def trim_history(
 
 def _history_tokens(history: list[ChatMessage]) -> int:
     """Calculate total tokens in chat history."""
-    return sum(estimate_tokens(f"{message.role}: {message.content}") for message in history)
+    return sum(
+        estimate_tokens(f"{message.role}: {message.content}") for message in history
+    )

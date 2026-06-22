@@ -50,7 +50,9 @@ def test_stream_uses_override_model_when_passed() -> None:
     assert body["model"] == "llama3:8b"
 
 
-def test_ac_004_001_003_timeout_raises_model_not_available_with_effective_model() -> None:
+def test_ac_004_001_003_timeout_raises_model_not_available_with_effective_model() -> (
+    None
+):
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("read timeout")
 

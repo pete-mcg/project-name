@@ -145,7 +145,9 @@ class SqliteConversationRepository:
             if rows is None:
                 return None
             conversation_row, message_rows, citations_by_message = rows
-            return _conversation_detail(conversation_row, message_rows, citations_by_message)
+            return _conversation_detail(
+                conversation_row, message_rows, citations_by_message
+            )
         except ConversationCorruptError:
             raise
         except sqlite3.Error as exc:
@@ -225,7 +227,9 @@ class SqliteConversationRepository:
                 "FROM messages WHERE conversation_id = ? ORDER BY ordinal ASC",
                 (conversation_id,),
             ).fetchall()
-            citations_by_message = _load_citations(conn, [row["id"] for row in message_rows])
+            citations_by_message = _load_citations(
+                conn, [row["id"] for row in message_rows]
+            )
             return conversation_row, message_rows, citations_by_message
         finally:
             conn.close()
@@ -279,7 +283,9 @@ def _load_citations(
     conn: sqlite3.Connection,
     message_ids: list[str],
 ) -> dict[str, list[Citation]]:
-    citations_by_message: dict[str, list[Citation]] = {message_id: [] for message_id in message_ids}
+    citations_by_message: dict[str, list[Citation]] = {
+        message_id: [] for message_id in message_ids
+    }
     if not message_ids:
         return citations_by_message
     placeholders = ",".join("?" for _ in message_ids)

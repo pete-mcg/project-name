@@ -73,7 +73,9 @@ class SqliteIndexingRunRepository:
         finally:
             conn.close()
 
-    def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+    def mark_failed(
+        self, *, run_id: str, finished_at: datetime, error_reason: str
+    ) -> None:
         """Mark a run as failed with an error reason."""
         conn = self._connect()
         try:
@@ -148,7 +150,9 @@ class SqliteIndexingRunRepository:
         return IndexingRun(
             id=row["id"],
             started_at=datetime.fromisoformat(row["started_at"]),
-            finished_at=datetime.fromisoformat(row["finished_at"]) if row["finished_at"] else None,
+            finished_at=datetime.fromisoformat(row["finished_at"])
+            if row["finished_at"]
+            else None,
             status=RunStatus(row["status"]),
             total=row["total"],
             processed=row["processed"],

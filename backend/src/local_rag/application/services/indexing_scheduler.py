@@ -6,7 +6,9 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from local_rag.application.ports.indexing_run_repository import IndexingRunRepositoryPort
+from local_rag.application.ports.indexing_run_repository import (
+    IndexingRunRepositoryPort,
+)
 from local_rag.domain.indexing_run import IndexingRun
 
 log = logging.getLogger(__name__)

@@ -40,7 +40,9 @@ class FakeRunRepo:
             )
             self.latest_run = self.runs[run_id]
 
-    def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+    def mark_failed(
+        self, *, run_id: str, finished_at: datetime, error_reason: str
+    ) -> None:
         if run_id in self.runs:
             self.runs[run_id] = replace(
                 self.runs[run_id],
@@ -87,7 +89,9 @@ def test_start_if_idle_runs_when_no_run_active() -> None:
 
     def run_indexing(*, run_id: str | None = None) -> IndexingRun:
         calls.append(run_id)
-        run = replace(_run(run_id or "missing"), status=RunStatus.SUCCEEDED, processed=1)
+        run = replace(
+            _run(run_id or "missing"), status=RunStatus.SUCCEEDED, processed=1
+        )
         repo.runs[run.id] = run
         repo.latest_run = run
         return run

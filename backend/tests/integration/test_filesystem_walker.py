@@ -49,7 +49,9 @@ def test_ac_001_002_002_walker_skips_unsupported_types(temp_folder: Path) -> Non
     assert any(p.endswith("sample.docx") for p in result.supported_files)
 
 
-def test_ac_001_002_003_walker_skips_corrupted_file_with_reason(temp_folder: Path) -> None:
+def test_ac_001_002_003_walker_skips_corrupted_file_with_reason(
+    temp_folder: Path,
+) -> None:
     result = default_walker().walk(folder_path=str(temp_folder))
     corrupted = [s for s in result.skipped if s.path.endswith("corrupted.pdf")]
     assert len(corrupted) == 1

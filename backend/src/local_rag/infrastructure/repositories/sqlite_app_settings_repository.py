@@ -21,7 +21,9 @@ class SqliteAppSettingsRepository(AppSettingsRepositoryPort):
         """Retrieve a setting value by key."""
         conn = self._connect()
         try:
-            row = conn.execute("SELECT value FROM app_settings WHERE key = ?", (key,)).fetchone()
+            row = conn.execute(
+                "SELECT value FROM app_settings WHERE key = ?", (key,)
+            ).fetchone()
         finally:
             conn.close()
         if row is None:

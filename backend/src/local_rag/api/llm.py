@@ -10,7 +10,9 @@ from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 
 router = APIRouter(prefix="/llm", tags=["llm"])
 
-LlmRuntimeStatusProbeDep = Annotated[LlmRuntimeStatusPort, Depends(get_llm_runtime_status_probe)]
+LlmRuntimeStatusProbeDep = Annotated[
+    LlmRuntimeStatusPort, Depends(get_llm_runtime_status_probe)
+]
 
 
 @router.get("/status", response_model=LlmStatusResponse)

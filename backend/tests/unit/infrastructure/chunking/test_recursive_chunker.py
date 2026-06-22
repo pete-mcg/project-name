@@ -1,5 +1,9 @@
+from itertools import pairwise
+
 from local_rag.domain.document import LoadedDocument
-from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
+from local_rag.infrastructure.chunking.recursive_chunker import (
+    RecursiveCharacterChunker,
+)
 
 
 def _doc(text: str, path: str = "/abs/sample.txt") -> LoadedDocument:
@@ -27,7 +31,7 @@ def test_long_text_multiple_chunks_with_overlap() -> None:
     chunks = chunker.chunk(document=_doc(text))
     assert len(chunks) >= 2
     # consecutive chunks share overlap characters
-    for prev, nxt in zip(chunks, chunks[1:], strict=False):
+    for prev, nxt in pairwise(chunks):
         assert prev.text[-10:] == nxt.text[:10]
 
 

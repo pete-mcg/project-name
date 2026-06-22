@@ -6,7 +6,9 @@ def test_token_sse_event_format_uses_compact_json() -> None:
     assert format_sse(
         "token",
         ChatTokenEventPayload(message_id="m1", token="Hi", conversation_id="c1"),
-    ) == ('event: token\ndata: {"messageId":"m1","token":"Hi","conversationId":"c1"}\n\n')
+    ) == (
+        'event: token\ndata: {"messageId":"m1","token":"Hi","conversationId":"c1"}\n\n'
+    )
 
 
 def test_citation_sse_event_format_uses_compact_json() -> None:

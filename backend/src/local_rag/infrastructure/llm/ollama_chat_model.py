@@ -48,7 +48,9 @@ class OllamaChatModel:
                 timeout=self._timeout_s,
             ) as response:
                 _ensure_success(response, model_name=effective_model)
-                yield from _iter_response_tokens(response, cancellation_event=cancellation_event)
+                yield from _iter_response_tokens(
+                    response, cancellation_event=cancellation_event
+                )
         except httpx.TimeoutException as exc:
             raise ModelNotAvailableError(model_name=effective_model) from exc
         except (httpx.HTTPError, json.JSONDecodeError) as exc:

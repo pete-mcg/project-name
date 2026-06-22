@@ -8,15 +8,25 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from local_rag.application.ports.clock import ClockPort
-from local_rag.application.ports.filesystem_walker import FilesystemWalkerPort, SkippedFile
+from local_rag.application.ports.filesystem_walker import (
+    FilesystemWalkerPort,
+    SkippedFile,
+)
 from local_rag.application.ports.folder_repository import (
     FilesystemProbePort,
     FolderRepositoryPort,
 )
-from local_rag.application.ports.indexing_run_repository import IndexingRunRepositoryPort
+from local_rag.application.ports.indexing_run_repository import (
+    IndexingRunRepositoryPort,
+)
 from local_rag.application.ports.vector_store import SourceSnapshot, VectorStorePort
 from local_rag.application.use_cases.ingest_one import IngestResult, IngestStatus
-from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, ItemOutcome, RunStatus
+from local_rag.domain.indexing_run import (
+    IndexingRun,
+    IndexingRunItem,
+    ItemOutcome,
+    RunStatus,
+)
 
 
 class RunState(TypedDict):
@@ -86,7 +96,9 @@ class RunIndexing:
         )
         state: RunState = {
             "run_id": run_id,
-            "folders": [folder.path for folder in self._folder_repository.list().folders],
+            "folders": [
+                folder.path for folder in self._folder_repository.list().folders
+            ],
             "folder_errors": [],
             "files": [],
             "file_skips": [],
@@ -97,7 +109,9 @@ class RunIndexing:
         try:
             self._build_graph().invoke(state)
         except Exception as exc:
-            collection = self._vector_store.get_or_create_collection(name=self._collection_name)
+            collection = self._vector_store.get_or_create_collection(
+                name=self._collection_name
+            )
             self._vector_store.delete_by_run_id(collection, run_id=run_id)
             for snapshot in self._snapshots:
                 self._vector_store.restore_snapshot(collection, snapshot=snapshot)
@@ -111,7 +125,9 @@ class RunIndexing:
                 raise
             return failed_run
 
-        self._run_repository.mark_succeeded(run_id=run_id, finished_at=self._clock.now())
+        self._run_repository.mark_succeeded(
+            run_id=run_id, finished_at=self._clock.now()
+        )
         succeeded_run = self._run_repository.get(run_id=run_id)
         if succeeded_run is None:
             raise RuntimeError(f"indexing run not found after completion: {run_id}")
@@ -161,7 +177,9 @@ class RunIndexing:
 
     def _process(self, state: RunState) -> RunState:
         """Ingest and index discovered files."""
-        collection = self._vector_store.get_or_create_collection(name=self._collection_name)
+        collection = self._vector_store.get_or_create_collection(
+            name=self._collection_name
+        )
         for path in state["files"]:
             self._snapshots.append(
                 self._vector_store.snapshot_by_source_path(collection, source_path=path)

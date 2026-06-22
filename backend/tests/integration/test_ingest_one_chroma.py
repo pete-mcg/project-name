@@ -4,7 +4,9 @@ from pathlib import Path
 import pytest
 
 from local_rag.application.use_cases.ingest_one import IngestOne, IngestStatus
-from local_rag.infrastructure.chunking.recursive_chunker import RecursiveCharacterChunker
+from local_rag.infrastructure.chunking.recursive_chunker import (
+    RecursiveCharacterChunker,
+)
 from local_rag.infrastructure.loaders.docx_loader import DocxLoader
 from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader
 from local_rag.infrastructure.loaders.pdf_loader import PdfLoader
@@ -51,7 +53,9 @@ def test_ingest_one_writes_vectors_queryable_in_collection(ingest_one) -> None:
     assert result.chunks_written >= 1
     rows = _collection_rows(vs, path)
     assert len(rows["ids"]) >= 1
-    assert rows["documents"][0].startswith((FIXTURES / "sample.txt").read_text().split()[0])
+    assert rows["documents"][0].startswith(
+        (FIXTURES / "sample.txt").read_text().split()[0]
+    )
 
 
 def test_re_ingest_same_file_no_duplicates(ingest_one) -> None:

@@ -52,7 +52,10 @@ def test_connect_error_returns_unreachable_with_detail() -> None:
     assert status.reachable is False
     assert status.models == ()
     assert status.error_detail
-    assert "refused" in status.error_detail.lower() or "connect" in status.error_detail.lower()
+    assert (
+        "refused" in status.error_detail.lower()
+        or "connect" in status.error_detail.lower()
+    )
 
 
 def test_malformed_json_returns_unreachable_with_parse_detail() -> None:
@@ -62,7 +65,9 @@ def test_malformed_json_returns_unreachable_with_parse_detail() -> None:
     status = _make_probe(handler).check()
     assert status.reachable is False
     assert status.error_detail
-    assert "parse" in status.error_detail.lower() or "json" in status.error_detail.lower()
+    assert (
+        "parse" in status.error_detail.lower() or "json" in status.error_detail.lower()
+    )
 
 
 def test_missing_models_key_returns_unreachable_with_parse_detail() -> None:
@@ -72,7 +77,10 @@ def test_missing_models_key_returns_unreachable_with_parse_detail() -> None:
     status = _make_probe(handler).check()
     assert status.reachable is False
     assert status.error_detail
-    assert "parse" in status.error_detail.lower() or "models" in status.error_detail.lower()
+    assert (
+        "parse" in status.error_detail.lower()
+        or "models" in status.error_detail.lower()
+    )
 
 
 def test_each_call_hits_transport_no_internal_cache() -> None:

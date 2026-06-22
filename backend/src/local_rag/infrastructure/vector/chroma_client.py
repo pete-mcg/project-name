@@ -69,10 +69,13 @@ class ChromaVectorStore:
         """Delete all embeddings for a given indexing run."""
         collection.delete(where={"run_id": run_id})
 
-    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+    def snapshot_by_source_path(
+        self, collection: Any, *, source_path: str
+    ) -> SourceSnapshot:
         """Retrieve all embeddings and metadata for a source file."""
         raw = collection.get(
-            where={"source_path": source_path}, include=["embeddings", "metadatas", "documents"]
+            where={"source_path": source_path},
+            include=["embeddings", "metadatas", "documents"],
         )
         return SourceSnapshot(
             ids=list(raw.get("ids", [])),

@@ -33,7 +33,9 @@ from local_rag.application.ports.chat_model import (
     ModelNotAvailableError,
 )
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
-from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
+from local_rag.application.services.chat_cancellation_registry import (
+    ChatCancellationRegistry,
+)
 from local_rag.application.services.chat_persistence import ChatPersistenceSession
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import (
@@ -437,7 +439,9 @@ def _chat_model_error_events(
 
 
 def _chat_model_error_event(runtime_status_probe: LlmRuntimeStatusPort | None) -> str:
-    runtime_status = runtime_status_probe.check() if runtime_status_probe is not None else None
+    runtime_status = (
+        runtime_status_probe.check() if runtime_status_probe is not None else None
+    )
     if runtime_status is not None and not runtime_status.reachable:
         return format_sse(
             "error",

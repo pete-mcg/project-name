@@ -3,7 +3,12 @@ from datetime import UTC, datetime
 
 import pytest
 
-from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, ItemOutcome, RunStatus
+from local_rag.domain.indexing_run import (
+    IndexingRun,
+    IndexingRunItem,
+    ItemOutcome,
+    RunStatus,
+)
 
 
 def test_indexing_run_enum_values_match_sql_constraints() -> None:
@@ -17,7 +22,9 @@ def test_indexing_run_enum_values_match_sql_constraints() -> None:
 
 
 def test_indexing_run_item_is_frozen() -> None:
-    item = IndexingRunItem(run_id="run-1", path="/tmp/doc.txt", outcome=ItemOutcome.INDEXED)
+    item = IndexingRunItem(
+        run_id="run-1", path="/tmp/doc.txt", outcome=ItemOutcome.INDEXED
+    )
     field_name = "path"
 
     with pytest.raises(dataclasses.FrozenInstanceError):

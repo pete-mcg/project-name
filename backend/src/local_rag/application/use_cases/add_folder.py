@@ -15,7 +15,9 @@ from local_rag.domain.folder import Folder
 class AddFolder:
     """Use case for adding a new folder to be indexed."""
 
-    def __init__(self, *, repo: FolderRepositoryPort, probe: FilesystemProbePort) -> None:
+    def __init__(
+        self, *, repo: FolderRepositoryPort, probe: FilesystemProbePort
+    ) -> None:
         """Initialize the add folder use case."""
         self._repo = repo
         self._probe = probe

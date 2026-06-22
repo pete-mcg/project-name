@@ -1,8 +1,10 @@
-import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
+from local_rag.application.services.chat_cancellation_registry import (
+    ChatCancellationRegistry,
+)
 
 
 def test_register_returns_handle_and_get_finds_it() -> None:
@@ -34,21 +36,13 @@ def test_unregister_removes_handle() -> None:
 
 def test_concurrent_distinct_registrations_do_not_collide() -> None:
     registry = ChatCancellationRegistry()
-    errors: list[Exception] = []
 
     def register(index: int) -> None:
-        try:
-            registry.register(f"message-{index}")
-        except Exception as exc:  # pragma: no cover - assertion reports failures
-            errors.append(exc)
+        registry.register(f"message-{index}")
 
-    threads = [threading.Thread(target=register, args=(index,)) for index in range(50)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(timeout=2)
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        list(executor.map(register, range(50)))
 
-    assert errors == []
     assert all(registry.get(f"message-{index}") is not None for index in range(50))
 
 

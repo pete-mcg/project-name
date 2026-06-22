@@ -4,7 +4,10 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from local_rag.application.ports.document_loader import DocumentLoaderPort, DocumentLoadError
+from local_rag.application.ports.document_loader import (
+    DocumentLoaderPort,
+    DocumentLoadError,
+)
 from local_rag.application.ports.filesystem_walker import SkippedFile, WalkResult
 from local_rag.infrastructure.loaders.docx_loader import DocxLoader
 from local_rag.infrastructure.loaders.markdown_loader import MarkdownLoader

@@ -32,7 +32,9 @@ DeleteConversationDep = Annotated[DeleteConversation, Depends(get_delete_convers
 
 
 @router.get("", response_model=list[ConversationSummaryResponse])
-def list_conversations(use_case: ListConversationsDep) -> list[ConversationSummaryResponse]:
+def list_conversations(
+    use_case: ListConversationsDep,
+) -> list[ConversationSummaryResponse]:
     """List all saved conversations."""
     try:
         return [
@@ -72,7 +74,10 @@ def get_conversation(
     if detail is None:
         raise HTTPException(
             status_code=404,
-            detail={"code": "conversation_not_found", "message": "Conversation not found."},
+            detail={
+                "code": "conversation_not_found",
+                "message": "Conversation not found.",
+            },
         )
     return _detail_response(detail)
 
@@ -96,7 +101,10 @@ def delete_conversation(
     if not deleted:
         raise HTTPException(
             status_code=404,
-            detail={"code": "conversation_not_found", "message": "Conversation not found."},
+            detail={
+                "code": "conversation_not_found",
+                "message": "Conversation not found.",
+            },
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

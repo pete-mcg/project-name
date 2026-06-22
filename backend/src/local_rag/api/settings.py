@@ -24,7 +24,9 @@ from local_rag.application.use_cases.select_chat_model import SelectChatModel
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
-GetSelectedChatModelDep = Annotated[GetSelectedChatModel, Depends(get_get_selected_chat_model)]
+GetSelectedChatModelDep = Annotated[
+    GetSelectedChatModel, Depends(get_get_selected_chat_model)
+]
 SelectChatModelDep = Annotated[SelectChatModel, Depends(get_select_chat_model)]
 ListAvailableChatModelsDep = Annotated[
     ListAvailableChatModels, Depends(get_list_available_chat_models)

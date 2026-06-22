@@ -33,7 +33,14 @@ class FakeChunker:
     def chunk(self, *, document: LoadedDocument) -> list[Chunk]:
         if self._chunks is not None:
             return self._chunks
-        return [Chunk(id="id0", source_path=document.source_path, ordinal=0, text=document.text)]
+        return [
+            Chunk(
+                id="id0",
+                source_path=document.source_path,
+                ordinal=0,
+                text=document.text,
+            )
+        ]
 
 
 class FakeEmbedder:
@@ -83,7 +90,10 @@ class FakeVectorStore:
 
     def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
         self.calls.append(
-            ("delete_by_source_path", {"collection": collection, "source_path": source_path})
+            (
+                "delete_by_source_path",
+                {"collection": collection, "source_path": source_path},
+            )
         )
 
     def query(self, *a: Any, **kw: Any) -> Any:  # pragma: no cover
@@ -92,7 +102,9 @@ class FakeVectorStore:
     def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
         raise NotImplementedError
 
-    def snapshot_by_source_path(self, collection: Any, *, source_path: str) -> SourceSnapshot:
+    def snapshot_by_source_path(
+        self, collection: Any, *, source_path: str
+    ) -> SourceSnapshot:
         raise NotImplementedError
 
     def restore_snapshot(self, collection: Any, *, snapshot: SourceSnapshot) -> None:

@@ -6,7 +6,10 @@ from enum import Enum
 from pathlib import Path
 
 from local_rag.application.ports.chunker import ChunkerPort
-from local_rag.application.ports.document_loader import DocumentLoaderPort, DocumentLoadError
+from local_rag.application.ports.document_loader import (
+    DocumentLoaderPort,
+    DocumentLoadError,
+)
 from local_rag.application.ports.embedder import EmbedderError, EmbedderPort
 from local_rag.application.ports.vector_store import VectorStorePort
 
@@ -72,7 +75,9 @@ class IngestOne:
             )
         chunks = self._chunker.chunk(document=document)
         if not chunks:
-            return IngestResult(path=path, status=IngestStatus.SUCCESS, chunks_written=0)
+            return IngestResult(
+                path=path, status=IngestStatus.SUCCESS, chunks_written=0
+            )
         try:
             embeddings = self._embedder.embed(texts=[c.text for c in chunks])
         except EmbedderError as err:
@@ -82,7 +87,9 @@ class IngestOne:
                 chunks_written=0,
                 reason=f"embed_error: {err.reason}",
             )
-        collection = self._vector_store.get_or_create_collection(name=self._collection_name)
+        collection = self._vector_store.get_or_create_collection(
+            name=self._collection_name
+        )
         # Purge prior vectors for this file so updated content replaces them.
         self._vector_store.delete_by_source_path(collection, source_path=path)
         self._vector_store.upsert(
@@ -99,4 +106,6 @@ class IngestOne:
                 for c in chunks
             ],
         )
-        return IngestResult(path=path, status=IngestStatus.SUCCESS, chunks_written=len(chunks))
+        return IngestResult(
+            path=path, status=IngestStatus.SUCCESS, chunks_written=len(chunks)
+        )

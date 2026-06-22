@@ -61,7 +61,9 @@ async def test_get_llm_status_reachable_returns_models(tmp_path: Path) -> None:
     }
 
 
-async def test_get_llm_status_unreachable_returns_error_and_command(tmp_path: Path) -> None:
+async def test_get_llm_status_unreachable_returns_error_and_command(
+    tmp_path: Path,
+) -> None:
     probe = StubProbe(
         [
             LlmRuntimeStatus(

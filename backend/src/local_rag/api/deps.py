@@ -5,7 +5,9 @@ from collections.abc import Callable
 from fastapi import Request
 
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
-from local_rag.application.services.chat_cancellation_registry import ChatCancellationRegistry
+from local_rag.application.services.chat_cancellation_registry import (
+    ChatCancellationRegistry,
+)
 from local_rag.application.services.chat_persistence import (
     ChatPersistenceSession,
     open_session,
@@ -146,6 +148,8 @@ def get_chat_persistence_factory(request: Request) -> ChatPersistenceFactory:
     repo = _conversation_repo(request)
 
     def factory(conversation_id: str | None) -> ChatPersistenceSession:
-        return open_session(repository=repo, clock=clock, conversation_id=conversation_id)
+        return open_session(
+            repository=repo, clock=clock, conversation_id=conversation_id
+        )
 
     return factory

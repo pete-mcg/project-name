@@ -9,7 +9,12 @@ from local_rag.application.ports.vector_store import QueryResult, SourceSnapshot
 from local_rag.application.use_cases.ingest_one import IngestResult, IngestStatus
 from local_rag.application.use_cases.run_indexing import RunIndexing
 from local_rag.domain.folder import Folder
-from local_rag.domain.indexing_run import IndexingRun, IndexingRunItem, ItemOutcome, RunStatus
+from local_rag.domain.indexing_run import (
+    IndexingRun,
+    IndexingRunItem,
+    ItemOutcome,
+    RunStatus,
+)
 
 
 class FakeClock:
@@ -33,7 +38,9 @@ class FakeFolderRepo:
         self._folders.append(folder)
 
     def get(self, *, folder_id: str) -> Folder | None:
-        return next((folder for folder in self._folders if folder.id == folder_id), None)
+        return next(
+            (folder for folder in self._folders if folder.id == folder_id), None
+        )
 
     def delete(self, *, folder_id: str) -> bool:
         before = len(self._folders)
@@ -114,7 +121,9 @@ class FakeVectorStore:
     def delete_by_run_id(self, collection, *, run_id: str) -> None:
         self.deleted_run_ids.append(run_id)
 
-    def snapshot_by_source_path(self, collection, *, source_path: str) -> SourceSnapshot:
+    def snapshot_by_source_path(
+        self, collection, *, source_path: str
+    ) -> SourceSnapshot:
         return SourceSnapshot(ids=[], embeddings=[], documents=[], metadatas=[])
 
     def restore_snapshot(self, collection, *, snapshot: SourceSnapshot) -> None:
@@ -156,7 +165,12 @@ class FakeRunRepo:
         self.events.append(
             (
                 "update_counts",
-                {"total": total, "processed": processed, "skipped": skipped, "failed": failed},
+                {
+                    "total": total,
+                    "processed": processed,
+                    "skipped": skipped,
+                    "failed": failed,
+                },
             )
         )
 
@@ -166,7 +180,9 @@ class FakeRunRepo:
         )
         self.events.append(("mark_succeeded", run_id))
 
-    def mark_failed(self, *, run_id: str, finished_at: datetime, error_reason: str) -> None:
+    def mark_failed(
+        self, *, run_id: str, finished_at: datetime, error_reason: str
+    ) -> None:
         self.runs[run_id] = replace(
             self.runs[run_id],
             status=RunStatus.FAILED,
@@ -226,7 +242,9 @@ def test_ac_001_002_002_unsupported_files_are_skipped() -> None:
         walker_results={
             "/docs": WalkResult(
                 supported_files=("/docs/a.txt",),
-                skipped=(SkippedFile(path="/docs/image.png", reason="unsupported_type"),),
+                skipped=(
+                    SkippedFile(path="/docs/image.png", reason="unsupported_type"),
+                ),
             )
         },
         ingest_results={"/docs/a.txt": _success("/docs/a.txt")},
@@ -237,7 +255,8 @@ def test_ac_001_002_002_unsupported_files_are_skipped() -> None:
     assert run.skipped == 1
     assert run.total == 2
     assert any(
-        item.path.endswith(".png") and item.outcome == ItemOutcome.SKIPPED for item in repo.items
+        item.path.endswith(".png") and item.outcome == ItemOutcome.SKIPPED
+        for item in repo.items
     )
 
 
@@ -263,7 +282,9 @@ def test_ac_001_003_004_missing_folder_reported_and_run_continues() -> None:
     run, repo, _ = _run(
         folders=[_folder("/missing"), _folder("/docs")],
         readable={"/missing": False, "/docs": True},
-        walker_results={"/docs": WalkResult(supported_files=("/docs/a.txt",), skipped=())},
+        walker_results={
+            "/docs": WalkResult(supported_files=("/docs/a.txt",), skipped=())
+        },
         ingest_results={"/docs/a.txt": _success("/docs/a.txt")},
     )
 
@@ -275,12 +296,16 @@ def test_ac_001_003_004_missing_folder_reported_and_run_continues() -> None:
 def test_ac_001_004_001_progress_total_set_after_discover() -> None:
     _, repo, _ = _run(
         folders=[_folder("/docs")],
-        walker_results={"/docs": WalkResult(supported_files=("/docs/a.txt",), skipped=())},
+        walker_results={
+            "/docs": WalkResult(supported_files=("/docs/a.txt",), skipped=())
+        },
         ingest_results={"/docs/a.txt": _success("/docs/a.txt")},
     )
 
     first_indexed = next(
-        i for i, event in enumerate(repo.events) if event[0] == "add_item" and event[1].outcome
+        i
+        for i, event in enumerate(repo.events)
+        if event[0] == "add_item" and event[1].outcome
     )
     discover_update = next(
         i
@@ -332,7 +357,10 @@ def test_ac_001_004_003_empty_folder_completes_without_error() -> None:
 
 def test_ac_001_004_004_catastrophic_failure_discards_partial_progress() -> None:
     ingest = FakeIngestOne(
-        {"/docs/a.txt": _success("/docs/a.txt"), "/docs/b.txt": _success("/docs/b.txt")},
+        {
+            "/docs/a.txt": _success("/docs/a.txt"),
+            "/docs/b.txt": _success("/docs/b.txt"),
+        },
         raise_on_call=2,
         error=RuntimeError("disk full"),
     )
@@ -340,7 +368,9 @@ def test_ac_001_004_004_catastrophic_failure_discards_partial_progress() -> None
     run, repo, vector_store = _run(
         folders=[_folder("/docs")],
         walker_results={
-            "/docs": WalkResult(supported_files=("/docs/a.txt", "/docs/b.txt"), skipped=())
+            "/docs": WalkResult(
+                supported_files=("/docs/a.txt", "/docs/b.txt"), skipped=()
+            )
         },
         ingest=ingest,
     )
@@ -384,7 +414,11 @@ def test_run_id_kwarg_is_used_when_provided() -> None:
         (
             ("/docs/a.txt",),
             (SkippedFile(path="/docs/bad.pdf", reason="parse_error: EOF"),),
-            {"/docs/a.txt": IngestResult("/docs/a.txt", IngestStatus.FAIL, 0, "embed_error")},
+            {
+                "/docs/a.txt": IngestResult(
+                    "/docs/a.txt", IngestStatus.FAIL, 0, "embed_error"
+                )
+            },
         ),
     ],
 )
@@ -395,7 +429,9 @@ def test_counts_invariant_processed_plus_skipped_plus_failed_equals_total(
 ) -> None:
     run, _, _ = _run(
         folders=[_folder("/docs")],
-        walker_results={"/docs": WalkResult(supported_files=supported, skipped=skipped_files)},
+        walker_results={
+            "/docs": WalkResult(supported_files=supported, skipped=skipped_files)
+        },
         ingest_results=ingest_results,
     )
 

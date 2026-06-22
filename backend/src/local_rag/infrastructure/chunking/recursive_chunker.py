@@ -72,7 +72,9 @@ class RecursiveCharacterChunker:
                 continue
             if current:
                 chunks.append(current)
-                overlap = current[-self._chunk_overlap :] if self._chunk_overlap > 0 else ""
+                overlap = (
+                    current[-self._chunk_overlap :] if self._chunk_overlap > 0 else ""
+                )
                 current = overlap + piece
             else:
                 current = piece
