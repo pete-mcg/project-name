@@ -25,7 +25,7 @@ type HistorySidebarProps = {
   rowErrors: Record<string, string>;
   deletingConversationId?: string | null;
   onOpenConversation: (id: string) => void;
-  onDeleteConversation?: (id: string) => void | Promise<void>;
+  onDeleteConversation?: ((id: string) => void | Promise<void>) | undefined;
 };
 
 const timestampFormatter = new Intl.DateTimeFormat(undefined, {
@@ -46,7 +46,7 @@ function DeleteConversationButton({
 }: {
   conversation: ConversationSummary;
   deleting: boolean;
-  onDeleteConversation?: (id: string) => void | Promise<void>;
+  onDeleteConversation?: ((id: string) => void | Promise<void>) | undefined;
 }) {
   if (!onDeleteConversation) return null;
   return (
@@ -93,10 +93,10 @@ function HistoryRow({
 }: {
   conversation: ConversationSummary;
   selected: boolean;
-  rowError?: string;
+  rowError?: string | undefined;
   deleting: boolean;
   onOpenConversation: (id: string) => void;
-  onDeleteConversation?: (id: string) => void | Promise<void>;
+  onDeleteConversation?: ((id: string) => void | Promise<void>) | undefined;
 }) {
   return (
     <li key={conversation.id} aria-label={conversation.title} className="flex flex-col gap-1">

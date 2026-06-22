@@ -7,7 +7,7 @@ type Props = {
   state: ChatModelState;
   onSelect: (name: string) => void;
   onRefresh: () => void;
-  selectError?: string | null;
+  selectError?: string | null | undefined;
 };
 
 function Instructions({
@@ -45,7 +45,7 @@ function ReadyModelPicker({
 }: {
   state: Extract<ChatModelState, { status: "ready" }>;
   onSelect: (name: string) => void;
-  selectError?: string | null;
+  selectError?: string | null | undefined;
 }) {
   return (
     <div className="flex flex-col gap-2">

@@ -15,8 +15,9 @@ function getStringField(value: Record<string, unknown>, field: string) {
 function parseErrorDetail(detail: unknown, statusText: string): ApiErrorDetail | null {
   if (typeof detail === "string") return { detail };
   if (!isRecord(detail)) return null;
+  const code = getStringField(detail, "code");
   return {
-    code: getStringField(detail, "code"),
+    ...(code ? { code } : {}),
     detail: getStringField(detail, "message") ?? statusText,
   };
 }
