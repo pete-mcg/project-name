@@ -26,3 +26,4 @@ Before submitting this PR, please make sure:
 - [ ] I have launched the app and interacted with it manually, and not just relied on automated quality checks.
 - [ ] E2E tests pass.
 - [ ] I have updated relevant documentation.
+- [ ] Where AI has been used, I have reviewed the code produced and can defend it.

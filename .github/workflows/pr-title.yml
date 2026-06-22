@@ -2,25 +2,34 @@ name: PR Title
 
 on:
   pull_request:
-    types: [opened, edited, reopened, ready_for_review]
+    types:
+      - opened
+      - edited
+      - reopened
+      - ready_for_review
 
 permissions:
   contents: read
 
 jobs:
   commitlint:
-    name: Pull request title validation
+    name: Validate PR title
     runs-on: ubuntu-latest
+
     steps:
+      # Required so commitlint can load commitlint.config.js.
       - uses: actions/checkout@v6
+
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Lint pull request title
+
+      - name: Lint PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          printf '%s\n' "$PR_TITLE" | npx --yes \
-            -p @commitlint/cli@latest \
-            -p @commitlint/config-conventional@latest \
-            commitlint
+          printf '%s\n' "$PR_TITLE" |
+            npx --yes \
+              -p @commitlint/cli@latest \
+              -p @commitlint/config-conventional@latest \
+              commitlint
