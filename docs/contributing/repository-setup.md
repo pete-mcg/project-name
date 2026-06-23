@@ -174,6 +174,8 @@ Note, this is deliberately manually triggered rather than automatically in rules
 
 Use SonarQube Cloud for static analysis on new pushes and pull requests to the default branch.
 
+The setup below assumes SonarQube Cloud Automatic Analysis, which can read from the repository without the need to configure a CI-based analysis. See more here: https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis.
+
 ### If this is your first time using SonarQube...
 
 1. Sign in to [SonarQube Cloud](https://sonarcloud.io/login) with GitHub.
