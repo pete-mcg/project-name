@@ -1,4 +1,4 @@
-This repo is for a minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. It serves as an example of best practice coding.
+This repo is for a minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. It serves as an example of best practice coding. It prefers readable code, than fancy tricks.
 
 # Project Overview
 

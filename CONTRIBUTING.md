@@ -19,6 +19,7 @@
 ### Backend
 - Architecture: Clean Architecture _(see dedicated section)_
 - Language: Python
+- Build: Hatchling
 - Framework: FastAPI + Uvicorn
 - Testing: pytest & pytest-cov (>= 85%)
 - Package Manager: uv
@@ -26,7 +27,7 @@
 - Linter: Ruff
 - Architecture Linter: Import Linter
 - Dependency Linter: deptry
-- Type Checking: ty
+- Type Checking: ty*
 - Schema Validation: Pydantic _(see dedicated section)_
 - Naming Conventions: i.a.w. PEP 8 _(see dedicated section)_
 
@@ -46,18 +47,20 @@
 - Build Tool: Vite 7
 - Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
 - Package Manager: npm
-- Formatter: Oxfmt
+- Formatter: Oxfmt*
 - Linter: Oxlint (+ ESLint naming checks for TypeScript identifiers and frontend file/folder casing)
 - Architecture Linter: steiger
 - Dependency Linter: knip
 - Schema Validation: Zod _(see dedicated section)_
 - Naming Conventions: i.a.w. AirBnB & Google Style Guides _(see dedicated section)_
 
+*In beta
+
 ---
 
 ## Development Approach
-**Test-Driven Development (TDD)**
 
+**Test-Driven Development (TDD):**
 1. Write failing tests.
 2. Implement the minimum to pass.
 3. Refactor without changing behaviour.
