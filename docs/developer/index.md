@@ -10,13 +10,13 @@ Common commands:
 task install
 task lint
 task test
-task compose-smoke
+task build
+task ci
 ```
 
 Documentation commands:
 
 ```bash
-task docs:generate
 task docs:build
-task docs:check
+task docs:serve
 ```

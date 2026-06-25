@@ -88,4 +88,4 @@ Most backend configuration lives in `backend/pyproject.toml`.
 | `zensical.toml` | Documentation site metadata, navigation, theme features, palettes, and mkdocstrings Python handler settings. | [Zensical documentation](https://zensical.org/), [mkdocstrings](https://mkdocstrings.github.io/) |
 | `scripts/export_openapi.py` | Script used by docs tasks and CI to export the FastAPI OpenAPI schema into `docs/reference/openapi.json`. | [FastAPI OpenAPI docs](https://fastapi.tiangolo.com/how-to/extending-openapi/) |
 | `docs/reference/openapi.json` | Generated OpenAPI contract checked by docs builds and used as API reference material. | [OpenAPI specification](https://spec.openapis.org/oas/latest.html) |
-| `docs/reference/frontend/**` | Generated TypeDoc Markdown output. Regenerate with `task docs:generate`. | [TypeDoc](https://typedoc.org/), [typedoc-plugin-markdown](https://typedoc-plugin-markdown.org/) |
+| `docs/reference/frontend/**` | Generated TypeDoc Markdown output. Regenerate with `task docs:build`. | [TypeDoc](https://typedoc.org/), [typedoc-plugin-markdown](https://typedoc-plugin-markdown.org/) |

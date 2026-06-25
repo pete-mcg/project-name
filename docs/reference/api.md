@@ -1,6 +1,6 @@
 # API contract
 
-The OpenAPI contract is generated from `local_rag.main:create_app().openapi()` during `task docs:generate`.
+The OpenAPI contract is generated from `local_rag.main:create_app().openapi()` during `task docs:build`.
 
 Generated JSON:
 
@@ -9,5 +9,5 @@ Generated JSON:
 The generated file is intentionally ignored by Git. Rebuild it locally or in CI with:
 
 ```bash
-task docs:generate
+task docs:build
 ```

@@ -22,10 +22,8 @@ Open `http://localhost:5173`. The first run pulls local model weights through Ol
 ## Documentation commands
 
 ```bash
-task docs:generate
 task docs:build
 task docs:serve
-task docs:check
 ```
 
-Generated reference output lives under `docs/reference/frontend/` and `docs/reference/openapi.json`. Those files are build artifacts and are not committed.
+`task docs:build` and `task docs:serve` generate the reference output before building or serving the site. Generated reference output lives under `docs/reference/frontend/` and `docs/reference/openapi.json`. Those files are build artifacts and are not committed.

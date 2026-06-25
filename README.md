@@ -70,12 +70,13 @@ Targets (run from repo root):
 | --- | --- |
 | `task install` | Install backend (uv) and frontend (npm) dependencies. |
 | `task lint` | Run Ruff (backend) and Oxlint, ESLint naming, Oxfmt, Knip, and Steiger (frontend) checks. |
-| `task test` | Run pytest (backend) and Vitest (frontend). |
+| `task test` | Run pytest (backend) and Vitest (frontend) with coverage. |
+| `task build` | Build the frontend and local container image. |
+| `task ci` | Run the checks that mirror GitHub Actions. |
 | `task up` | Start the Docker Compose stack in the background. |
 | `task down` | Stop the Docker Compose stack (volumes preserved). |
-| `task compose-smoke` | Bring the stack up, wait for health, hit `/api/health` through the app container, then tear down. Local-only — CI does not run this. |
 
-CI (GitHub Actions) runs `lint` and `test` for both backend and frontend on push and pull request.
+CI (GitHub Actions) runs backend quality checks, frontend quality checks and build, the container image build, and the docs build on push and pull request. `task ci` mirrors those checks locally after dependencies are installed.
 
 ## Releases
 

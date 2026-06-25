@@ -1,10 +1,10 @@
 version: '3'
 
 vars:
-  COMPOSE_FILE: docker-compose.yml
   COMPOSE: docker compose --env-file .env
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
+  IMAGE: local-rag:ci
 
 tasks:
   install:
@@ -14,25 +14,25 @@ tasks:
       - task: install:frontend
 
   install:backend:
-    desc: Sync backend Python deps via uv.
+    internal: true
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv sync
 
   install:frontend:
-    desc: Install frontend npm deps from lockfile.
+    internal: true
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npm ci
 
   lint:
-    desc: Lint and format-check backend and frontend.
+    desc: Run backend and frontend lint, format, architecture, dependency, and type checks.
     cmds:
       - task: lint:backend
       - task: lint:frontend
 
   lint:backend:
-    desc: Ruff check + format check + deptry dependency analysis + import-linter contracts + ty type check.
+    desc: Run backend quality checks.
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv run ruff check .
@@ -41,115 +41,111 @@ tasks:
       - uv run lint-imports
       - uv run ty check
 
-  typecheck:backend:
-    desc: Run ty (Astral) static type checker over backend src + tests.
-    dir: '{{.BACKEND_DIR}}'
-    cmds:
-      - uv run ty check
-
   lint:frontend:
-    desc: Oxlint + ESLint naming check + Oxfmt check + Knip dependency analysis + Steiger (FSD) check.
+    desc: Run frontend quality checks.
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npm run lint
       - npm run lint:naming
-      - npx oxfmt --check
+      - npm run format:check
       - npm run lint:deps
       - npm run lint:fsd
 
   test:
-    desc: Run backend and frontend test suites.
+    desc: Run backend and frontend tests with coverage.
     cmds:
       - task: test:backend
       - task: test:frontend
 
   test:backend:
-    desc: Run pytest.
-    dir: '{{.BACKEND_DIR}}'
-    cmds:
-      - uv run pytest
-
-  test:frontend:
-    desc: Run Vitest (non-watch).
-    dir: '{{.FRONTEND_DIR}}'
-    cmds:
-      - npm test -- --run
-
-  test:coverage:backend:
-    desc: Run pytest with coverage (branch coverage, term-missing report).
+    desc: Run backend tests with coverage.
     dir: '{{.BACKEND_DIR}}'
     cmds:
       - uv run pytest --cov --cov-report=term-missing
 
-  test:coverage:frontend:
-    desc: Run Vitest with v8 coverage report.
+  test:frontend:
+    desc: Run frontend tests with coverage.
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npm run test:coverage
 
-  logs:
-    desc: Tail logs from the stack (optional SERVICE arg to filter, e.g. task logs -- backend).
+  build:
+    desc: Build the frontend and container image.
     cmds:
-      - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+      - task: build:frontend
+      - task: build:image
+
+  build:frontend:
+    internal: true
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npm run build
+
+  build:image:
+    internal: true
+    cmds:
+      - docker build --tag {{.IMAGE}} .
+
+  ci:
+    desc: Run the same checks as GitHub Actions locally.
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+      - task: docs:build
 
   up:
-    desc: Start the Docker Compose stack in the background.
+    desc: Start the Docker Compose stack.
     cmds:
-      - "{{.COMPOSE}} up -d"
+      - '{{.COMPOSE}} up -d'
+
+  down:
+    desc: Stop the Docker Compose stack.
+    cmds:
+      - '{{.COMPOSE}} down'
 
   rebuild:
     desc: Rebuild images and restart the stack.
     cmds:
-      - "{{.COMPOSE}} up -d --build"
+      - '{{.COMPOSE}} up -d --build'
 
-  down:
-    desc: Stop the Docker Compose stack (volumes preserved).
+  logs:
+    desc: Tail stack logs, optionally for one service with "-- <service>".
     cmds:
-      - "{{.COMPOSE}} down"
+      - '{{.COMPOSE}} logs -f {{.CLI_ARGS}}'
 
   reset:
-    desc: Tear down the stack and delete all volumes (wipes index and DB), then rebuild.
+    desc: Recreate the stack from scratch, deleting local volumes.
+    prompt: This deletes local Docker volumes, including indexed documents and conversations. Continue?
     cmds:
-      - "{{.COMPOSE}} down -v"
-      - "{{.COMPOSE}} up -d --build"
+      - '{{.COMPOSE}} down -v'
+      - '{{.COMPOSE}} up -d --build'
 
-  compose-smoke:
-    desc: Bring stack up, wait for health, hit /api/health through the app container, tear down. Local-only.
+  docs:build:
+    desc: Generate reference docs and build the docs site.
     cmds:
-      - defer: "{{.COMPOSE}} down"
-      - "{{.COMPOSE}} up -d --wait"
-      - curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:5173/api/health
+      - task: docs:generate
+      - uv run --project {{.BACKEND_DIR}} zensical build --strict
+
+  docs:serve:
+    desc: Generate reference docs and serve the docs site locally.
+    cmds:
+      - task: docs:generate
+      - uv run --project {{.BACKEND_DIR}} zensical serve
 
   docs:generate:
-    desc: Generate reproducible API reference artifacts for the docs site.
+    internal: true
     cmds:
       - task: docs:generate:frontend
       - task: docs:generate:openapi
 
   docs:generate:frontend:
-    desc: Generate TypeScript/React Markdown reference docs with TypeDoc.
+    internal: true
     dir: '{{.FRONTEND_DIR}}'
     cmds:
       - npm run docs:api
 
   docs:generate:openapi:
-    desc: Export the FastAPI OpenAPI contract to docs/reference/openapi.json.
+    internal: true
     cmds:
       - uv run --project {{.BACKEND_DIR}} python scripts/export_openapi.py
-
-  docs:build:
-    desc: Generate reference docs and build the Zensical site into site/.
-    deps: [docs:generate]
-    cmds:
-      - uv run --project {{.BACKEND_DIR}} zensical build --strict
-
-  docs:serve:
-    desc: Generate docs and serve the Zensical site locally.
-    deps: [docs:generate]
-    cmds:
-      - uv run --project {{.BACKEND_DIR}} zensical serve
-
-  docs:check:
-    desc: CI-friendly docs generation and strict Zensical build.
-    cmds:
-      - task: docs:build

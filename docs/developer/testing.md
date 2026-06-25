@@ -24,10 +24,8 @@ The project also has lint and architecture checks:
 task lint
 ```
 
-For a local full-stack smoke test, use:
+The local CI-equivalent check also builds the frontend, builds the container image, and builds the docs:
 
 ```bash
-task compose-smoke
+task ci
 ```
-
-The smoke task starts the Docker Compose stack with `--wait`, checks `/api/health` through the app container, and tears the stack down afterward.

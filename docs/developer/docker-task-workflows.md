@@ -9,7 +9,7 @@ task up
 task down
 task rebuild
 task reset
-task compose-smoke
+task logs
 ```
 
 The wrappers include `.env` explicitly. If you use Docker Compose directly from the repo root, run `docker compose up -d`.
