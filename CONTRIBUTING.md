@@ -101,7 +101,11 @@ Rules:
 
 - Component tests mock the API client at the boundary (typed Zod-validated client in `shared/api/`). Do not hit a real backend from Vitest.
 - Page-level integration tests may compose multiple features but still mock the API client.
-- E2E specs added once per epic as the final phase task; they hit the live backend (and Ollama where required).
+- E2E specs hit the live backend (and Ollama where required).
+
+### Test naming conventions
+
+See Naming Conventions section.
 
 ---
 
@@ -472,6 +476,109 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 - https://raw.githubusercontent.com/standard/standard/master/RULES.md
 - https://ts.dev/style/
 - https://raw.githubusercontent.com/microsoft/TypeScript-wiki/main/Coding-guidelines.md
+
+### Test Naming Conventions
+
+These have been adapted from, among others:
+
+* https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+* https://testing.googleblog.com/2014/10/testing-on-toilet-writing-descriptive.html
+* https://osherove.com/blog/2005/4/3/naming-standards-for-unit-tests.html
+
+And setup to adhere to the discovery conventions of the specific test runner (below),
+- pytest searches for `test_<something>()` within files `test_*.py` / `*_test.py`. We prefer `test_*.py` in this repo.
+- Vitest searches for `test(...)` / `it(...)` within files `*.test.ts(x)` / `*.spec.ts(x)`. We prefer `*test.ts(x)` within this repo.
+- Playwright searches for `test(...)` within files `*.test.ts` / `*.spec.ts`. We prefer `*.spec.ts` within this repo.
+
+**Objective:** a failing test name should tell you both the scenario and the broken behaviour without reading the body.
+
+Each test case name must describe:
+
+```
+subject + scenario + expected behaviour + AC_ID?
+```
+
+Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an optional AC_ID.
+
+#### Cheat Sheet
+
+| Test type                      | File/module naming                                                        | Test case naming pattern                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                          | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                                  |
+| **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`   | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                                  |
+| **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                                  |
+| **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts` or `<unit>.test.ts`                 | `describe('<subject>')` + `it('<scenario> -> <expected behavior> [AC-<id>]')`                 |
+| **Frontend component tests**   | Co-located `__tests__/<Component>.component.test.tsx`                     | `describe('<subject>')` + `describe('<scenario>')` + `it('<expected behavior> [AC-<id>]')` |
+| **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`                      | `describe('<subject>')` + `it('<scenario> -> <expected behavior> [AC-<id>]')`                 |
+| **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                                    | `test('<subject>: <scenario> -> <expected behavior> @AC-<id>')`                                 |
+
+
+#### Semantics
+
+| Test type            | Subject                                                             | Scenario                                                                      | Expected behaviour                                                                     |
+| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Backend unit         | Unit of work: function, use case, entity method, domain rule        | Input state, branch, precondition, collaborator behaviour                     | Return value, exception, event, state change, port call                                |
+| Backend integration  | API endpoint, feature slice, repository, graph, adapter-backed flow | Real infrastructure or request condition                                      | HTTP response, persistence effect, filesystem effect, graph output, side effect        |
+| Backend contract     | Schema, request/response body, error shape, event payload           | Payload, validation case, event type, error condition                         | Accepted/rejected schema, required fields, stable format, matching contract            |
+| Frontend unit        | Function, store, reducer, hook, type guard, utility                 | Input, store state, action, edge case                                         | Returned value, state transition, thrown error, emitted command                        |
+| Frontend component   | Rendered component or component state                               | User interaction, props, loading/error/success state, accessibility condition | Visible UI result, callback, validation message, focus movement, ARIA state            |
+| Frontend integration | Page, feature slice, multi-component flow                           | Cross-component user action or state transition                               | Coordinated UI outcome, navigation, store update, API boundary call                    |
+| E2E                  | User journey or product capability                                  | Realistic user path, starting state, role, data setup, browser interaction    | User completes task, reaches desired state, sees confirmation, receives correct result |
+
+#### Examples
+```python
+# backend/tests/unit/application/test_create_document.py
+def test_create_document__title_is_blank__raises_validation_error__ac_3():
+    ...
+```
+
+```python
+# backend/tests/integration/test_documents_api.py
+def test_post_documents__with_sqlite_chroma_and_filesystem__persists_document_and_returns_201__ac_8():
+    ...
+```
+
+```python
+# backend/tests/integration/contracts/test_error_response_contract.py
+def test_error_response__validation_failure__matches_problem_json_contract__ac_12():
+    ...
+```
+
+```ts
+// frontend/src/entities/document/__tests__/documentStore.test.ts
+describe('documentStore', () => {
+  it('document is opened -> sets selected document [AC-3]', () => {
+    // ...
+  })
+})
+```
+
+```tsx
+// frontend/src/features/upload/__tests__/UploadButton.component.test.tsx
+describe('UploadButton', () => {
+  describe('user selects a file', () => {
+    it('shows the selected filename [AC-8]', () => {
+      // ...
+    })
+  })
+})
+```
+
+```tsx
+// frontend/src/pages/documents/__tests__/documentUpload.integration.test.tsx
+describe('Document upload flow', () => {
+  it('upload completes -> shows generated summary [AC-8]', () => {
+    // ...
+  })
+})
+```
+
+```ts
+// frontend/tests/e2e/document-upload.spec.ts
+test('document upload journey: user uploads a PDF -> sees the generated summary @AC-8', async ({ page }) => {
+  // ...
+})
+```
 
 ---
 
