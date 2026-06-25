@@ -21,7 +21,7 @@ class EchoChatModel:
         return iter([prompt])
 
 
-def test_ac_002_001_001_real_chroma_retrieval_builds_prompt_and_citations(
+def test_answer_question__real_chroma_retrieval__builds_prompt_and_citations__ac_002_001_001(
     tmp_path,
 ) -> None:
     vector_store = ChromaVectorStore(tmp_path / "chroma")

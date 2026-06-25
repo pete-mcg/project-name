@@ -13,18 +13,18 @@ const f = (id: string, path: string) => ({
 describe("FolderList", () => {
   beforeEach(() => vi.restoreAllMocks());
 
-  it("empty state — renders empty copy when no folders", () => {
+  it("no folders are provided -> renders empty state copy", () => {
     render(<FolderList folders={[]} onRemoved={() => {}} />);
     expect(screen.getByText(/No folders configured\./i)).toBeInTheDocument();
   });
 
-  it("AC-001-001-002 edge_case: two folders render as rows", () => {
+  it("edge case two folders -> render as rows [AC-001-001-002]", () => {
     render(<FolderList folders={[f("a", "/x"), f("b", "/y")]} onRemoved={() => {}} />);
     expect(screen.getByText("/x")).toBeInTheDocument();
     expect(screen.getByText("/y")).toBeInTheDocument();
   });
 
-  it("remove path — click invokes removeFolder + onRemoved", async () => {
+  it("remove path is clicked -> invokes removeFolder and onRemoved", async () => {
     const removeSpy = vi.spyOn(api, "removeFolder").mockResolvedValueOnce();
     const onRemoved = vi.fn();
     render(<FolderList folders={[f("a", "/x")]} onRemoved={onRemoved} />);

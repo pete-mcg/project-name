@@ -9,7 +9,7 @@ describe("useChatSession", () => {
     vi.restoreAllMocks();
   });
 
-  it("AC-002-002-001: token events update assistant message progressively", async () => {
+  it("token events -> update assistant message progressively [AC-002-002-001]", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
@@ -32,7 +32,7 @@ describe("useChatSession", () => {
     expect(result.current.messages.at(-1)?.status).toBe("complete");
   });
 
-  it("AC-002-002-003: mid-stream error keeps partial content and exposes inline error text", async () => {
+  it("mid-stream error -> keeps partial content and exposes inline error text [AC-002-002-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
@@ -62,7 +62,7 @@ describe("useChatSession", () => {
     });
   });
 
-  it("AC-004-001-003: model_failed error lands on assistant message with model hint", async () => {
+  it("model failed error -> lands on assistant message with model hint [AC-004-001-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "error",
@@ -89,7 +89,7 @@ describe("useChatSession", () => {
     });
   });
 
-  it("passes in-memory history on second submit", async () => {
+  it("in-memory history on second submit -> passes in-memory history on second submit", async () => {
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
       .mockImplementation(async (_request, handlers) => {
@@ -118,7 +118,7 @@ describe("useChatSession", () => {
     );
   });
 
-  it("AC-002-003-001: citation event appends a citation to the assistant message", async () => {
+  it("citation event -> appends a citation to the assistant message [AC-002-003-001]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
@@ -152,7 +152,7 @@ describe("useChatSession", () => {
     ]);
   });
 
-  it("AC-002-003-003: same-source citations stay as distinct entries", async () => {
+  it("same-source citations -> stay as distinct entries [AC-002-003-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
@@ -191,7 +191,7 @@ describe("useChatSession", () => {
     expect(citations.map((c) => c.chunkId)).toEqual(["c1", "c2"]);
   });
 
-  it("AC-002-003-004: refusal stream leaves citations undefined", async () => {
+  it("refusal stream -> leaves citations undefined [AC-002-003-004]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({
@@ -209,7 +209,7 @@ describe("useChatSession", () => {
     expect(result.current.messages.at(-1)?.citations).toBeUndefined();
   });
 
-  it("does not send a second message while streaming", async () => {
+  it("not send a second message while streaming -> does not send a second message while streaming", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
       await new Promise(() => {});
@@ -227,7 +227,7 @@ describe("useChatSession", () => {
     expect(api.sendChatMessage).toHaveBeenCalledTimes(1);
   });
 
-  it("AC-003-002-002: loadConversation replaces current messages with detail messages and citations", async () => {
+  it("loadConversation receives detail -> replaces current messages with detail messages and citations [AC-003-002-002]", async () => {
     const detail: ConversationDetail = {
       id: "conv-1",
       createdAt: "2026-05-15T10:00:00Z",
@@ -276,7 +276,7 @@ describe("useChatSession", () => {
     ]);
   });
 
-  it("sends the stored conversation id on follow-up submit", async () => {
+  it("the stored conversation id on follow-up submit -> sends the stored conversation id on follow-up submit", async () => {
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
       .mockImplementation(async (_request, handlers) => {
@@ -304,7 +304,7 @@ describe("useChatSession", () => {
     );
   });
 
-  it("AC-003-001-003: saving_unavailable warning flips flag while answer completes", async () => {
+  it("saving unavailable warning -> flips flag while answer completes [AC-003-001-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "warning",
@@ -323,7 +323,7 @@ describe("useChatSession", () => {
     expect(result.current.messages.at(-1)).toMatchObject({ content: "Answer", status: "complete" });
   });
 
-  it("AC-003-003-001: startNewChat opens a fresh empty conversation with no prior context", async () => {
+  it("startNewChat -> opens a fresh empty conversation with no prior context [AC-003-003-001]", async () => {
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
       .mockImplementation(async (_request, handlers) => {
@@ -365,7 +365,7 @@ describe("useChatSession", () => {
     );
   });
 
-  it("AC-003-003-003: startNewChat stops an active stream and clears the current view", async () => {
+  it("startNewChat -> stops an active stream and clears the current view [AC-003-003-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "token",
@@ -393,7 +393,7 @@ describe("useChatSession", () => {
     expect(result.current.isStreaming).toBe(false);
   });
 
-  it("invokes onOllamaUnreachable callback on error event with code ollama_unreachable", async () => {
+  it("onOllamaUnreachable callback on error event with code ollama unreachable -> invokes onOllamaUnreachable callback on error event with code ollama unreachable", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "error",
@@ -415,7 +415,7 @@ describe("useChatSession", () => {
     expect(onOllamaUnreachable).toHaveBeenCalledWith("ollama serve");
   });
 
-  it("preserves prior message history when ollama_unreachable error occurs", async () => {
+  it("ollama unreachable error occurs -> preserves prior message history", async () => {
     let call = 0;
     vi.spyOn(api, "sendChatMessage").mockImplementation(async (_request, handlers) => {
       call += 1;
@@ -453,7 +453,7 @@ describe("useChatSession", () => {
     });
   });
 
-  it("AC-003-003-004: startNewChat keeps saving-unavailable state for in-memory chats", async () => {
+  it("startNewChat -> keeps saving-unavailable state for in-memory chats [AC-003-003-004]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
         type: "warning",

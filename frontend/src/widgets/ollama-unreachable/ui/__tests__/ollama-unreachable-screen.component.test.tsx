@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { OllamaUnreachableScreen } from "../ollama-unreachable-screen";
 
 describe("OllamaUnreachableScreen", () => {
-  it("AC-004-002-001: shows message, start command, and Retry", () => {
+  it("message, start command, and Retry -> shows message, start command, and Retry [AC-004-002-001]", () => {
     render(
       <OllamaUnreachableScreen
         startCommand="ollama serve"
@@ -18,7 +18,7 @@ describe("OllamaUnreachableScreen", () => {
     expect(screen.getByRole("button", { name: /Retry connection/i })).toBeInTheDocument();
   });
 
-  it("invokes onRetry when Retry clicked", async () => {
+  it("Retry clicked -> invokes onRetry", async () => {
     const onRetry = vi.fn();
     render(
       <OllamaUnreachableScreen
@@ -32,7 +32,7 @@ describe("OllamaUnreachableScreen", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("disables Retry while isRetrying", () => {
+  it("Retry while isRetrying -> disables Retry while isRetrying", () => {
     render(
       <OllamaUnreachableScreen
         startCommand="ollama serve"
@@ -44,7 +44,7 @@ describe("OllamaUnreachableScreen", () => {
     expect(screen.getByRole("button", { name: /Retry connection/i })).toBeDisabled();
   });
 
-  it("renders optional error detail when provided", () => {
+  it("provided -> renders optional error detail", () => {
     render(
       <OllamaUnreachableScreen
         startCommand="ollama serve"

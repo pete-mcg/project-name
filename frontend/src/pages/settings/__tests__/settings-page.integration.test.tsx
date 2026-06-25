@@ -23,7 +23,7 @@ describe("SettingsPage", () => {
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
   });
 
-  it("initial load empty → empty copy + Add folder button", async () => {
+  it("initial load is empty -> shows empty copy and Add folder button", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [],
       recoveryFailed: false,
@@ -33,7 +33,7 @@ describe("SettingsPage", () => {
     expect(screen.getByRole("button", { name: /add folder/i })).toBeInTheDocument();
   });
 
-  it("AC-001-001-001 / AC-001-001-002: add valid folder → row appears without refetch", async () => {
+  it("valid folder is added -> row appears without refetch [AC-001-001-001, AC-001-001-002]", async () => {
     const listSpy = vi
       .spyOn(api, "listFolders")
       .mockResolvedValueOnce({ folders: [], recoveryFailed: false });
@@ -48,7 +48,7 @@ describe("SettingsPage", () => {
     expect(listSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("AC-001-001-003: invalid submit shows alert, list unchanged", async () => {
+  it("invalid submit -> shows alert, list unchanged [AC-001-001-003]", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [f("a", "/existing")],
       recoveryFailed: false,
@@ -68,7 +68,7 @@ describe("SettingsPage", () => {
     expect(screen.queryByText("/bad")).not.toBeInTheDocument();
   });
 
-  it("AC-004-003-003: recoveryFailed shows distinct status notice", async () => {
+  it("recoveryFailed -> shows distinct status notice [AC-004-003-003]", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [],
       recoveryFailed: true,
@@ -79,7 +79,7 @@ describe("SettingsPage", () => {
     expect(status).toHaveTextContent(/Previous folder settings could not be recovered/i);
   });
 
-  it("renders the indexing section on Settings", async () => {
+  it("the indexing section on Settings -> renders the indexing section on Settings", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [],
       recoveryFailed: false,
@@ -89,7 +89,7 @@ describe("SettingsPage", () => {
     expect(screen.getByRole("button", { name: /re-index/i })).toBeInTheDocument();
   });
 
-  it("AC-001-003-001: status summary displays document count", async () => {
+  it("status summary loads -> displays document count [AC-001-003-001]", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [f("a", "/docs")],
       recoveryFailed: false,
@@ -110,7 +110,7 @@ describe("SettingsPage", () => {
     expect(await screen.findByText(/Queryable documents/i)).toHaveTextContent("1");
   });
 
-  it("clicking Re-index triggers status refresh path", async () => {
+  it("clicking Re-index triggers status -> refresh path", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [],
       recoveryFailed: false,
@@ -144,7 +144,7 @@ describe("SettingsPage", () => {
     expect(api.getCurrentIndexingRun).toHaveBeenCalledTimes(2);
   });
 
-  it("AC-004-001-001: model picker selection persists and reflects selected model", async () => {
+  it("model picker selection changes -> persists and reflects selected model [AC-004-001-001]", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [f("a", "/docs")],
       recoveryFailed: false,
@@ -165,7 +165,7 @@ describe("SettingsPage", () => {
     expect(await screen.findByDisplayValue("llama3:8b")).toBeInTheDocument();
   });
 
-  it("AC-004-001-002: empty available model list renders install instructions", async () => {
+  it("empty available model -> list renders install instructions [AC-004-001-002]", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [f("a", "/docs")],
       recoveryFailed: false,

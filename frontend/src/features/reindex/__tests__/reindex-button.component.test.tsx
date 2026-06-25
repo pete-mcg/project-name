@@ -19,7 +19,7 @@ const status: api.IndexingRunStatus = {
 describe("ReindexButton", () => {
   beforeEach(() => vi.restoreAllMocks());
 
-  it("AC-001-003-002: click starts indexing, disables while submitting, and notifies parent", async () => {
+  it("button is clicked -> starts indexing disables while submitting and notifies parent [AC-001-003-002]", async () => {
     let resolveRun!: (value: api.IndexingRunStatus) => void;
     vi.spyOn(api, "startIndexingRun").mockReturnValueOnce(
       new Promise((resolve) => {
@@ -37,7 +37,7 @@ describe("ReindexButton", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("AC-001-003-003: already-running response shows non-blocking notice", async () => {
+  it("already-running response -> shows non-blocking notice [AC-001-003-003]", async () => {
     vi.spyOn(api, "startIndexingRun").mockRejectedValueOnce(
       new api.IndexingAlreadyRunningError(409, "indexing already running", "run-9"),
     );
@@ -50,7 +50,7 @@ describe("ReindexButton", () => {
     expect(onRunAlreadyRunning).toHaveBeenCalledWith("run-9");
   });
 
-  it("generic API failure renders an error alert and re-enables the button", async () => {
+  it("generic API failure -> renders an error alert and re-enables the button", async () => {
     vi.spyOn(api, "startIndexingRun").mockRejectedValueOnce(new Error("network down"));
     render(<ReindexButton />);
     const button = screen.getByRole("button", { name: /re-index/i });

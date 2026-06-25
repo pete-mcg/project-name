@@ -12,7 +12,7 @@ async function readCount(page: import("@playwright/test").Page, label: string): 
   return match ? Number.parseInt(match[1], 10) : 0;
 }
 
-test("AC-001-001-001 AC-001-003-001 AC-001-003-002 AC-001-004-001 AC-001-004-002 ingestion golden path", async ({
+test("ingestion journey: user indexes configured folders -> sees searchable documents and progress @AC-001-001-001 @AC-001-003-001 @AC-001-003-002 @AC-001-004-001 @AC-001-004-002", async ({
   page,
 }, testInfo) => {
   const fixtureId = `e2e-${Date.now()}-${testInfo.workerIndex}`;

@@ -5,7 +5,7 @@ import { HomePage } from "../ui/home-page";
 import * as api from "@shared/api";
 
 describe("HomePage", () => {
-  it('shows "Backend: ok" when health client resolves ok', async () => {
+  it('health client resolves ok -> shows "Backend: ok"', async () => {
     vi.spyOn(api, "fetchHealth").mockResolvedValueOnce({ status: "ok" });
     render(<HomePage />);
     await waitFor(() => {
@@ -14,7 +14,7 @@ describe("HomePage", () => {
     expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
   });
 
-  it('shows "Backend: unreachable" when health client rejects', async () => {
+  it('health client rejects -> shows "Backend: unreachable"', async () => {
     vi.spyOn(api, "fetchHealth").mockRejectedValueOnce(new Error("boom"));
     render(<HomePage />);
     await waitFor(() => {
@@ -22,7 +22,7 @@ describe("HomePage", () => {
     });
   });
 
-  it("re-runs fetchHealth when Retry clicked, recovers to ok", async () => {
+  it("Retry clicked, recovers to ok -> re-runs fetchHealth", async () => {
     const spy = vi
       .spyOn(api, "fetchHealth")
       .mockRejectedValueOnce(new Error("boom"))

@@ -45,7 +45,7 @@ def _collection_rows(vector_store: ChromaVectorStore, source_path: str):
     return coll.get(where={"source_path": source_path})
 
 
-def test_ingest_one_writes_vectors_queryable_in_collection(ingest_one) -> None:
+def test_ingest_one__default_case__writes_vectors_queryable_in_collection(ingest_one) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
     result = uc(path=path)
@@ -58,7 +58,7 @@ def test_ingest_one_writes_vectors_queryable_in_collection(ingest_one) -> None:
     )
 
 
-def test_re_ingest_same_file_no_duplicates(ingest_one) -> None:
+def test_ingest_one__same_file_reingested__keeps_vectors_deduplicated(ingest_one) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
     first = uc(path=path)
@@ -68,7 +68,7 @@ def test_re_ingest_same_file_no_duplicates(ingest_one) -> None:
     assert len(rows["ids"]) == first.chunks_written
 
 
-def test_modified_file_replaces_vectors(ingest_one, tmp_path) -> None:
+def test_ingest_one__modified_file__replaces_vectors(ingest_one, tmp_path) -> None:
     uc, vs = ingest_one
     work = tmp_path / "doc.txt"
     shutil.copy(FIXTURES / "sample.txt", work)
@@ -81,7 +81,7 @@ def test_modified_file_replaces_vectors(ingest_one, tmp_path) -> None:
     assert all("brand new content" in doc for doc in rows["documents"])
 
 
-def test_unsupported_extension_returns_skip_no_writes(ingest_one) -> None:
+def test_ingest_one__unsupported_extension__returns_skip_no_writes(ingest_one) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "unsupported.png")
     result = uc(path=path)
@@ -91,7 +91,7 @@ def test_unsupported_extension_returns_skip_no_writes(ingest_one) -> None:
     assert coll.count() == 0
 
 
-def test_corrupted_pdf_returns_fail_no_writes(ingest_one) -> None:
+def test_ingest_one__corrupted_pdf__returns_fail_no_writes(ingest_one) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "corrupted.pdf")
     result = uc(path=path)

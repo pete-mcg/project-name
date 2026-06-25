@@ -73,7 +73,7 @@ def _seed_conversations(repo: SqliteConversationRepository) -> None:
     )
 
 
-async def test_ac_003_002_001_get_conversations_lists_titles_and_latest_timestamps_sorted(
+async def test_conversations_api__get_conversations__lists_titles_and_latest_timestamps_sorted__ac_003_002_001(
     tmp_path: Path,
 ) -> None:
     async for client, app in _client(tmp_path):
@@ -95,7 +95,7 @@ async def test_ac_003_002_001_get_conversations_lists_titles_and_latest_timestam
     ]
 
 
-async def test_ac_003_002_002_get_conversation_returns_full_messages_with_citations(
+async def test_conversations_api__get_conversation__returns_full_messages_with_citations__ac_003_002_002(
     tmp_path: Path,
 ) -> None:
     async for client, app in _client(tmp_path):
@@ -117,7 +117,7 @@ async def test_ac_003_002_002_get_conversation_returns_full_messages_with_citati
     ]
 
 
-async def test_ac_003_002_004_unreadable_conversation_returns_error_and_list_still_works(
+async def test_conversations_api__unreadable_conversation__returns_error_and_list_still_works__ac_003_002_004(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_get_conversation
@@ -143,7 +143,7 @@ async def test_ac_003_002_004_unreadable_conversation_returns_error_and_list_sti
     assert [item["id"] for item in listing.json()] == ["c2", "c1"]
 
 
-async def test_get_conversation_missing_returns_404(tmp_path: Path) -> None:
+async def test_conversations_api__get_conversation_missing__returns_404(tmp_path: Path) -> None:
     async for client, _app in _client(tmp_path):
         response = await client.get("/conversations/missing")
 
@@ -151,7 +151,7 @@ async def test_get_conversation_missing_returns_404(tmp_path: Path) -> None:
     assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
-async def test_ac_003_004_001_delete_conversation_removes_it(tmp_path: Path) -> None:
+async def test_conversations_api__delete_conversation__removes_it__ac_003_004_001(tmp_path: Path) -> None:
     async for client, app in _client(tmp_path):
         _seed_conversations(_repo(app))
         response = await client.delete("/conversations/c1")
@@ -169,7 +169,7 @@ async def test_ac_003_004_001_delete_conversation_removes_it(tmp_path: Path) -> 
     assert citations == 0
 
 
-async def test_delete_conversation_missing_returns_404(tmp_path: Path) -> None:
+async def test_conversations_api__delete_conversation_missing__returns_404(tmp_path: Path) -> None:
     async for client, _app in _client(tmp_path):
         response = await client.delete("/conversations/missing")
 
@@ -177,7 +177,7 @@ async def test_delete_conversation_missing_returns_404(tmp_path: Path) -> None:
     assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
-async def test_ac_003_004_003_delete_failure_returns_error_and_row_remains(
+async def test_conversations_api__delete_failure__returns_error_and_row_remains__ac_003_004_003(
     tmp_path: Path,
 ) -> None:
     from local_rag.api.deps import get_delete_conversation

@@ -83,7 +83,7 @@ def _run(run_id: str, status: RunStatus = RunStatus.RUNNING) -> IndexingRun:
     )
 
 
-def test_start_if_idle_runs_when_no_run_active() -> None:
+def test_indexing_scheduler__no_run_active__starts_run_when_idle() -> None:
     repo = FakeRunRepo()
     calls: list[str | None] = []
 
@@ -111,7 +111,7 @@ def test_start_if_idle_runs_when_no_run_active() -> None:
     assert scheduler.is_running() is False
 
 
-def test_start_if_idle_returns_already_running_when_in_progress() -> None:
+def test_indexing_scheduler__start_if_idle__returns_already_running_when_in_progress() -> None:
     repo = FakeRunRepo()
     started = threading.Event()
     release = threading.Event()
@@ -146,7 +146,7 @@ def test_start_if_idle_returns_already_running_when_in_progress() -> None:
     assert scheduler.is_running() is False
 
 
-def test_current_run_status_returns_active_run() -> None:
+def test_indexing_scheduler__current_run_status__returns_active_run() -> None:
     repo = FakeRunRepo()
     started = threading.Event()
     release = threading.Event()
@@ -175,7 +175,7 @@ def test_current_run_status_returns_active_run() -> None:
     executor.join()
 
 
-def test_current_run_status_falls_back_to_latest_when_idle() -> None:
+def test_indexing_scheduler__current_run_status__falls_back_to_latest_when_idle() -> None:
     repo = FakeRunRepo()
     repo.latest_run = _run("latest", RunStatus.SUCCEEDED)
 
@@ -192,7 +192,7 @@ def test_current_run_status_falls_back_to_latest_when_idle() -> None:
     assert scheduler.current_run_status() == repo.latest_run
 
 
-def test_completion_clears_current_even_on_error() -> None:
+def test_indexing_scheduler__completion__clears_current_even_on_error() -> None:
     repo = FakeRunRepo()
     calls = 0
 

@@ -53,28 +53,28 @@ describe("conversations client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("lists conversations", async () => {
+  it("conversations -> lists conversations", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, [summary]));
 
     await expect(listConversations()).resolves.toEqual([summary]);
     expect(fetchMock).toHaveBeenCalledWith("/api/conversations");
   });
 
-  it("gets conversation detail with citations", async () => {
+  it("conversation detail with citations -> gets conversation detail with citations", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, detail));
 
     await expect(getConversation("c1")).resolves.toEqual(detail);
     expect(fetchMock).toHaveBeenCalledWith("/api/conversations/c1");
   });
 
-  it("deletes conversation", async () => {
+  it("conversation -> deletes conversation", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 
     await expect(deleteConversation("c1")).resolves.toBeUndefined();
     expect(fetchMock).toHaveBeenCalledWith("/api/conversations/c1", { method: "DELETE" });
   });
 
-  it("propagates structured errors", async () => {
+  it("structured errors -> propagates structured errors", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(500, {
         detail: {

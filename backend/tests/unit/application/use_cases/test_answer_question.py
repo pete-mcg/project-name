@@ -127,7 +127,7 @@ def _use_case(
     )
 
 
-def test_ac_002_001_001_relevant_result_returns_grounded_answer_and_citations() -> None:
+def test_answer_question__relevant_result__returns_grounded_answer_and_citations__ac_002_001_001() -> None:
     uc, embedder, vector_store, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1"]],
@@ -162,7 +162,7 @@ def test_ac_002_001_001_relevant_result_returns_grounded_answer_and_citations() 
     assert result.citations[0].ordinal == 4
 
 
-def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citations() -> (
+def test_answer_question__no_result_above_threshold__returns_refusal_without_citations__ac_002_001_002() -> (
     None
 ):
     uc, _, _, chat_model = _use_case(
@@ -183,7 +183,7 @@ def test_ac_002_001_002_no_result_above_threshold_returns_refusal_without_citati
     assert chat_model.prompts == []
 
 
-def test_ac_002_003_003_same_source_distinct_snippets_remain_distinct_citations() -> (
+def test_answer_question__same_source_distinct_snippets__keeps_distinct_citations__ac_002_003_003() -> (
     None
 ):
     uc, _, _, chat_model = _use_case(
@@ -214,7 +214,7 @@ def test_ac_002_003_003_same_source_distinct_snippets_remain_distinct_citations(
     assert "Citation 2" in chat_model.prompts[0]
 
 
-def test_cancellation_event_reaches_chat_model_stream() -> None:
+def test_answer_question__cancellation_event_set__reaches_chat_model_stream() -> None:
     uc, _, _, chat_model = _use_case(
         QueryResult(
             ids=[["chunk-1"]],
@@ -243,7 +243,7 @@ def _single_row_result(document: str = "Alpha is first.") -> QueryResult:
     )
 
 
-def test_ac_002_004_002_long_history_oldest_turns_dropped_to_fit_budget() -> None:
+def test_answer_question__long_history_exceeds_budget__drops_oldest_turns__ac_002_004_002() -> None:
     uc, _, _, chat_model = _use_case(
         _single_row_result(),
         input_budget_tokens=100,
@@ -262,7 +262,7 @@ def test_ac_002_004_002_long_history_oldest_turns_dropped_to_fit_budget() -> Non
     assert "OLDEST-" not in prompt
 
 
-def test_question_alone_exceeding_budget_raises_question_too_large() -> None:
+def test_answer_question__question_alone_exceeding_budget__raises_question_too_large() -> None:
     uc, _, _, _ = _use_case(
         _single_row_result(),
         input_budget_tokens=20,
@@ -275,7 +275,7 @@ def test_question_alone_exceeding_budget_raises_question_too_large() -> None:
     raise AssertionError("expected QuestionTooLargeError")
 
 
-def test_ac_002_004_001_followup_prompt_includes_prior_topic() -> None:
+def test_answer_question__followup_question_asked__includes_prior_topic_in_prompt__ac_002_004_001() -> None:
     uc, _, _, chat_model = _use_case(_single_row_result())
     history = [
         ChatMessage(role="user", content="Tell me about alpha"),

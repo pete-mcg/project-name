@@ -12,7 +12,7 @@ async function readCount(page: import("@playwright/test").Page, label: string): 
   return match ? Number.parseInt(match[1], 10) : 0;
 }
 
-test("AC-002-001-001 AC-002-002-001 AC-002-003-001 chat golden path", async ({
+test("chat journey: user asks a grounded question -> receives streamed answer with citations @AC-002-001-001 @AC-002-002-001 @AC-002-003-001", async ({
   page,
 }, testInfo) => {
   const fixtureId = `e2e-chat-${Date.now()}-${testInfo.workerIndex}`;

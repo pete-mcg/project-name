@@ -25,7 +25,7 @@ describe("folders client", () => {
   });
 
   describe("listFolders", () => {
-    it("parses well-formed response", async () => {
+    it("well-formed response -> parses well-formed response", async () => {
       fetchMock.mockResolvedValueOnce(
         jsonResponse(200, { folders: [folder], recoveryFailed: false }),
       );
@@ -36,14 +36,14 @@ describe("folders client", () => {
       expect(fetchMock).toHaveBeenCalledWith("/api/folders");
     });
 
-    it("rejects malformed payload missing recoveryFailed", async () => {
+    it("malformed payload missing recoveryFailed -> rejects malformed payload missing recoveryFailed", async () => {
       fetchMock.mockResolvedValueOnce(jsonResponse(200, { folders: [folder] }));
       await expect(listFolders()).rejects.toBeDefined();
     });
   });
 
   describe("addFolder", () => {
-    it("POSTs JSON body and returns parsed folder on 201", async () => {
+    it("JSON body and returns parsed folder on 201 -> posts JSON body and returns parsed folder on 201", async () => {
       fetchMock.mockResolvedValueOnce(jsonResponse(201, folder));
       const out = await addFolder({ path: "/abs/path" });
       expect(out).toEqual(folder);
@@ -54,7 +54,7 @@ describe("folders client", () => {
       });
     });
 
-    it("throws FolderApiError on 400 carrying detail", async () => {
+    it("FolderApiError on 400 carrying detail -> throws FolderApiError on 400 carrying detail", async () => {
       fetchMock.mockResolvedValueOnce(
         jsonResponse(400, { detail: "Folder cannot be used: not a directory" }),
       );
@@ -65,7 +65,7 @@ describe("folders client", () => {
       });
     });
 
-    it("throws FolderApiError on 409", async () => {
+    it("FolderApiError on 409 -> throws FolderApiError on 409", async () => {
       fetchMock.mockResolvedValueOnce(jsonResponse(409, { detail: "Folder already exists" }));
       const err = await addFolder({ path: "/dup" }).catch((e) => e);
       expect(err).toBeInstanceOf(FolderApiError);
@@ -75,13 +75,13 @@ describe("folders client", () => {
   });
 
   describe("removeFolder", () => {
-    it("resolves on 204", async () => {
+    it("on 204 -> resolves on 204", async () => {
       fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
       await expect(removeFolder("f1")).resolves.toBeUndefined();
       expect(fetchMock).toHaveBeenCalledWith("/api/folders/f1", { method: "DELETE" });
     });
 
-    it("throws FolderApiError on 404 with body detail", async () => {
+    it("FolderApiError on 404 with body detail -> throws FolderApiError on 404 with body detail", async () => {
       fetchMock.mockResolvedValueOnce(jsonResponse(404, { detail: "Folder not found" }));
       const err = await removeFolder("missing").catch((e) => e);
       expect(err).toBeInstanceOf(FolderApiError);

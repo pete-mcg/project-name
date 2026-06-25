@@ -15,7 +15,7 @@ def _make_probe(handler) -> OllamaRuntimeStatusProbe:
     )
 
 
-def test_reachable_returns_models_list_and_no_error() -> None:
+def test_ollama_runtime_status_probe__reachable__returns_models_list_and_no_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "GET"
         assert request.url.path == "/api/tags"
@@ -33,7 +33,7 @@ def test_reachable_returns_models_list_and_no_error() -> None:
     assert status.start_command == "ollama serve"
 
 
-def test_non_200_returns_unreachable_with_status_in_detail() -> None:
+def test_ollama_runtime_status_probe__non_200__returns_unreachable_with_status_in_detail() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text="boom")
 
@@ -44,7 +44,7 @@ def test_non_200_returns_unreachable_with_status_in_detail() -> None:
     assert "500" in status.error_detail
 
 
-def test_connect_error_returns_unreachable_with_detail() -> None:
+def test_ollama_runtime_status_probe__connect_error__returns_unreachable_with_detail() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused")
 
@@ -58,7 +58,7 @@ def test_connect_error_returns_unreachable_with_detail() -> None:
     )
 
 
-def test_malformed_json_returns_unreachable_with_parse_detail() -> None:
+def test_ollama_runtime_status_probe__malformed_json__returns_unreachable_with_parse_detail() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text="not-json")
 
@@ -70,7 +70,7 @@ def test_malformed_json_returns_unreachable_with_parse_detail() -> None:
     )
 
 
-def test_missing_models_key_returns_unreachable_with_parse_detail() -> None:
+def test_ollama_runtime_status_probe__missing_models_key__returns_unreachable_with_parse_detail() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"unexpected": True})
 
@@ -83,7 +83,7 @@ def test_missing_models_key_returns_unreachable_with_parse_detail() -> None:
     )
 
 
-def test_each_call_hits_transport_no_internal_cache() -> None:
+def test_ollama_runtime_status_probe__called_repeatedly__hits_transport_without_internal_cache() -> None:
     calls = {"n": 0}
 
     def handler(request: httpx.Request) -> httpx.Response:

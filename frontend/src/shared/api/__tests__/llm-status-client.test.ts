@@ -18,7 +18,7 @@ describe("llmStatus client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("parses reachable status", async () => {
+  it("reachable status -> parses reachable status", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, {
         reachable: true,
@@ -35,7 +35,7 @@ describe("llmStatus client", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/llm/status");
   });
 
-  it("parses unreachable status with startCommand and error", async () => {
+  it("unreachable status with startCommand and error -> parses unreachable status with startCommand and error", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, {
         reachable: false,
@@ -51,7 +51,7 @@ describe("llmStatus client", () => {
     expect(out.error).toBe("connect error: Name or service not known");
   });
 
-  it("throws LlmStatusApiError on non-200", async () => {
+  it("LlmStatusApiError on non-200 -> throws LlmStatusApiError on non-200", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(500, { detail: "boom" }));
     const err = await fetchLlmStatus().catch((e) => e);
     expect(err).toBeInstanceOf(LlmStatusApiError);

@@ -40,7 +40,7 @@ def _reachable_probe(models: tuple[str, ...] = ("phi3:mini",)) -> StubProbe:
     )
 
 
-async def test_ac_004_001_001_get_returns_default_when_nothing_persisted(
+async def test_settings_api__get__returns_default_when_nothing_persisted__ac_004_001_001(
     tmp_path: Path,
 ) -> None:
     async for client, app in _client(tmp_path, _reachable_probe()):
@@ -51,7 +51,7 @@ async def test_ac_004_001_001_get_returns_default_when_nothing_persisted(
     assert response.json() == {"name": default}
 
 
-async def test_ac_004_001_001_put_then_get_returns_new_value(tmp_path: Path) -> None:
+async def test_settings_api__put_then_get__returns_new_value__ac_004_001_001(tmp_path: Path) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         put = await client.put("/settings/chat-model", json={"name": "llama3:8b"})
         get = await client.get("/settings/chat-model")
@@ -61,7 +61,7 @@ async def test_ac_004_001_001_put_then_get_returns_new_value(tmp_path: Path) -> 
     assert get.json() == {"name": "llama3:8b"}
 
 
-async def test_ac_004_001_001_persistence_survives_restart(tmp_path: Path) -> None:
+async def test_settings_api__persistence__survives_restart__ac_004_001_001(tmp_path: Path) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         await client.put("/settings/chat-model", json={"name": "llama3:8b"})
 
@@ -71,7 +71,7 @@ async def test_ac_004_001_001_persistence_survives_restart(tmp_path: Path) -> No
     assert get.json() == {"name": "llama3:8b"}
 
 
-async def test_ac_004_001_002_available_returns_empty_models_list(
+async def test_settings_api__available__returns_empty_models_list__ac_004_001_002(
     tmp_path: Path,
 ) -> None:
     probe = _reachable_probe(models=())
@@ -86,7 +86,7 @@ async def test_ac_004_001_002_available_returns_empty_models_list(
     }
 
 
-async def test_ac_004_001_002_available_returns_unreachable_with_empty_models(
+async def test_settings_api__available__returns_unreachable_with_empty_models__ac_004_001_002(
     tmp_path: Path,
 ) -> None:
     probe = StubProbe(
@@ -104,7 +104,7 @@ async def test_ac_004_001_002_available_returns_unreachable_with_empty_models(
     }
 
 
-async def test_put_empty_name_returns_400_invalid_model_name(tmp_path: Path) -> None:
+async def test_settings_api__put_empty_name__returns_400_invalid_model_name(tmp_path: Path) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         response = await client.put("/settings/chat-model", json={"name": ""})
 
@@ -112,7 +112,7 @@ async def test_put_empty_name_returns_400_invalid_model_name(tmp_path: Path) -> 
     assert response.json()["detail"]["code"] == "invalid_model_name"
 
 
-async def test_put_whitespace_name_returns_400_invalid_model_name(
+async def test_settings_api__put_whitespace_name__returns_400_invalid_model_name(
     tmp_path: Path,
 ) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):

@@ -11,7 +11,7 @@ def _client(handler) -> httpx.Client:
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_empty_texts_returns_empty_no_http() -> None:
+def test_ollama_embedder__empty_texts__returns_empty_no_http() -> None:
     def handler(request: httpx.Request) -> httpx.Response:  # pragma: no cover
         raise AssertionError("should not be called")
 
@@ -19,7 +19,7 @@ def test_empty_texts_returns_empty_no_http() -> None:
     assert embedder.embed(texts=[]) == []
 
 
-def test_embed_posts_to_api_embed_with_model_and_input() -> None:
+def test_ollama_embedder__embed_called__posts_to_api_embed_with_model_and_input() -> None:
     seen: dict[str, object] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -36,7 +36,7 @@ def test_embed_posts_to_api_embed_with_model_and_input() -> None:
     assert seen["body"] == {"model": "all-minilm:22m", "input": ["a", "b"]}
 
 
-def test_embed_raises_embedder_error_on_http_error() -> None:
+def test_ollama_embedder__embed__raises_embedder_error_on_http_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("boom")
 
@@ -46,7 +46,7 @@ def test_embed_raises_embedder_error_on_http_error() -> None:
     assert "http_error" in exc.value.reason
 
 
-def test_embed_raises_embedder_error_on_non_200() -> None:
+def test_ollama_embedder__embed__raises_embedder_error_on_non_200() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text="server died")
 
@@ -56,7 +56,7 @@ def test_embed_raises_embedder_error_on_non_200() -> None:
     assert "status_500" in exc.value.reason
 
 
-def test_embed_raises_embedder_error_on_length_mismatch() -> None:
+def test_ollama_embedder__embed__raises_embedder_error_on_length_mismatch() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"embeddings": [[0.1]]})
 

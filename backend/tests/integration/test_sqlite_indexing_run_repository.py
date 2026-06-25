@@ -28,11 +28,11 @@ def _run(run_id: str, started_at: datetime) -> IndexingRun:
     )
 
 
-def test_latest_returns_none_when_empty(tmp_path: Path) -> None:
+def test_sqlite_indexing_run_repository__latest__returns_none_when_empty(tmp_path: Path) -> None:
     assert _repo(tmp_path).latest() is None
 
 
-def test_latest_returns_newest_run_by_started_at(tmp_path: Path) -> None:
+def test_sqlite_indexing_run_repository__latest__returns_newest_run_by_started_at(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     base = datetime(2026, 5, 15, tzinfo=UTC)
     old = _run("old", base)

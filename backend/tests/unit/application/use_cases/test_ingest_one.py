@@ -133,7 +133,7 @@ def _make(
     return uc, vs, emb
 
 
-def test_unsupported_extension_returns_skip() -> None:
+def test_ingest_one__unsupported_extension__returns_skip() -> None:
     uc, vs, _ = _make()
     result = uc(path="/x/file.png")
     assert result == IngestResult(
@@ -145,7 +145,7 @@ def test_unsupported_extension_returns_skip() -> None:
     assert vs.calls == []
 
 
-def test_loader_error_returns_fail_with_parse_error_reason() -> None:
+def test_ingest_one__loader_error__returns_fail_with_parse_error_reason() -> None:
     uc, vs, _ = _make(loaders={".txt": RaisingLoader()})
     result = uc(path="/x/file.txt")
     assert result.status == IngestStatus.FAIL
@@ -153,7 +153,7 @@ def test_loader_error_returns_fail_with_parse_error_reason() -> None:
     assert vs.calls == []
 
 
-def test_embedder_error_returns_fail_with_embed_error_reason() -> None:
+def test_ingest_one__embedder_error__returns_fail_with_embed_error_reason() -> None:
     uc, vs, _ = _make(embedder=FakeEmbedder(raise_err=True))
     result = uc(path="/x/file.txt")
     assert result.status == IngestStatus.FAIL
@@ -162,7 +162,7 @@ def test_embedder_error_returns_fail_with_embed_error_reason() -> None:
     assert vs.calls == []
 
 
-def test_empty_document_returns_success_zero_chunks_no_upsert() -> None:
+def test_ingest_one__empty_document__returns_success_zero_chunks_no_upsert() -> None:
     uc, vs, emb = _make(chunker=FakeChunker(chunks=[]))
     result = uc(path="/x/file.txt")
     assert result.status == IngestStatus.SUCCESS
@@ -171,7 +171,7 @@ def test_empty_document_returns_success_zero_chunks_no_upsert() -> None:
     assert vs.calls == []
 
 
-def test_happy_path_calls_delete_then_upsert_with_chunk_metadata() -> None:
+def test_ingest_one__happy_path__calls_delete_then_upsert_with_chunk_metadata() -> None:
     chunks = [
         Chunk(id="a", source_path="/x/file.txt", ordinal=0, text="t0"),
         Chunk(id="b", source_path="/x/file.txt", ordinal=1, text="t1"),

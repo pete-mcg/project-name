@@ -11,7 +11,7 @@ from local_rag.domain.indexing_run import (
 )
 
 
-def test_indexing_run_enum_values_match_sql_constraints() -> None:
+def test_indexing_run__enum_values__match_sql_constraints() -> None:
     assert {status.value for status in RunStatus} == {"running", "succeeded", "failed"}
     assert {outcome.value for outcome in ItemOutcome} == {
         "indexed",
@@ -21,7 +21,7 @@ def test_indexing_run_enum_values_match_sql_constraints() -> None:
     }
 
 
-def test_indexing_run_item_is_frozen() -> None:
+def test_indexing_run__item__is_frozen() -> None:
     item = IndexingRunItem(
         run_id="run-1", path="/tmp/doc.txt", outcome=ItemOutcome.INDEXED
     )
@@ -31,7 +31,7 @@ def test_indexing_run_item_is_frozen() -> None:
         setattr(item, field_name, "/tmp/other.txt")
 
 
-def test_indexing_run_roundtrip() -> None:
+def test_indexing_run__default_case__roundtrip() -> None:
     started = datetime(2026, 5, 15, tzinfo=UTC)
     run = IndexingRun(
         id="run-1",

@@ -10,13 +10,13 @@ def _doc(text: str, path: str = "/abs/sample.txt") -> LoadedDocument:
     return LoadedDocument(source_path=path, text=text)
 
 
-def test_empty_text_returns_empty_list() -> None:
+def test_recursive_chunker__empty_text__returns_empty_list() -> None:
     chunker = RecursiveCharacterChunker()
     assert chunker.chunk(document=_doc("")) == []
     assert chunker.chunk(document=_doc("   \n\t")) == []
 
 
-def test_short_text_single_chunk() -> None:
+def test_recursive_chunker__short_text__returns_single_chunk() -> None:
     chunker = RecursiveCharacterChunker(chunk_size=800, chunk_overlap=100)
     chunks = chunker.chunk(document=_doc("hello world"))
     assert len(chunks) == 1
@@ -25,7 +25,7 @@ def test_short_text_single_chunk() -> None:
     assert chunks[0].source_path == "/abs/sample.txt"
 
 
-def test_long_text_multiple_chunks_with_overlap() -> None:
+def test_recursive_chunker__long_text__returns_multiple_chunks_with_overlap() -> None:
     chunker = RecursiveCharacterChunker(chunk_size=50, chunk_overlap=10)
     text = "abcdefghij" * 20  # 200 chars, no separators → falls through to char split
     chunks = chunker.chunk(document=_doc(text))
@@ -35,7 +35,7 @@ def test_long_text_multiple_chunks_with_overlap() -> None:
         assert prev.text[-10:] == nxt.text[:10]
 
 
-def test_chunk_id_stable_for_same_content() -> None:
+def test_recursive_chunker__same_content__keeps_stable_chunk_id() -> None:
     a = RecursiveCharacterChunker()
     b = RecursiveCharacterChunker()
     doc = _doc("stable content here")
@@ -45,21 +45,21 @@ def test_chunk_id_stable_for_same_content() -> None:
     assert len(ids_a) > 0
 
 
-def test_chunk_id_changes_when_text_changes() -> None:
+def test_recursive_chunker__chunk_id__changes_when_text_changes() -> None:
     chunker = RecursiveCharacterChunker()
     a = chunker.chunk(document=_doc("text one"))
     b = chunker.chunk(document=_doc("text two"))
     assert a[0].id != b[0].id
 
 
-def test_chunk_id_normalises_whitespace() -> None:
+def test_recursive_chunker__chunk_id__normalises_whitespace() -> None:
     chunker = RecursiveCharacterChunker()
     a = chunker.chunk(document=_doc("hello   world"))
     b = chunker.chunk(document=_doc("hello world"))
     assert a[0].id == b[0].id
 
 
-def test_chunk_ordinals_are_sequential() -> None:
+def test_recursive_chunker__chunk_ordinals__are_sequential() -> None:
     chunker = RecursiveCharacterChunker(chunk_size=30, chunk_overlap=5)
     text = "abcdefghij" * 10
     chunks = chunker.chunk(document=_doc(text))

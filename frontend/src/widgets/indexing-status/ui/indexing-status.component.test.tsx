@@ -32,14 +32,14 @@ describe("IndexingStatus", () => {
     vi.restoreAllMocks();
   });
 
-  it("AC-001-004-001: running state shows processed / total and progress value", async () => {
+  it("running state -> shows processed / total and progress value [AC-001-004-001]", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(run({ processed: 2, total: 5 }));
     render(<IndexingStatus />);
     expect(await screen.findByText("2 / 5")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
   });
 
-  it("AC-001-004-002: succeeded state shows indexed, skipped, and document count", async () => {
+  it("succeeded state -> shows indexed, skipped, and document count [AC-001-004-002]", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
       run({ status: "succeeded", processed: 4, total: 5, skipped: 1 }),
     );
@@ -50,7 +50,7 @@ describe("IndexingStatus", () => {
     expect(screen.getByText(/Queryable documents/i)).toHaveTextContent("4");
   });
 
-  it("AC-001-004-003: zero-file success renders distinct empty state without error", async () => {
+  it("zero-file success -> renders distinct empty state without error [AC-001-004-003]", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
       run({ status: "succeeded", processed: 0, total: 0, skipped: 0 }),
     );
@@ -60,7 +60,7 @@ describe("IndexingStatus", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("AC-001-004-004: failed state renders destructive error with retry guidance", async () => {
+  it("failed state -> renders destructive error with retry guidance [AC-001-004-004]", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
       run({ status: "failed", errorReason: "disk full" }),
     );
@@ -70,7 +70,7 @@ describe("IndexingStatus", () => {
     expect(alert).toHaveTextContent(/Partial progress was discarded/i);
   });
 
-  it("running state polls at the documented interval", async () => {
+  it("running state -> polls at documented interval", async () => {
     vi.useFakeTimers();
     vi.mocked(api.getCurrentIndexingRun)
       .mockResolvedValueOnce(run({ processed: 1, total: 2 }))
@@ -85,7 +85,7 @@ describe("IndexingStatus", () => {
     expect(api.getCurrentIndexingRun).toHaveBeenCalledTimes(2);
   });
 
-  it("terminal state stops polling", async () => {
+  it("terminal state -> stops polling", async () => {
     vi.useFakeTimers();
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
       run({ status: "succeeded", processed: 1, total: 1 }),

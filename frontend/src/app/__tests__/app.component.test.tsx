@@ -16,14 +16,14 @@ describe("App", () => {
     vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
   });
 
-  it("default route renders Chat", async () => {
+  it("route renders Chat -> default route renders Chat", async () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: /chat/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
     expect(await screen.findByText(/no saved conversations/i)).toBeInTheDocument();
   });
 
-  it("/settings route renders Settings", async () => {
+  it("/settings route -> renders Settings", async () => {
     window.history.pushState(null, "", "/settings");
     render(<App />);
     expect(await screen.findByRole("heading", { name: /settings/i })).toBeInTheDocument();

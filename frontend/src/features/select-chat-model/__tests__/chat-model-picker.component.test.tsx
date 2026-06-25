@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ChatModelPicker, type ChatModelState } from "../ui/chat-model-picker";
 
 describe("ChatModelPicker", () => {
-  it("AC-004-001-001: renders options and selects another model", async () => {
+  it("options and selects another model -> renders options and selects another model [AC-004-001-001]", async () => {
     const state: ChatModelState = {
       status: "ready",
       available: ["phi3:mini", "llama3:8b"],
@@ -21,7 +21,7 @@ describe("ChatModelPicker", () => {
     expect(onSelect).toHaveBeenCalledWith("llama3:8b");
   });
 
-  it("AC-004-001-002: no-models renders install instructions and ollama serve command", () => {
+  it("no-models -> renders install instructions and ollama serve command [AC-004-001-002]", () => {
     render(
       <ChatModelPicker
         state={{ status: "no-models", startCommand: "ollama serve" }}
@@ -36,7 +36,7 @@ describe("ChatModelPicker", () => {
     expect(screen.getByRole("button", { name: /refresh/i })).toBeInTheDocument();
   });
 
-  it("unreachable renders same instructions block", () => {
+  it("unreachable -> renders same instructions block", () => {
     render(
       <ChatModelPicker
         state={{ status: "unreachable", startCommand: "ollama serve" }}
@@ -50,7 +50,7 @@ describe("ChatModelPicker", () => {
     expect(screen.getByText(/ollama pull phi3:mini/i)).toBeInTheDocument();
   });
 
-  it("renders selection error in alert", () => {
+  it("selection error in alert -> renders selection error in alert", () => {
     render(
       <ChatModelPicker
         state={{

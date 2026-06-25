@@ -112,7 +112,7 @@ def _add_folder(folder_repo: SqliteFolderRepository, path: Path) -> None:
     )
 
 
-def test_ac_001_004_004_failed_run_leaves_no_queryable_vectors_from_that_run(
+def test_run_indexing__failed_run__leaves_no_queryable_vectors_from_that_run__ac_001_004_004(
     stack, tmp_path: Path
 ) -> None:
     _, vector_store, folder_repo, run_repo = stack
@@ -149,7 +149,7 @@ def test_ac_001_004_004_failed_run_leaves_no_queryable_vectors_from_that_run(
     assert len(collection.get(where={"run_id": "run-1"})["ids"]) == 2
 
 
-def test_full_happy_path_persists_run_and_items(stack, tmp_path: Path) -> None:
+def test_run_indexing__full_happy_path__persists_run_and_items(stack, tmp_path: Path) -> None:
     db_path, vector_store, folder_repo, run_repo = stack
     docs = tmp_path / "fixture_docs"
     docs.mkdir()

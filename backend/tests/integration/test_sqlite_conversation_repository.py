@@ -21,7 +21,7 @@ def _repo(tmp_path: Path) -> tuple[SqliteConversationRepository, Path]:
     return SqliteConversationRepository(connect=lambda: connect(db_path)), db_path
 
 
-def test_round_trip_persists_user_assistant_citations(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__default_case__round_trip_persists_user_assistant_citations(tmp_path: Path) -> None:
     repo, db_path = _repo(tmp_path)
     base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
 
@@ -86,7 +86,7 @@ def test_round_trip_persists_user_assistant_citations(tmp_path: Path) -> None:
     ]
 
 
-def test_ordinal_isolated_per_conversation(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__multiple_conversations__keeps_ordinals_isolated(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
 
@@ -116,7 +116,7 @@ def test_ordinal_isolated_per_conversation(tmp_path: Path) -> None:
     ]
 
 
-def test_append_to_missing_conversation_raises(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__append_to_missing_conversation__raises(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, tzinfo=UTC)
 
@@ -127,7 +127,7 @@ def test_append_to_missing_conversation_raises(tmp_path: Path) -> None:
         )
 
 
-def test_create_conversation_duplicate_raises(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__create_conversation_duplicate__raises(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, tzinfo=UTC)
     repo.create_conversation(conversation_id="c1", now=t)
@@ -135,7 +135,7 @@ def test_create_conversation_duplicate_raises(tmp_path: Path) -> None:
         repo.create_conversation(conversation_id="c1", now=t)
 
 
-def test_sqlite_error_wrapped_as_repository_error(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__sqlite_error__wrapped_as_repository_error(tmp_path: Path) -> None:
     db_path = tmp_path / "data" / "app.db"
     run_migrations(db_path)
 
@@ -149,7 +149,7 @@ def test_sqlite_error_wrapped_as_repository_error(tmp_path: Path) -> None:
         )
 
 
-def test_ac_003_002_001_list_conversations_returns_first_user_question_title_and_latest_timestamp(
+def test_sqlite_conversation_repository__list_conversations__returns_first_user_question_title_and_latest_timestamp__ac_003_002_001(
     tmp_path: Path,
 ) -> None:
     repo, _ = _repo(tmp_path)
@@ -196,7 +196,7 @@ def test_ac_003_002_001_list_conversations_returns_first_user_question_title_and
     assert summaries[2].title == "Old question with spaces?"
 
 
-def test_ac_003_002_002_get_conversation_returns_messages_and_citations_in_order(
+def test_sqlite_conversation_repository__get_conversation__returns_messages_and_citations_in_order__ac_003_002_002(
     tmp_path: Path,
 ) -> None:
     repo, _ = _repo(tmp_path)
@@ -251,13 +251,13 @@ def test_ac_003_002_002_get_conversation_returns_messages_and_citations_in_order
     ]
 
 
-def test_get_conversation_missing_returns_none(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__get_conversation_missing__returns_none(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
 
     assert repo.get_conversation(conversation_id="missing") is None
 
 
-def test_ac_003_004_001_delete_conversation_removes_parent_messages_and_citations(
+def test_sqlite_conversation_repository__delete_conversation__removes_parent_messages_and_citations__ac_003_004_001(
     tmp_path: Path,
 ) -> None:
     repo, db_path = _repo(tmp_path)
@@ -310,7 +310,7 @@ def test_ac_003_004_001_delete_conversation_removes_parent_messages_and_citation
     assert citations == []
 
 
-def test_delete_conversation_missing_returns_false(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__delete_conversation_missing__returns_false(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
 
     assert repo.delete_conversation(conversation_id="missing") is False

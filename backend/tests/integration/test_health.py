@@ -5,7 +5,7 @@ from local_rag.main import app
 
 
 @pytest.mark.asyncio
-async def test_health_returns_ok():
+async def test_health_api__default_case__returns_ok():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get("/health")
@@ -14,7 +14,7 @@ async def test_health_returns_ok():
 
 
 @pytest.mark.asyncio
-async def test_prefixed_health_returns_ok():
+async def test_health_api__prefixed_health__returns_ok():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get("/api/health")

@@ -18,7 +18,7 @@ const conversations: ConversationSummary[] = [
 ];
 
 describe("HistorySidebar", () => {
-  it("AC-003-002-001: renders conversation titles and latest timestamps", () => {
+  it("conversation titles and latest timestamps -> renders conversation titles and latest timestamps [AC-003-002-001]", () => {
     render(
       <HistorySidebar
         conversations={conversations}
@@ -33,7 +33,7 @@ describe("HistorySidebar", () => {
     expect(screen.getAllByText(/2026/)).toHaveLength(2);
   });
 
-  it("AC-003-002-003: renders empty state", () => {
+  it("empty state -> renders empty state [AC-003-002-003]", () => {
     render(
       <HistorySidebar
         conversations={[]}
@@ -46,7 +46,7 @@ describe("HistorySidebar", () => {
     expect(screen.getByText("No saved conversations - start a new chat")).toBeInTheDocument();
   });
 
-  it("AC-003-002-004: row error renders and other rows remain clickable", async () => {
+  it("row error -> renders and other rows remain clickable [AC-003-002-004]", async () => {
     const onOpenConversation = vi.fn();
     render(
       <HistorySidebar
@@ -66,7 +66,7 @@ describe("HistorySidebar", () => {
     expect(onOpenConversation).toHaveBeenCalledWith("conv-2");
   });
 
-  it("AC-003-004-002: canceling delete keeps row and does not call delete callback", async () => {
+  it("canceling -> delete keeps row and does not call delete callback [AC-003-004-002]", async () => {
     const onDeleteConversation = vi.fn();
     render(
       <HistorySidebar
@@ -88,7 +88,7 @@ describe("HistorySidebar", () => {
     expect(onDeleteConversation).not.toHaveBeenCalled();
   });
 
-  it("AC-003-004-001: confirming delete calls delete callback with conversation id", async () => {
+  it("confirming -> delete calls delete callback with conversation id [AC-003-004-001]", async () => {
     const onDeleteConversation = vi.fn();
     render(
       <HistorySidebar

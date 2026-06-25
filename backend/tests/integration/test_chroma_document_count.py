@@ -3,7 +3,7 @@ from pathlib import Path
 from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
 
 
-def test_count_distinct_source_paths_returns_zero_for_empty_collection(
+def test_chroma_document_count__count_distinct_source_paths__returns_zero_for_empty_collection(
     tmp_path: Path,
 ) -> None:
     store = ChromaVectorStore(tmp_path / "chroma")
@@ -12,7 +12,7 @@ def test_count_distinct_source_paths_returns_zero_for_empty_collection(
     assert store.count_distinct_source_paths(collection) == 0
 
 
-def test_count_distinct_source_paths_deduplicates_chunk_metadata(
+def test_chroma_document_count__count_distinct_source_paths__deduplicates_chunk_metadata(
     tmp_path: Path,
 ) -> None:
     store = ChromaVectorStore(tmp_path / "chroma")

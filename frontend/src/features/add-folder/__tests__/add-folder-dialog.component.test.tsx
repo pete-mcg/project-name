@@ -15,7 +15,7 @@ describe("AddFolderDialog", () => {
     vi.restoreAllMocks();
   });
 
-  it("AC-001-001-001 happy_path: submit valid path calls addFolder and fires onAdded", async () => {
+  it("happy path submit valid path -> calls addFolder and fires onAdded [AC-001-001-001]", async () => {
     const spy = vi.spyOn(api, "addFolder").mockResolvedValueOnce(sampleFolder);
     const onAdded = vi.fn();
     const onOpenChange = vi.fn();
@@ -30,7 +30,7 @@ describe("AddFolderDialog", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("AC-001-001-003 unhappy_path: shows backend detail in alert, no onAdded, stays open", async () => {
+  it("unhappy path -> shows backend detail in alert, no onAdded, stays open [AC-001-001-003]", async () => {
     vi.spyOn(api, "addFolder").mockRejectedValueOnce(
       new api.FolderApiError(400, "Folder cannot be used: not a directory"),
     );
@@ -46,7 +46,7 @@ describe("AddFolderDialog", () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
-  it("submit disabled until path non-blank (trim)", async () => {
+  it("path non-blank (trim) -> submit disabled", async () => {
     render(<AddFolderDialog open={true} onOpenChange={() => {}} onAdded={() => {}} />);
     const submit = await screen.findByRole("button", { name: /add/i });
     expect(submit).toBeDisabled();

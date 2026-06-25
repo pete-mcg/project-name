@@ -236,7 +236,7 @@ def _run(
     return uc(), run_repo, vector_store
 
 
-def test_ac_001_002_002_unsupported_files_are_skipped() -> None:
+def test_run_indexing__unsupported_files__are_skipped__ac_001_002_002() -> None:
     run, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -260,7 +260,7 @@ def test_ac_001_002_002_unsupported_files_are_skipped() -> None:
     )
 
 
-def test_ac_001_002_003_corrupted_file_is_skipped_with_reason() -> None:
+def test_run_indexing__corrupted_file__is_skipped_with_reason__ac_001_002_003() -> None:
     run, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -278,7 +278,7 @@ def test_ac_001_002_003_corrupted_file_is_skipped_with_reason() -> None:
     assert item.reason is not None and item.reason.startswith("parse_error:")
 
 
-def test_ac_001_003_004_missing_folder_reported_and_run_continues() -> None:
+def test_run_indexing__missing_folder_reported_and_run__continues__ac_001_003_004() -> None:
     run, repo, _ = _run(
         folders=[_folder("/missing"), _folder("/docs")],
         readable={"/missing": False, "/docs": True},
@@ -293,7 +293,7 @@ def test_ac_001_003_004_missing_folder_reported_and_run_continues() -> None:
     assert any(item.outcome == ItemOutcome.FOLDER_MISSING for item in repo.items)
 
 
-def test_ac_001_004_001_progress_total_set_after_discover() -> None:
+def test_run_indexing__files_discovered__sets_progress_total__ac_001_004_001() -> None:
     _, repo, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -315,7 +315,7 @@ def test_ac_001_004_001_progress_total_set_after_discover() -> None:
     assert discover_update < first_indexed
 
 
-def test_ac_001_004_002_summary_counts_after_success() -> None:
+def test_run_indexing__successful_run_finishes__reports_summary_counts__ac_001_004_002() -> None:
     run, _, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -341,7 +341,7 @@ def test_ac_001_004_002_summary_counts_after_success() -> None:
     assert run.status == RunStatus.SUCCEEDED
 
 
-def test_ac_001_004_003_empty_folder_completes_without_error() -> None:
+def test_run_indexing__empty_folder__completes_without_error__ac_001_004_003() -> None:
     run, _, _ = _run(
         folders=[_folder("/docs")],
         walker_results={"/docs": WalkResult(supported_files=(), skipped=())},
@@ -355,7 +355,7 @@ def test_ac_001_004_003_empty_folder_completes_without_error() -> None:
     assert run.error_reason is None
 
 
-def test_ac_001_004_004_catastrophic_failure_discards_partial_progress() -> None:
+def test_run_indexing__catastrophic_failure__discards_partial_progress__ac_001_004_004() -> None:
     ingest = FakeIngestOne(
         {
             "/docs/a.txt": _success("/docs/a.txt"),
@@ -381,7 +381,7 @@ def test_ac_001_004_004_catastrophic_failure_discards_partial_progress() -> None
     assert any(event == ("mark_failed", "disk full") for event in repo.events)
 
 
-def test_run_id_kwarg_is_used_when_provided() -> None:
+def test_run_indexing__run_id_kwarg__is_used_when_provided() -> None:
     run_repo = FakeRunRepo()
     uc = RunIndexing(
         folder_repository=FakeFolderRepo([_folder("/docs")]),
@@ -422,7 +422,7 @@ def test_run_id_kwarg_is_used_when_provided() -> None:
         ),
     ],
 )
-def test_counts_invariant_processed_plus_skipped_plus_failed_equals_total(
+def test_run_indexing__counts_recorded__keeps_processed_skipped_failed_equal_to_total(
     supported: tuple[str, ...],
     skipped_files: tuple[SkippedFile, ...],
     ingest_results: dict[str, IngestResult],

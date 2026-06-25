@@ -25,7 +25,7 @@ async def client(
         yield c, data_dir
 
 
-async def test_ac_001_001_001_post_valid_folder_returns_201_and_get_lists_it(
+async def test_folders_api__post_valid_folder__returns_201_and_get_lists_it__ac_001_001_001(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -46,7 +46,7 @@ async def test_ac_001_001_001_post_valid_folder_returns_201_and_get_lists_it(
     assert payload["folders"][0]["path"] == str(target.resolve())
 
 
-async def test_ac_001_001_002_post_two_folders_get_returns_both(
+async def test_folders_api__post_two_folders_get__returns_both__ac_001_001_002(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -62,7 +62,7 @@ async def test_ac_001_001_002_post_two_folders_get_returns_both(
     assert paths == {str(a.resolve()), str(b.resolve())}
 
 
-async def test_ac_001_001_003_post_missing_path_returns_400_and_not_listed(
+async def test_folders_api__post_missing_path__returns_400_and_not_listed__ac_001_001_003(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -75,7 +75,7 @@ async def test_ac_001_001_003_post_missing_path_returns_400_and_not_listed(
     assert payload["folders"] == []
 
 
-async def test_post_duplicate_path_returns_409(
+async def test_folders_api__post_duplicate_path__returns_409(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -86,7 +86,7 @@ async def test_post_duplicate_path_returns_409(
     assert second.status_code == 409
 
 
-async def test_delete_returns_204_and_list_no_longer_contains_it(
+async def test_folders_api__delete__returns_204_and_list_no_longer_contains_it(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, _ = client
@@ -98,13 +98,13 @@ async def test_delete_returns_204_and_list_no_longer_contains_it(
     assert (await c.get("/folders")).json()["folders"] == []
 
 
-async def test_delete_unknown_id_returns_404(client: tuple[AsyncClient, Path]) -> None:
+async def test_folders_api__delete_unknown_id__returns_404(client: tuple[AsyncClient, Path]) -> None:
     c, _ = client
     res = await c.delete("/folders/ghost")
     assert res.status_code == 404
 
 
-async def test_ac_004_003_003_corrupt_row_yields_recovery_failed_true_in_get(
+async def test_folders_api__corrupt_row__yields_recovery_failed_true_in_get__ac_004_003_003(
     client: tuple[AsyncClient, Path], tmp_path: Path
 ) -> None:
     c, data_dir = client
@@ -125,7 +125,7 @@ async def test_ac_004_003_003_corrupt_row_yields_recovery_failed_true_in_get(
     assert payload["folders"][0]["path"] == str(good.resolve())
 
 
-async def test_get_response_uses_camel_case_recovery_failed_key(
+async def test_folders_api__get_response__uses_camel_case_recovery_failed_key(
     client: tuple[AsyncClient, Path],
 ) -> None:
     c, _ = client

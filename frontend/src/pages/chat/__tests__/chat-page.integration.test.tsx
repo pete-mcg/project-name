@@ -17,7 +17,7 @@ describe("ChatPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders chat input and message list", async () => {
+  it("chat input and message list -> renders chat input and message list", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     render(<ChatPage />);
     expect(await screen.findByRole("textbox", { name: /^Question$/ })).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe("ChatPage", () => {
     await screen.findByText(/no saved conversations/i);
   });
 
-  it("AC-003-002-001: lists conversation title and latest timestamp", async () => {
+  it("conversation title and latest timestamp -> lists conversation title and latest timestamp [AC-003-002-001]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
 
     render(<ChatPage />);
@@ -35,7 +35,7 @@ describe("ChatPage", () => {
     expect(screen.getAllByText(/2026/)).toHaveLength(2);
   });
 
-  it("AC-003-002-002: opening history row loads messages and citations", async () => {
+  it("opening history row -> loads messages and citations [AC-003-002-002]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     vi.spyOn(api, "getConversation").mockResolvedValue(detail());
 
@@ -52,7 +52,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("saved evidence")).toBeInTheDocument();
   });
 
-  it("AC-003-002-003: empty list renders empty state", async () => {
+  it("empty -> list renders empty state [AC-003-002-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
 
     render(<ChatPage />);
@@ -62,7 +62,7 @@ describe("ChatPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("AC-003-002-004: failed row shows inline error and another row still opens", async () => {
+  it("failed row -> shows inline error and another row still opens [AC-003-002-004]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     vi.spyOn(api, "getConversation")
       .mockRejectedValueOnce(
@@ -90,7 +90,7 @@ describe("ChatPage", () => {
     expect(await screen.findByText("Second answer.")).toBeInTheDocument();
   });
 
-  it("AC-003-001-003: saving warning renders banner and answer stays visible", async () => {
+  it("saving warning -> renders banner and answer stays visible [AC-003-001-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
@@ -110,7 +110,7 @@ describe("ChatPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/current session will not persist/i);
   });
 
-  it("AC-003-003-001: New chat opens an empty chat without prior context", async () => {
+  it("New chat -> opens an empty chat without prior context [AC-003-003-001]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
@@ -145,7 +145,7 @@ describe("ChatPage", () => {
     );
   });
 
-  it("AC-003-003-002: New chat preserves a saved prior conversation in history", async () => {
+  it("New chat -> preserves a saved prior conversation in history [AC-003-003-002]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
@@ -169,7 +169,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
   });
 
-  it("refreshes history after a new saved conversation completes", async () => {
+  it("history after a new saved conversation completes -> refreshes history after a new saved conversation completes", async () => {
     vi.spyOn(api, "listConversations")
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([
@@ -201,7 +201,7 @@ describe("ChatPage", () => {
     expect(await screen.findByText("Fresh saved question")).toBeInTheDocument();
   });
 
-  it("AC-003-003-003: New chat stops active streaming before opening an empty chat", async () => {
+  it("New chat -> stops active streaming before opening an empty chat [AC-003-003-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
@@ -222,7 +222,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
   });
 
-  it("AC-003-003-004: New chat keeps save-unavailable banner", async () => {
+  it("New chat -> keeps save-unavailable banner [AC-003-003-004]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({
@@ -246,7 +246,7 @@ describe("ChatPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/will not persist/i);
   });
 
-  it("AC-003-004-001: confirmed delete removes row from history", async () => {
+  it("confirmed -> delete removes row from history [AC-003-004-001]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     const deleteSpy = vi.spyOn(api, "deleteConversation").mockResolvedValue();
 
@@ -262,7 +262,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
   });
 
-  it("AC-004-002-001: shows Ollama-down screen when /llm/status reports unreachable on load", async () => {
+  it("/llm/status reports unreachable on load -> shows Ollama-down screen [AC-004-002-001]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
       reachable: false,
@@ -278,7 +278,7 @@ describe("ChatPage", () => {
     expect(screen.getByRole("button", { name: /retry connection/i })).toBeInTheDocument();
   });
 
-  it("AC-004-002-002: clicking Retry dismisses the screen when reachable again", async () => {
+  it("reachable again -> clicking Retry dismisses the screen [AC-004-002-002]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "fetchLlmStatus")
       .mockResolvedValueOnce({
@@ -303,7 +303,7 @@ describe("ChatPage", () => {
     );
   });
 
-  it("AC-004-002-003: mid-stream ollama_unreachable shows screen without clearing history", async () => {
+  it("mid-stream ollama unreachable -> shows screen without clearing history [AC-004-002-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "fetchLlmStatus").mockResolvedValue({
       reachable: true,
@@ -351,7 +351,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("Second?")).toBeInTheDocument();
   });
 
-  it("AC-004-003-001: no folders shows empty state and opens Add folder dialog", async () => {
+  it("no folders -> shows empty state and opens Add folder dialog [AC-004-003-001]", async () => {
     vi.mocked(api.listFolders).mockResolvedValueOnce({
       folders: [],
       recoveryFailed: false,
@@ -368,7 +368,7 @@ describe("ChatPage", () => {
     expect(screen.queryByRole("textbox", { name: /^Question$/ })).not.toBeInTheDocument();
   });
 
-  it("AC-004-003-002: returning after last folder removal shows empty state again", async () => {
+  it("returning after last folder removal -> shows empty state again [AC-004-003-002]", async () => {
     vi.mocked(api.listFolders).mockResolvedValueOnce({
       folders: [],
       recoveryFailed: false,
@@ -382,7 +382,7 @@ describe("ChatPage", () => {
     expect(screen.queryByRole("textbox", { name: /^Question$/ })).not.toBeInTheDocument();
   });
 
-  it("AC-004-003-003: corrupted folder config shows recovery notice with empty state", async () => {
+  it("corrupted folder config -> shows recovery notice with empty state [AC-004-003-003]", async () => {
     vi.mocked(api.listFolders).mockResolvedValueOnce({
       folders: [],
       recoveryFailed: true,
@@ -397,7 +397,7 @@ describe("ChatPage", () => {
     expect(screen.getByRole("button", { name: /add folder/i })).toBeInTheDocument();
   });
 
-  it("AC-003-004-003: failed delete keeps row and shows destructive banner", async () => {
+  it("failed -> delete keeps row and shows destructive banner [AC-003-004-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
     vi.spyOn(api, "deleteConversation").mockRejectedValue(
       new api.ConversationApiError(500, "conversation_delete_failed", "Deletion failed."),

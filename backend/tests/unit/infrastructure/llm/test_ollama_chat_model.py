@@ -18,7 +18,7 @@ def _model(handler, *, default_model: str = "phi3:mini") -> OllamaChatModel:
     )
 
 
-def test_stream_passes_default_model_in_request_when_no_override() -> None:
+def test_ollama_chat_model__stream__passes_default_model_in_request_when_no_override() -> None:
     captured: dict = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -34,7 +34,7 @@ def test_stream_passes_default_model_in_request_when_no_override() -> None:
     assert body["model"] == "phi3:mini"
 
 
-def test_stream_uses_override_model_when_passed() -> None:
+def test_ollama_chat_model__stream__uses_override_model_when_passed() -> None:
     captured: dict = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -50,7 +50,7 @@ def test_stream_uses_override_model_when_passed() -> None:
     assert body["model"] == "llama3:8b"
 
 
-def test_ac_004_001_003_timeout_raises_model_not_available_with_effective_model() -> (
+def test_ollama_chat_model__timeout__raises_model_not_available_with_effective_model__ac_004_001_003() -> (
     None
 ):
     def handler(request: httpx.Request) -> httpx.Response:
@@ -62,7 +62,7 @@ def test_ac_004_001_003_timeout_raises_model_not_available_with_effective_model(
     assert exc.value.model_name == "llama3:8b"
 
 
-def test_ac_004_001_003_404_response_raises_model_not_available() -> None:
+def test_ollama_chat_model__404_response__raises_model_not_available__ac_004_001_003() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(404, text='{"error":"model not found"}')
 
@@ -72,7 +72,7 @@ def test_ac_004_001_003_404_response_raises_model_not_available() -> None:
     assert exc.value.model_name == "ghost"
 
 
-def test_ac_004_001_003_model_not_found_in_body_raises_model_not_available() -> None:
+def test_ollama_chat_model__model_not_found_in_body__raises_model_not_available__ac_004_001_003() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text='{"error":"model \\"x\\" not found"}')
 
@@ -81,7 +81,7 @@ def test_ac_004_001_003_model_not_found_in_body_raises_model_not_available() -> 
         list(chat.stream(prompt="hi"))
 
 
-def test_other_non_200_keeps_chat_model_error() -> None:
+def test_ollama_chat_model__other_non_200__keeps_chat_model_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text="boom")
 

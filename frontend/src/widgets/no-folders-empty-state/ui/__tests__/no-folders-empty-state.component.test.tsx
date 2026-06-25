@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { NoFoldersEmptyState } from "../no-folders-empty-state";
 
 describe("NoFoldersEmptyState", () => {
-  it("AC-004-003-001: renders Add folder CTA and explains folders are required before chatting", async () => {
+  it("Add folder CTA and explains folders are required before chatting -> renders Add folder CTA and explains folders are required before chatting [AC-004-003-001]", async () => {
     const onAddFolder = vi.fn();
 
     render(<NoFoldersEmptyState recoveryFailed={false} onAddFolder={onAddFolder} />);
@@ -17,7 +17,7 @@ describe("NoFoldersEmptyState", () => {
     expect(onAddFolder).toHaveBeenCalledOnce();
   });
 
-  it("AC-004-003-003: renders recovery notice when previous folder settings could not be recovered", () => {
+  it("previous folder settings could not be recovered -> renders recovery notice [AC-004-003-003]", () => {
     render(<NoFoldersEmptyState recoveryFailed={true} onAddFolder={vi.fn()} />);
 
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -25,7 +25,7 @@ describe("NoFoldersEmptyState", () => {
     );
   });
 
-  it("does not render recovery notice when recoveryFailed is false", () => {
+  it("recoveryFailed is false -> does not render recovery notice", () => {
     render(<NoFoldersEmptyState recoveryFailed={false} onAddFolder={vi.fn()} />);
 
     expect(

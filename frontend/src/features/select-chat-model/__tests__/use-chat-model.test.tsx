@@ -8,7 +8,7 @@ describe("useChatModel", () => {
     vi.restoreAllMocks();
   });
 
-  it("loads available and selected model on mount", async () => {
+  it("available and selected model on mount -> loads available and selected model on mount", async () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
@@ -28,7 +28,7 @@ describe("useChatModel", () => {
     );
   });
 
-  it("reachable false becomes unreachable", async () => {
+  it("status response is unreachable -> becomes unreachable", async () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: false,
       models: [],
@@ -43,7 +43,7 @@ describe("useChatModel", () => {
     );
   });
 
-  it("empty model list becomes no-models", async () => {
+  it("empty model -> list becomes no-models", async () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: [],
@@ -58,7 +58,7 @@ describe("useChatModel", () => {
     );
   });
 
-  it("select updates selected model on success", async () => {
+  it("updates selected model on success -> select updates selected model on success", async () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini", "llama3:8b"],
@@ -77,7 +77,7 @@ describe("useChatModel", () => {
     expect(result.current.state).toMatchObject({ status: "ready", selected: "llama3:8b" });
   });
 
-  it("select error keeps selected unchanged and returns the error", async () => {
+  it("error keeps selected unchanged and returns the error -> select error keeps selected unchanged and returns the error", async () => {
     vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
       reachable: true,
       models: ["phi3:mini"],

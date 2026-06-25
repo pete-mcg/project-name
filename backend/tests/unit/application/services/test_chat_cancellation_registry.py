@@ -7,7 +7,7 @@ from local_rag.application.services.chat_cancellation_registry import (
 )
 
 
-def test_register_returns_handle_and_get_finds_it() -> None:
+def test_chat_cancellation_registry__register__returns_handle_and_get_finds_it() -> None:
     registry = ChatCancellationRegistry()
 
     handle = registry.register("message-1")
@@ -17,7 +17,7 @@ def test_register_returns_handle_and_get_finds_it() -> None:
     assert registry.get("message-1") == handle
 
 
-def test_duplicate_registration_raises() -> None:
+def test_chat_cancellation_registry__duplicate_registration__raises() -> None:
     registry = ChatCancellationRegistry()
     registry.register("message-1")
 
@@ -25,7 +25,7 @@ def test_duplicate_registration_raises() -> None:
         registry.register("message-1")
 
 
-def test_unregister_removes_handle() -> None:
+def test_chat_cancellation_registry__unregister__removes_handle() -> None:
     registry = ChatCancellationRegistry()
     registry.register("message-1")
 
@@ -34,7 +34,7 @@ def test_unregister_removes_handle() -> None:
     assert registry.get("message-1") is None
 
 
-def test_concurrent_distinct_registrations_do_not_collide() -> None:
+def test_chat_cancellation_registry__concurrent_distinct_registrations__do_not_collide() -> None:
     registry = ChatCancellationRegistry()
 
     def register(index: int) -> None:
@@ -46,7 +46,7 @@ def test_concurrent_distinct_registrations_do_not_collide() -> None:
     assert all(registry.get(f"message-{index}") is not None for index in range(50))
 
 
-def test_stop_active_message_sets_cancelled_and_returns_active() -> None:
+def test_chat_cancellation_registry__stop_active_message_sets_cancelled_and__returns_active() -> None:
     registry = ChatCancellationRegistry()
     handle = registry.register("message-1")
 
@@ -56,7 +56,7 @@ def test_stop_active_message_sets_cancelled_and_returns_active() -> None:
     assert handle.cancelled.is_set() is True
 
 
-def test_stop_unknown_message_returns_not_found() -> None:
+def test_chat_cancellation_registry__stop_unknown_message__returns_not_found() -> None:
     registry = ChatCancellationRegistry()
 
     result = registry.stop("message-1")
@@ -64,7 +64,7 @@ def test_stop_unknown_message_returns_not_found() -> None:
     assert result == "not_found"
 
 
-def test_stop_finished_message_returns_finished() -> None:
+def test_chat_cancellation_registry__stop_finished_message__returns_finished() -> None:
     registry = ChatCancellationRegistry()
     registry.register("message-1")
     registry.unregister("message-1")
@@ -74,7 +74,7 @@ def test_stop_finished_message_returns_finished() -> None:
     assert result == "finished"
 
 
-def test_unregister_marks_message_finished_for_idempotent_stop() -> None:
+def test_chat_cancellation_registry__message_unregistered__marks_finished_for_idempotent_stop() -> None:
     registry = ChatCancellationRegistry()
     registry.register("message-1")
 

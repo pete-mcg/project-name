@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CitationSchema } from "../model/citation";
 
 describe("CitationSchema", () => {
-  it("parses a valid citation payload", () => {
+  it("a valid citation payload -> parses a valid citation payload", () => {
     const parsed = CitationSchema.parse({
       sourceFilename: "guide.md",
       snippet: "answer text",
@@ -14,7 +14,7 @@ describe("CitationSchema", () => {
     expect(parsed.ordinal).toBe(0);
   });
 
-  it("accepts null ordinal", () => {
+  it("null ordinal -> accepts null ordinal", () => {
     const parsed = CitationSchema.parse({
       sourceFilename: "guide.md",
       snippet: "",
@@ -25,7 +25,7 @@ describe("CitationSchema", () => {
     expect(parsed.ordinal).toBeNull();
   });
 
-  it("rejects missing sourceFilename", () => {
+  it("missing sourceFilename -> rejects missing sourceFilename", () => {
     expect(() =>
       CitationSchema.parse({
         snippet: "x",
@@ -36,7 +36,7 @@ describe("CitationSchema", () => {
     ).toThrow();
   });
 
-  it("rejects empty sourceFilename", () => {
+  it("empty sourceFilename -> rejects empty sourceFilename", () => {
     expect(() =>
       CitationSchema.parse({
         sourceFilename: "",

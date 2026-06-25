@@ -9,7 +9,7 @@ describe("ChatPanel", () => {
     vi.restoreAllMocks();
   });
 
-  it("AC-002-001-003: empty input cannot send and whitespace shows prompt", async () => {
+  it("empty input cannot send and whitespace -> shows prompt [AC-002-001-003]", async () => {
     const sendSpy = vi.spyOn(api, "sendChatMessage").mockResolvedValue();
     render(<ChatPanel />);
 
@@ -21,7 +21,7 @@ describe("ChatPanel", () => {
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
-  it("AC-002-002-001: streamed tokens appear progressively in assistant message", async () => {
+  it("streamed token events -> appear progressively in assistant message [AC-002-002-001]", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
@@ -43,7 +43,7 @@ describe("ChatPanel", () => {
     await screen.findByText("Hello");
   });
 
-  it("AC-002-002-002: stop button calls stop endpoint and partial text remains", async () => {
+  it("button calls stop endpoint and partial text remains -> stop button calls stop endpoint and partial text remains [AC-002-002-002]", async () => {
     let release!: () => void;
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
@@ -68,7 +68,7 @@ describe("ChatPanel", () => {
     expect(screen.getByText("Partial")).toBeInTheDocument();
   });
 
-  it("AC-002-003-001: assistant message renders citation marker", async () => {
+  it("assistant message -> renders citation marker [AC-002-003-001]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
@@ -94,7 +94,7 @@ describe("ChatPanel", () => {
     expect(screen.queryByText("evidence one")).not.toBeInTheDocument();
   });
 
-  it("AC-002-003-002: clicking a citation marker expands the snippet", async () => {
+  it("citation marker is clicked -> expands the snippet [AC-002-003-002]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
@@ -121,7 +121,7 @@ describe("ChatPanel", () => {
     expect(screen.getByText("evidence one")).toBeInTheDocument();
   });
 
-  it("AC-002-003-003: same-source citations render as separate markers", async () => {
+  it("same-source citations -> render as separate markers [AC-002-003-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "A" } });
@@ -158,7 +158,7 @@ describe("ChatPanel", () => {
     expect(screen.getByRole("button", { name: /citation 2: guide\.md/i })).toBeInTheDocument();
   });
 
-  it("AC-002-003-004: refusal stream renders no citation markers", async () => {
+  it("refusal stream -> renders no citation markers [AC-002-003-004]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({
@@ -177,7 +177,7 @@ describe("ChatPanel", () => {
     expect(screen.queryByRole("button", { name: /citation/i })).not.toBeInTheDocument();
   });
 
-  it("AC-002-002-003: stream error keeps partial answer and renders inline error", async () => {
+  it("stream error -> keeps partial answer and renders inline error [AC-002-002-003]", async () => {
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "" } });
       handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
@@ -203,7 +203,7 @@ describe("ChatPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("AC-004-001-003: model_failed error renders picker CTA and navigates", async () => {
+  it("model failed error -> renders picker CTA and navigates [AC-004-001-003]", async () => {
     const pushSpy = vi.spyOn(window.history, "pushState");
     const popStateSpy = vi.fn();
     window.addEventListener("popstate", popStateSpy);

@@ -41,7 +41,7 @@ class FakeProbe:
         return self._all or path in self._readable
 
 
-def test_ac_001_001_001_add_valid_folder_persists_and_returns(tmp_path) -> None:
+def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_001(tmp_path) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -54,7 +54,7 @@ def test_ac_001_001_001_add_valid_folder_persists_and_returns(tmp_path) -> None:
     assert listed.recovery_failed is False
 
 
-def test_ac_001_001_002_add_two_folders_both_returned_by_list(tmp_path) -> None:
+def test_folder_use_cases__two_folders_added__returns_both_in_list__ac_001_001_002(tmp_path) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -70,7 +70,7 @@ def test_ac_001_001_002_add_two_folders_both_returned_by_list(tmp_path) -> None:
     assert {f.path for f in listed.folders} == {str(a.resolve()), str(b.resolve())}
 
 
-def test_ac_001_001_003_add_nonexistent_path_raises_folder_not_usable_error() -> None:
+def test_folder_use_cases__add_nonexistent_path__raises_folder_not_usable_error__ac_001_001_003() -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)
@@ -80,7 +80,7 @@ def test_ac_001_001_003_add_nonexistent_path_raises_folder_not_usable_error() ->
     assert repo.list().folders == ()
 
 
-def test_ac_001_001_003_add_unreadable_path_raises_folder_not_usable_error() -> None:
+def test_folder_use_cases__add_unreadable_path__raises_folder_not_usable_error__ac_001_001_003() -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)
@@ -90,14 +90,14 @@ def test_ac_001_001_003_add_unreadable_path_raises_folder_not_usable_error() -> 
     assert "readable" in excinfo.value.reason
 
 
-def test_remove_unknown_id_raises_folder_not_found_error() -> None:
+def test_folder_use_cases__remove_unknown_id__raises_folder_not_found_error() -> None:
     repo = FakeFolderRepository()
     remove = RemoveFolder(repo=repo)
     with pytest.raises(FolderNotFoundError):
         remove(folder_id="ghost")
 
 
-def test_list_propagates_recovery_failed_flag() -> None:
+def test_folder_use_cases__list__propagates_recovery_failed_flag() -> None:
     repo = FakeFolderRepository(recovery_failed=True)
     result = ListFolders(repo=repo)()
     assert result.recovery_failed is True

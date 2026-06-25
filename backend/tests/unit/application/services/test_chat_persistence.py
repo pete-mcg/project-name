@@ -53,7 +53,7 @@ class FakeRepo:
         return False
 
 
-def test_open_session_without_id_generates_id_and_lazy_creates_on_first_save() -> None:
+def test_chat_persistence__open_session_without_id__generates_id_and_lazy_creates_on_first_save() -> None:
     repo = FakeRepo()
     clock = FakeClock()
 
@@ -67,7 +67,7 @@ def test_open_session_without_id_generates_id_and_lazy_creates_on_first_save() -
     assert repo.user_calls[0]["message_id"] == "m1"
 
 
-def test_open_session_with_existing_id_skips_create_conversation() -> None:
+def test_chat_persistence__open_session_with_existing_id__skips_create_conversation() -> None:
     repo = FakeRepo()
     session = open_session(
         repository=repo, clock=FakeClock(), conversation_id="conv-existing"
@@ -79,7 +79,7 @@ def test_open_session_with_existing_id_skips_create_conversation() -> None:
     assert repo.user_calls[0]["conversation_id"] == "conv-existing"
 
 
-def test_save_user_message_failure_disables_session_and_no_assistant_save() -> None:
+def test_chat_persistence__save_user_message_failure__disables_session_and_no_assistant_save() -> None:
     repo = FakeRepo(fail_on_create=True)
     session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
 
@@ -93,7 +93,7 @@ def test_save_user_message_failure_disables_session_and_no_assistant_save() -> N
     assert repo.user_calls == []
 
 
-def test_assistant_failure_disables_subsequent_calls() -> None:
+def test_chat_persistence__assistant_failure__disables_subsequent_calls() -> None:
     repo = FakeRepo(fail_on_assistant=True)
     session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
 
@@ -109,7 +109,7 @@ def test_assistant_failure_disables_subsequent_calls() -> None:
     assert len(repo.assistant_calls) == 0  # raised before recording
 
 
-def test_assistant_status_and_citations_passthrough() -> None:
+def test_chat_persistence__assistant_saved_with_status_and_citations__passes_values_through() -> None:
     repo = FakeRepo()
     session = open_session(repository=repo, clock=FakeClock(), conversation_id="c1")
     citations = [

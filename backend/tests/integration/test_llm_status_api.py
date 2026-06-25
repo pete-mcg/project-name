@@ -38,7 +38,7 @@ async def _client_with_probe(tmp_path: Path, probe: StubProbe):
             yield client, app
 
 
-async def test_get_llm_status_reachable_returns_models(tmp_path: Path) -> None:
+async def test_llm_status_api__get_llm_status_reachable__returns_models(tmp_path: Path) -> None:
     probe = StubProbe(
         [
             LlmRuntimeStatus(
@@ -61,7 +61,7 @@ async def test_get_llm_status_reachable_returns_models(tmp_path: Path) -> None:
     }
 
 
-async def test_get_llm_status_unreachable_returns_error_and_command(
+async def test_llm_status_api__get_llm_status_unreachable__returns_error_and_command(
     tmp_path: Path,
 ) -> None:
     probe = StubProbe(
@@ -86,7 +86,7 @@ async def test_get_llm_status_unreachable_returns_error_and_command(
     }
 
 
-async def test_each_get_recalls_probe_no_stale_cache(tmp_path: Path) -> None:
+async def test_llm_status_api__each_get__recalls_probe_no_stale_cache(tmp_path: Path) -> None:
     probe = StubProbe(
         [
             LlmRuntimeStatus(

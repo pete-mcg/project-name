@@ -6,7 +6,7 @@ from httpx import ASGITransport, AsyncClient
 
 
 @pytest.mark.asyncio
-async def test_app_bootstraps_sqlite_and_chroma(
+async def test_infrastructure_bootstrap__app__bootstraps_sqlite_and_chroma(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     data_dir = tmp_path / "data"

@@ -21,21 +21,21 @@ function detailWith(status: "complete" | "stopped" | "errored"): ConversationDet
 }
 
 describe("conversationDetailToChatMessages", () => {
-  it("maps complete messages", () => {
+  it("complete messages -> maps complete messages", () => {
     expect(conversationDetailToChatMessages(detailWith("complete"))).toEqual([
       { id: "msg-1", role: "assistant", content: "Answer", status: "complete" },
     ]);
   });
 
-  it("maps stopped messages", () => {
+  it("stopped messages -> maps stopped messages", () => {
     expect(conversationDetailToChatMessages(detailWith("stopped"))[0]?.status).toBe("stopped");
   });
 
-  it("maps errored messages to chat error status", () => {
+  it("errored messages to chat error status -> maps errored messages to chat error status", () => {
     expect(conversationDetailToChatMessages(detailWith("errored"))[0]?.status).toBe("error");
   });
 
-  it("keeps citations on loaded assistant messages", () => {
+  it("citations on loaded assistant messages -> keeps citations on loaded assistant messages", () => {
     const detail = detailWith("complete");
     detail.messages[0]!.citations = [
       {

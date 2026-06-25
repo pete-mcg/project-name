@@ -2,7 +2,7 @@ from local_rag.api.schemas.chat import ChatTokenEventPayload
 from local_rag.api.sse import format_sse
 
 
-def test_token_sse_event_format_uses_compact_json() -> None:
+def test_sse_event_contract__token_sse_event_format__uses_compact_json() -> None:
     assert format_sse(
         "token",
         ChatTokenEventPayload(message_id="m1", token="Hi", conversation_id="c1"),
@@ -11,7 +11,7 @@ def test_token_sse_event_format_uses_compact_json() -> None:
     )
 
 
-def test_citation_sse_event_format_uses_compact_json() -> None:
+def test_sse_event_contract__citation_sse_event_format__uses_compact_json() -> None:
     payload = {
         "messageId": "m1",
         "sourceFilename": "notes.txt",
@@ -28,7 +28,7 @@ def test_citation_sse_event_format_uses_compact_json() -> None:
     )
 
 
-def test_error_sse_event_format_uses_compact_json() -> None:
+def test_sse_event_contract__error_sse_event_format__uses_compact_json() -> None:
     payload = {
         "code": "llm_stream_lost",
         "message": "Local model stream was interrupted.",
@@ -42,7 +42,7 @@ def test_error_sse_event_format_uses_compact_json() -> None:
     )
 
 
-def test_question_too_large_is_valid_chat_error_event_payload() -> None:
+def test_sse_event_contract__question_too_large__is_valid_chat_error_event_payload() -> None:
     from local_rag.api.schemas.chat import ChatErrorEventPayload
 
     payload = ChatErrorEventPayload(
@@ -56,7 +56,7 @@ def test_question_too_large_is_valid_chat_error_event_payload() -> None:
     assert '"recoverable":false' in rendered
 
 
-def test_warning_sse_event_format_uses_compact_json() -> None:
+def test_sse_event_contract__warning_sse_event_format__uses_compact_json() -> None:
     from local_rag.api.schemas.chat import ChatWarningEventPayload
 
     payload = ChatWarningEventPayload(
@@ -71,7 +71,7 @@ def test_warning_sse_event_format_uses_compact_json() -> None:
     )
 
 
-def test_done_sse_event_format_uses_compact_json() -> None:
+def test_sse_event_contract__done_sse_event_format__uses_compact_json() -> None:
     assert format_sse("done", {"messageId": "m1", "status": "complete"}) == (
         'event: done\ndata: {"messageId":"m1","status":"complete"}\n\n'
     )

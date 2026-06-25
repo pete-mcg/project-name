@@ -31,7 +31,7 @@ describe("chat API contract", () => {
     vi.restoreAllMocks();
   });
 
-  it("parses chat message requests without trimming valid content", () => {
+  it("chat message requests without trimming valid content -> parses chat message requests without trimming valid content", () => {
     expect(
       ChatMessageRequestSchema.parse({
         conversationId: "conv-1",
@@ -45,11 +45,11 @@ describe("chat API contract", () => {
     });
   });
 
-  it("defaults history to empty list", () => {
+  it("history to empty list -> defaults history to empty list", () => {
     expect(ChatMessageRequestSchema.parse({ question: "Hi?" }).history).toEqual([]);
   });
 
-  it("parses SSE event payloads", () => {
+  it("SSE event payloads -> parses SSE event payloads", () => {
     expect(
       ChatTokenEventPayloadSchema.parse({
         messageId: "m1",
@@ -103,7 +103,7 @@ describe("chat API contract", () => {
     });
   });
 
-  it("AC-002-002-001 support: split SSE chunks containing token events parse in order", async () => {
+  it("support: split SSE chunks containing token events -> parse in order [AC-002-002-001]", async () => {
     const events: ChatStreamEvent[] = [];
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
@@ -127,7 +127,7 @@ describe("chat API contract", () => {
     ]);
   });
 
-  it("parses citation error and done stream payloads with schemas", async () => {
+  it("citation error and done stream payloads with schemas -> parses citation error and done stream payloads with schemas", async () => {
     const events: ChatStreamEvent[] = [];
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
@@ -160,7 +160,7 @@ describe("chat API contract", () => {
     expect(events.map((event) => event.type)).toEqual(["citation", "error", "done"]);
   });
 
-  it("HTTP 400 empty input becomes ChatApiError with code empty_input", async () => {
+  it("HTTP 400 empty input -> throws ChatApiError with code empty_input", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       Response.json(
         { detail: { code: "empty_input", message: "Enter text first." } },
@@ -178,7 +178,7 @@ describe("chat API contract", () => {
     } satisfies Partial<ChatApiError>);
   });
 
-  it("stopChatMessage calls stop endpoint with POST", async () => {
+  it("stopChatMessage -> calls stop endpoint with POST", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(null, { status: 204 }));

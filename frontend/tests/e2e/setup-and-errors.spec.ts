@@ -7,7 +7,7 @@ import { recreateBackendReachable, recreateBackendUnreachable } from "./utils/ba
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 
-test("AC-004-003-001 AC-004-001-001 AC-004-002-001 AC-004-002-002 setup and error golden path", async ({
+test("setup and errors journey: user starts from missing prerequisites -> sees recovery guidance @AC-004-003-001 @AC-004-001-001 @AC-004-002-001 @AC-004-002-002", async ({
   page,
 }, testInfo) => {
   test.setTimeout(5 * 60_000);

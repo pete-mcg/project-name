@@ -30,7 +30,7 @@ def _folder(path: str = "/abs/p", id_: str = "id1") -> Folder:
     return Folder(id=id_, path=path, added_at=datetime.now(tz=UTC))
 
 
-def test_add_then_list_roundtrip(repo: SqliteFolderRepository) -> None:
+def test_sqlite_folder_repository__add_then_list__roundtrip(repo: SqliteFolderRepository) -> None:
     f = _folder()
     repo.add(folder=f)
     result = repo.list()
@@ -39,7 +39,7 @@ def test_add_then_list_roundtrip(repo: SqliteFolderRepository) -> None:
     assert result.folders[0].path == f.path
 
 
-def test_add_duplicate_path_raises_folder_already_exists_error(
+def test_sqlite_folder_repository__add_duplicate_path__raises_folder_already_exists_error(
     repo: SqliteFolderRepository,
 ) -> None:
     repo.add(folder=_folder(id_="a"))
@@ -47,7 +47,7 @@ def test_add_duplicate_path_raises_folder_already_exists_error(
         repo.add(folder=_folder(id_="b"))
 
 
-def test_delete_removes_row_and_returns_true(repo: SqliteFolderRepository) -> None:
+def test_sqlite_folder_repository__delete__removes_row_and_returns_true(repo: SqliteFolderRepository) -> None:
     f = _folder()
     repo.add(folder=f)
     assert repo.delete(folder_id=f.id) is True
@@ -55,7 +55,7 @@ def test_delete_removes_row_and_returns_true(repo: SqliteFolderRepository) -> No
     assert repo.delete(folder_id=f.id) is False
 
 
-def test_ac_004_003_003_corrupt_row_is_skipped_and_flag_set(
+def test_sqlite_folder_repository__corrupt_row__is_skipped_and_flag_set__ac_004_003_003(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     data_dir = tmp_path / "data"

@@ -25,14 +25,14 @@ describe("chat model client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("GET returns selected chat model on 200", async () => {
+  it("returns selected chat model on 200 -> get returns selected chat model on 200", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { name: "phi3:mini" }));
 
     await expect(getChatModel()).resolves.toEqual({ name: "phi3:mini" });
     expect(fetchMock).toHaveBeenCalledWith("/api/settings/chat-model");
   });
 
-  it("PUT returns selected chat model on 200 and posts JSON body", async () => {
+  it("PUT -> returns selected chat model on 200 and posts JSON body", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { name: "llama3:8b" }));
 
     await expect(updateChatModel("llama3:8b")).resolves.toEqual({ name: "llama3:8b" });
@@ -43,7 +43,7 @@ describe("chat model client", () => {
     });
   });
 
-  it("PUT 400 structured detail throws ChatModelApiError with code", async () => {
+  it("PUT 400 structured detail -> throws ChatModelApiError with code", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(400, {
         detail: { code: "invalid_model_name", message: "Model name cannot be empty." },
@@ -58,7 +58,7 @@ describe("chat model client", () => {
     expect(err.detail).toBe("Model name cannot be empty.");
   });
 
-  it("GET available returns reachable model list", async () => {
+  it("available returns reachable model list -> get available returns reachable model list", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, {
         reachable: true,
@@ -75,7 +75,7 @@ describe("chat model client", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/settings/chat-model/available");
   });
 
-  it("GET available parses unreachable empty list", async () => {
+  it("available parses unreachable empty list -> get available parses unreachable empty list", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, { reachable: false, models: [], startCommand: "ollama serve" }),
     );
@@ -87,7 +87,7 @@ describe("chat model client", () => {
     });
   });
 
-  it("throws on bad response shape", async () => {
+  it("on bad response shape -> throws on bad response shape", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { selected: "phi3:mini" }));
 
     await expect(getChatModel()).rejects.toThrow();

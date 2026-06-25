@@ -38,7 +38,7 @@ async function expectSavedConversation(
   await expect(citations).toContainText("Selora local history archive stores amber notebooks");
 }
 
-test("AC-003-001-001 AC-003-002-001 AC-003-002-002 AC-003-003-001 AC-003-003-002 AC-003-004-001 history golden path", async ({
+test("history journey: user revisits saved conversations -> can load start and delete chats @AC-003-001-001 @AC-003-002-001 @AC-003-002-002 @AC-003-003-001 @AC-003-003-002 @AC-003-004-001", async ({
   page,
 }, testInfo) => {
   const fixtureId = `e2e-history-${Date.now()}-${testInfo.workerIndex}`;
