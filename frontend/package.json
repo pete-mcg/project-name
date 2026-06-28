@@ -10,14 +10,14 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "lint": "oxlint",
     "lint:naming": "eslint \"**/*.{ts,tsx}\"",
     "lint:deps": "knip --dependencies",
     "lint:fsd": "steiger ./src",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "docs:api": "typedoc",
-    "e2e": "playwright test"
+    "docs:api": "typedoc"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
