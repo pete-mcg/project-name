@@ -1,3 +1,7 @@
+---
+title: Python code practices
+---
+
 # Python Code Practices
 
 ## Code Review Checklist

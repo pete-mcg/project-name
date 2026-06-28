@@ -1,47 +1,59 @@
 [project]
-site_name = "local-rag"
-site_description = "Documentation for a minimalist, fully-local RAG chatbot."
-site_author = "local-rag contributors"
-docs_dir = "docs"
-site_dir = "site"
-copyright = "Copyright &copy; 2026 local-rag contributors"
+site_name = "local-rag Docs" # Site title in the browser and header.
+site_description = "Documentation for a minimalist, fully-local RAG chatbot." # Default description for search engines.
+site_author = "local-rag contributors" # Author name placed in the page metadata.
+site_url = "https://pete-mcg.github.io/local-rag/" # Public URL for links, sitemap, and instant navigation.
+repo_url = "https://github.com/pete-mcg/local-rag" # Repository link shown in the header.
+repo_name = "pete-mcg/local-rag" # Short repository label shown to readers.
 
 nav = [
-  { "Overview" = "index.md" },
+  "index.md",
   { "User guide" = [
-    { "Start" = "user-guide/index.md" },
-    { "Running locally" = "user-guide/running-locally.md" },
-    { "Adding folders" = "user-guide/adding-folders.md" },
-    { "Indexing" = "user-guide/indexing.md" },
-    { "Asking questions" = "user-guide/asking-questions.md" },
-    { "Citations" = "user-guide/citations.md" },
-    { "Troubleshooting Ollama" = "user-guide/troubleshooting-ollama.md" },
+    "user/quick-start.md",
+    "user/supported-files.md",
+    "user/indexing.md",
+    "user/asking-questions.md",
+    "user/citations.md",
   ] },
   { "Developer guide" = [
-    { "Start" = "developer/index.md" },
-    { "Architecture" = "developer/architecture.md" },
-    { "Backend layers" = "developer/backend-layers.md" },
-    { "Frontend FSD" = "developer/frontend-fsd.md" },
-    { "Testing" = "developer/testing.md" },
-    { "Docker and tasks" = "developer/docker-task-workflows.md" },
+    "developer/architecture.md",
+    { "Backend layers" = [
+      "developer/backend-layers/overview.md",
+      "developer/backend-layers/domain.md",
+      "developer/backend-layers/application.md",
+      "developer/backend-layers/infrastructure.md",
+      "developer/backend-layers/api.md",
+    ] },
+    "developer/frontend-fsd.md",
+    "developer/definition-of-done.md",
+    "developer/configs.md",
   ] },
-  { "Reference" = [
-    { "Backend" = "reference/backend.md" },
-    { "Frontend" = "reference/frontend/index.md" },
-    { "API contract" = "reference/api.md" },
+  { "Contributing" = [
+    "contributing/repository-setup.md",
+    "contributing/python-code-practices.md",
   ] },
 ]
 
 [project.theme]
-language = "en"
+logo = "assets/logo.png"
+favicon = "assets/logo.png"
 features = [
-  "content.code.copy",
-  "navigation.footer",
-  "navigation.sections",
-  "navigation.path",
-  "navigation.top",
-  "search.highlight",
+  "content.action.view", # Show view-source button.
+  "content.code.annotate", # Allow numbered notes inside code blocks.
+  "content.code.copy", # Add copy buttons to code blocks.
+  "content.code.select", # Add line selection controls to code blocks.
+  "content.footnote.tooltips", # Show footnotes as hover tooltips.
+  "content.tooltips", # Improve link and inline tooltips.
+  "navigation.footer", # Add previous/next page links in the footer.
+  "navigation.path", # Show breadcrumb path above page titles.
+  "navigation.tabs", # Show top-level nav as tabs.
+  "navigation.tabs.sticky", # Keep nav tabs visible while scrolling.
+  "navigation.top", # Show back-to-top button.
+  "search.highlight", # Highlight search terms after opening a result.
 ]
+
+[project.theme.icon]
+repo = "fontawesome/brands/github" # Override repo icon with GitHub icon
 
 [[project.theme.palette]]
 scheme = "default"
@@ -52,14 +64,3 @@ toggle.name = "Switch to dark mode"
 scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
-
-[project.plugins.mkdocstrings]
-default_handler = "python"
-
-[project.plugins.mkdocstrings.handlers.python]
-paths = ["backend/src"]
-
-[project.plugins.mkdocstrings.handlers.python.options]
-show_source = true
-show_symbol_type_heading = true
-show_symbol_type_toc = true

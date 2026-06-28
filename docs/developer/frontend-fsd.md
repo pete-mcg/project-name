@@ -1,3 +1,7 @@
+---
+title: Frontend FSD
+---
+
 # Frontend FSD
 
 Frontend code lives under `frontend/src`.

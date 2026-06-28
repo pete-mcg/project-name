@@ -1,4 +1,8 @@
-# Asking questions
+---
+title: Asking questions
+---
+
+# Asking Questions
 
 Open Chat and ask a natural-language question about your indexed documents.
 

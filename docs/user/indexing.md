@@ -1,3 +1,7 @@
+---
+title: Indexing
+---
+
 # Indexing
 
 Indexing scans configured folders, loads supported documents, splits them into chunks, embeds those chunks with the local embedding model, and stores them in ChromaDB.

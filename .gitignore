@@ -18,8 +18,6 @@ coverage/
 
 # Documentation build artifacts
 site/
-docs/reference/frontend/
-docs/reference/openapi.json
 
 # Docker
 *.pid

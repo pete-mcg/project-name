@@ -16,7 +16,7 @@
 - SAST: SonarQube
 - Release Automation: Release Please _(see dedicated section)_
 - Dependency Management: GitHub Dependabot
-- Documentation: Zensical + mkdocstrings (backend) + TypeDoc (frontend)
+- Documentation: Zensical
 - Commit Naming: i.a.w. Conventional Commit _(see dedicated section)_
 - Branch Naming: i.a.w. Conventional Branch
 - Naming Descriptions: i.a.w. https://github.com/kettanaito/naming-cheatsheet _(see dedicated section)_

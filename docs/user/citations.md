@@ -1,3 +1,7 @@
+---
+title: Citations
+---
+
 # Citations
 
 Answers include inline citations when the retriever finds source snippets that support the response.

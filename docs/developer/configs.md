@@ -1,3 +1,7 @@
+---
+title: Configuration
+---
+
 # Configuration Files
 
 This repository keeps most project behaviour in explicit config files. Use this page as a map when you need to understand what a file controls, where it lives, and which upstream reference explains its syntax.
@@ -17,6 +21,7 @@ This repository keeps most project behaviour in explicit config files. Use this 
 | `.mcp.json` | Local MCP server configuration; currently starts the shadcn MCP server through `npx`. | [Model Context Protocol specification](https://modelcontextprotocol.io/specification/) |
 | `AGENTS.md` | Repository instructions for AI coding agents. | [AGENTS.md open format](https://agents.md/) |
 | `CLAUDE.md` | Claude-specific agent instruction entry point. | [Claude Code memory docs](https://docs.anthropic.com/en/docs/claude-code/memory) |
+| `zensical.toml` | Documentation site metadata, navigation, theme features, palettes, and mkdocstrings Python handler settings. | [Zensical documentation](https://zensical.org/docs/setup/basics/), [More Zensical](https://zensical.org/docs/authoring/markdown/) |
 
 ## Release And Commit Automation
 
@@ -74,18 +79,9 @@ Most backend configuration lives in `backend/pyproject.toml`.
 | `frontend/vitest.config.ts` | Vitest React test setup, jsdom environment, aliases, coverage includes/excludes, and thresholds. | [Vitest config reference](https://vitest.dev/config/) |
 | `frontend/playwright.config.ts` | Playwright E2E test directory, setup/teardown, browser project, tracing, timeout, and serial execution. | [Playwright test configuration](https://playwright.dev/docs/api/class-testconfig) |
 | `frontend/.oxlintrc.json` | Oxlint rules, correctness category severity, environments, complexity, and max-depth. | [Oxlint configuration](https://oxc.rs/docs/guide/usage/linter/config.html) |
+| `frontend/.oxfmtrc.json` | Oxfmt formatter configuration, including generated output and tool cache ignore patterns. | [Oxfmt configuration](https://oxc.rs/docs/guide/usage/formatter/config.html) |
 | `frontend/eslint.config.cjs` | ESLint naming and file/folder casing rules not covered by Oxlint. | [ESLint configuration files](https://eslint.org/docs/latest/use/configure/configuration-files), [typescript-eslint naming convention](https://typescript-eslint.io/rules/naming-convention/), [eslint-plugin-check-file](https://www.npmjs.com/package/eslint-plugin-check-file) |
 | `frontend/knip.json` | Knip entry points and project file globs for dependency analysis. | [Knip configuration](https://knip.dev/reference/configuration) |
 | `frontend/steiger.config.js` | Feature-Sliced Design architecture linting rules and local ignores. | [Steiger](https://github.com/feature-sliced/steiger), [Feature-Sliced Design](https://feature-sliced.design/) |
-| `frontend/typedoc.json` | TypeDoc Markdown reference generation entry points and output path under `docs/reference/frontend`. | [TypeDoc options](https://typedoc.org/options/), [typedoc-plugin-markdown](https://typedoc-plugin-markdown.org/docs/options) |
 | `frontend/components.json` | shadcn/ui style, Tailwind CSS location, path aliases, and icon library. | [shadcn components.json](https://ui.shadcn.com/docs/components-json) |
 | `frontend/index.html` | Vite HTML entry document. | [Vite index.html and project root](https://vite.dev/guide/#index-html-and-project-root) |
-
-## Documentation Config
-
-| File | What it controls | Reference docs |
-| --- | --- | --- |
-| `zensical.toml` | Documentation site metadata, navigation, theme features, palettes, and mkdocstrings Python handler settings. | [Zensical documentation](https://zensical.org/), [mkdocstrings](https://mkdocstrings.github.io/) |
-| `scripts/export_openapi.py` | Script used by docs tasks and CI to export the FastAPI OpenAPI schema into `docs/reference/openapi.json`. | [FastAPI OpenAPI docs](https://fastapi.tiangolo.com/how-to/extending-openapi/) |
-| `docs/reference/openapi.json` | Generated OpenAPI contract checked by docs builds and used as API reference material. | [OpenAPI specification](https://spec.openapis.org/oas/latest.html) |
-| `docs/reference/frontend/**` | Generated TypeDoc Markdown output. Regenerate with `task docs:build`. | [TypeDoc](https://typedoc.org/), [typedoc-plugin-markdown](https://typedoc-plugin-markdown.org/) |

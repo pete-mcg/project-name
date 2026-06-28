@@ -1,3 +1,7 @@
+---
+title: Architecture
+---
+
 # Architecture
 
 local-rag has three runtime surfaces:

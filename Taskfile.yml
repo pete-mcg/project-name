@@ -128,30 +128,11 @@ tasks:
       - '{{.COMPOSE}} up -d --build'
 
   docs:build:
-    desc: Generate reference docs and build the docs site.
+    desc: Build the docs site.
     cmds:
-      - task: docs:generate
       - uv run --project {{.BACKEND_DIR}} zensical build --strict
 
   docs:serve:
-    desc: Generate reference docs and serve the docs site locally.
+    desc: Serve the docs site locally.
     cmds:
-      - task: docs:generate
       - uv run --project {{.BACKEND_DIR}} zensical serve
-
-  docs:generate:
-    internal: true
-    cmds:
-      - task: docs:generate:frontend
-      - task: docs:generate:openapi
-
-  docs:generate:frontend:
-    internal: true
-    dir: '{{.FRONTEND_DIR}}'
-    cmds:
-      - npm run docs:api
-
-  docs:generate:openapi:
-    internal: true
-    cmds:
-      - uv run --project {{.BACKEND_DIR}} python scripts/export_openapi.py

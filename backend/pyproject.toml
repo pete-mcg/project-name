@@ -26,7 +26,6 @@ dev = [
     "import-linter>=2.11",
     "ty>=0.0.53",
     "zensical>=0.0.45",
-    "mkdocstrings[python]>=1.0.4",
     "deptry>=0.25.1",
 ]
 

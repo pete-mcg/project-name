@@ -1,3 +1,7 @@
+---
+title: Repository setup
+---
+
 # Repository Setup
 
 Use this checklist when creating a new repository from this template.
