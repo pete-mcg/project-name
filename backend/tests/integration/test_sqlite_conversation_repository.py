@@ -21,7 +21,9 @@ def _repo(tmp_path: Path) -> tuple[SqliteConversationRepository, Path]:
     return SqliteConversationRepository(connect=lambda: connect(db_path)), db_path
 
 
-def test_sqlite_conversation_repository__default_case__round_trip_persists_user_assistant_citations(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__default_case__round_trip_persists_user_assistant_citations(
+    tmp_path: Path,
+) -> None:
     repo, db_path = _repo(tmp_path)
     base = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
 
@@ -86,7 +88,9 @@ def test_sqlite_conversation_repository__default_case__round_trip_persists_user_
     ]
 
 
-def test_sqlite_conversation_repository__multiple_conversations__keeps_ordinals_isolated(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__multiple_conversations__keeps_ordinals_isolated(
+    tmp_path: Path,
+) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, 12, 0, 0, tzinfo=UTC)
 
@@ -116,7 +120,9 @@ def test_sqlite_conversation_repository__multiple_conversations__keeps_ordinals_
     ]
 
 
-def test_sqlite_conversation_repository__append_to_missing_conversation__raises(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__append_to_missing_conversation__raises(
+    tmp_path: Path,
+) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, tzinfo=UTC)
 
@@ -127,7 +133,9 @@ def test_sqlite_conversation_repository__append_to_missing_conversation__raises(
         )
 
 
-def test_sqlite_conversation_repository__create_conversation_duplicate__raises(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__create_conversation_duplicate__raises(
+    tmp_path: Path,
+) -> None:
     repo, _ = _repo(tmp_path)
     t = datetime(2026, 5, 15, tzinfo=UTC)
     repo.create_conversation(conversation_id="c1", now=t)
@@ -135,7 +143,9 @@ def test_sqlite_conversation_repository__create_conversation_duplicate__raises(t
         repo.create_conversation(conversation_id="c1", now=t)
 
 
-def test_sqlite_conversation_repository__sqlite_error__wrapped_as_repository_error(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__sqlite_error__wrapped_as_repository_error(
+    tmp_path: Path,
+) -> None:
     db_path = tmp_path / "data" / "app.db"
     run_migrations(db_path)
 
@@ -251,7 +261,9 @@ def test_sqlite_conversation_repository__get_conversation__returns_messages_and_
     ]
 
 
-def test_sqlite_conversation_repository__get_conversation_missing__returns_none(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__get_conversation_missing__returns_none(
+    tmp_path: Path,
+) -> None:
     repo, _ = _repo(tmp_path)
 
     assert repo.get_conversation(conversation_id="missing") is None
@@ -310,7 +322,9 @@ def test_sqlite_conversation_repository__delete_conversation__removes_parent_mes
     assert citations == []
 
 
-def test_sqlite_conversation_repository__delete_conversation_missing__returns_false(tmp_path: Path) -> None:
+def test_sqlite_conversation_repository__delete_conversation_missing__returns_false(
+    tmp_path: Path,
+) -> None:
     repo, _ = _repo(tmp_path)
 
     assert repo.delete_conversation(conversation_id="missing") is False

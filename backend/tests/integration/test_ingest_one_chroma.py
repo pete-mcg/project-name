@@ -45,7 +45,9 @@ def _collection_rows(vector_store: ChromaVectorStore, source_path: str):
     return coll.get(where={"source_path": source_path})
 
 
-def test_ingest_one__default_case__writes_vectors_queryable_in_collection(ingest_one) -> None:
+def test_ingest_one__default_case__writes_vectors_queryable_in_collection(
+    ingest_one,
+) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
     result = uc(path=path)
@@ -58,7 +60,9 @@ def test_ingest_one__default_case__writes_vectors_queryable_in_collection(ingest
     )
 
 
-def test_ingest_one__same_file_reingested__keeps_vectors_deduplicated(ingest_one) -> None:
+def test_ingest_one__same_file_reingested__keeps_vectors_deduplicated(
+    ingest_one,
+) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
     first = uc(path=path)

@@ -7,7 +7,9 @@ from local_rag.application.services.chat_cancellation_registry import (
 )
 
 
-def test_chat_cancellation_registry__register__returns_handle_and_get_finds_it() -> None:
+def test_chat_cancellation_registry__register__returns_handle_and_get_finds_it() -> (
+    None
+):
     registry = ChatCancellationRegistry()
 
     handle = registry.register("message-1")
@@ -34,7 +36,9 @@ def test_chat_cancellation_registry__unregister__removes_handle() -> None:
     assert registry.get("message-1") is None
 
 
-def test_chat_cancellation_registry__concurrent_distinct_registrations__do_not_collide() -> None:
+def test_chat_cancellation_registry__concurrent_distinct_registrations__do_not_collide() -> (
+    None
+):
     registry = ChatCancellationRegistry()
 
     def register(index: int) -> None:
@@ -46,7 +50,9 @@ def test_chat_cancellation_registry__concurrent_distinct_registrations__do_not_c
     assert all(registry.get(f"message-{index}") is not None for index in range(50))
 
 
-def test_chat_cancellation_registry__stop_active_message_sets_cancelled_and__returns_active() -> None:
+def test_chat_cancellation_registry__stop_active_message_sets_cancelled_and__returns_active() -> (
+    None
+):
     registry = ChatCancellationRegistry()
     handle = registry.register("message-1")
 
@@ -74,7 +80,9 @@ def test_chat_cancellation_registry__stop_finished_message__returns_finished() -
     assert result == "finished"
 
 
-def test_chat_cancellation_registry__message_unregistered__marks_finished_for_idempotent_stop() -> None:
+def test_chat_cancellation_registry__message_unregistered__marks_finished_for_idempotent_stop() -> (
+    None
+):
     registry = ChatCancellationRegistry()
     registry.register("message-1")
 

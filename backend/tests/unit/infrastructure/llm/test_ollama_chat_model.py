@@ -18,7 +18,9 @@ def _model(handler, *, default_model: str = "phi3:mini") -> OllamaChatModel:
     )
 
 
-def test_ollama_chat_model__stream__passes_default_model_in_request_when_no_override() -> None:
+def test_ollama_chat_model__stream__passes_default_model_in_request_when_no_override() -> (
+    None
+):
     captured: dict = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -62,7 +64,9 @@ def test_ollama_chat_model__timeout__raises_model_not_available_with_effective_m
     assert exc.value.model_name == "llama3:8b"
 
 
-def test_ollama_chat_model__404_response__raises_model_not_available__ac_004_001_003() -> None:
+def test_ollama_chat_model__404_response__raises_model_not_available__ac_004_001_003() -> (
+    None
+):
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(404, text='{"error":"model not found"}')
 
@@ -72,7 +76,9 @@ def test_ollama_chat_model__404_response__raises_model_not_available__ac_004_001
     assert exc.value.model_name == "ghost"
 
 
-def test_ollama_chat_model__model_not_found_in_body__raises_model_not_available__ac_004_001_003() -> None:
+def test_ollama_chat_model__model_not_found_in_body__raises_model_not_available__ac_004_001_003() -> (
+    None
+):
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, text='{"error":"model \\"x\\" not found"}')
 

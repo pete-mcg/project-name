@@ -278,7 +278,9 @@ def test_run_indexing__corrupted_file__is_skipped_with_reason__ac_001_002_003() 
     assert item.reason is not None and item.reason.startswith("parse_error:")
 
 
-def test_run_indexing__missing_folder_reported_and_run__continues__ac_001_003_004() -> None:
+def test_run_indexing__missing_folder_reported_and_run__continues__ac_001_003_004() -> (
+    None
+):
     run, repo, _ = _run(
         folders=[_folder("/missing"), _folder("/docs")],
         readable={"/missing": False, "/docs": True},
@@ -315,7 +317,9 @@ def test_run_indexing__files_discovered__sets_progress_total__ac_001_004_001() -
     assert discover_update < first_indexed
 
 
-def test_run_indexing__successful_run_finishes__reports_summary_counts__ac_001_004_002() -> None:
+def test_run_indexing__successful_run_finishes__reports_summary_counts__ac_001_004_002() -> (
+    None
+):
     run, _, _ = _run(
         folders=[_folder("/docs")],
         walker_results={
@@ -355,7 +359,9 @@ def test_run_indexing__empty_folder__completes_without_error__ac_001_004_003() -
     assert run.error_reason is None
 
 
-def test_run_indexing__catastrophic_failure__discards_partial_progress__ac_001_004_004() -> None:
+def test_run_indexing__catastrophic_failure__discards_partial_progress__ac_001_004_004() -> (
+    None
+):
     ingest = FakeIngestOne(
         {
             "/docs/a.txt": _success("/docs/a.txt"),

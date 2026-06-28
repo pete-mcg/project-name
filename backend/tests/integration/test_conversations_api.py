@@ -143,7 +143,9 @@ async def test_conversations_api__unreadable_conversation__returns_error_and_lis
     assert [item["id"] for item in listing.json()] == ["c2", "c1"]
 
 
-async def test_conversations_api__get_conversation_missing__returns_404(tmp_path: Path) -> None:
+async def test_conversations_api__get_conversation_missing__returns_404(
+    tmp_path: Path,
+) -> None:
     async for client, _app in _client(tmp_path):
         response = await client.get("/conversations/missing")
 
@@ -151,7 +153,9 @@ async def test_conversations_api__get_conversation_missing__returns_404(tmp_path
     assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
-async def test_conversations_api__delete_conversation__removes_it__ac_003_004_001(tmp_path: Path) -> None:
+async def test_conversations_api__delete_conversation__removes_it__ac_003_004_001(
+    tmp_path: Path,
+) -> None:
     async for client, app in _client(tmp_path):
         _seed_conversations(_repo(app))
         response = await client.delete("/conversations/c1")
@@ -169,7 +173,9 @@ async def test_conversations_api__delete_conversation__removes_it__ac_003_004_00
     assert citations == 0
 
 
-async def test_conversations_api__delete_conversation_missing__returns_404(tmp_path: Path) -> None:
+async def test_conversations_api__delete_conversation_missing__returns_404(
+    tmp_path: Path,
+) -> None:
     async for client, _app in _client(tmp_path):
         response = await client.delete("/conversations/missing")
 

@@ -41,7 +41,9 @@ def test_prompt_window__trim_history__can_drop_all_when_budget_zero() -> None:
     assert trim_history(history, budget_tokens=0) == []
 
 
-def test_prompt_window__trim_history__drops_one_message_at_a_time_regardless_of_role() -> None:
+def test_prompt_window__trim_history__drops_one_message_at_a_time_regardless_of_role() -> (
+    None
+):
     history = [
         ChatMessage(role="user", content="X" * 40),
         ChatMessage(role="assistant", content="Y" * 40),

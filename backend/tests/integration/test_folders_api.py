@@ -98,7 +98,9 @@ async def test_folders_api__delete__returns_204_and_list_no_longer_contains_it(
     assert (await c.get("/folders")).json()["folders"] == []
 
 
-async def test_folders_api__delete_unknown_id__returns_404(client: tuple[AsyncClient, Path]) -> None:
+async def test_folders_api__delete_unknown_id__returns_404(
+    client: tuple[AsyncClient, Path],
+) -> None:
     c, _ = client
     res = await c.delete("/folders/ghost")
     assert res.status_code == 404

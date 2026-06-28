@@ -42,7 +42,9 @@ def test_sse_event_contract__error_sse_event_format__uses_compact_json() -> None
     )
 
 
-def test_sse_event_contract__question_too_large__is_valid_chat_error_event_payload() -> None:
+def test_sse_event_contract__question_too_large__is_valid_chat_error_event_payload() -> (
+    None
+):
     from local_rag.api.schemas.chat import ChatErrorEventPayload
 
     payload = ChatErrorEventPayload(

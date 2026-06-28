@@ -41,7 +41,9 @@ class FakeProbe:
         return self._all or path in self._readable
 
 
-def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_001(tmp_path) -> None:
+def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_001(
+    tmp_path,
+) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -54,7 +56,9 @@ def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_00
     assert listed.recovery_failed is False
 
 
-def test_folder_use_cases__two_folders_added__returns_both_in_list__ac_001_001_002(tmp_path) -> None:
+def test_folder_use_cases__two_folders_added__returns_both_in_list__ac_001_001_002(
+    tmp_path,
+) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
     add = AddFolder(repo=repo, probe=probe)
@@ -70,7 +74,9 @@ def test_folder_use_cases__two_folders_added__returns_both_in_list__ac_001_001_0
     assert {f.path for f in listed.folders} == {str(a.resolve()), str(b.resolve())}
 
 
-def test_folder_use_cases__add_nonexistent_path__raises_folder_not_usable_error__ac_001_001_003() -> None:
+def test_folder_use_cases__add_nonexistent_path__raises_folder_not_usable_error__ac_001_001_003() -> (
+    None
+):
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)
@@ -80,7 +86,9 @@ def test_folder_use_cases__add_nonexistent_path__raises_folder_not_usable_error_
     assert repo.list().folders == ()
 
 
-def test_folder_use_cases__add_unreadable_path__raises_folder_not_usable_error__ac_001_001_003() -> None:
+def test_folder_use_cases__add_unreadable_path__raises_folder_not_usable_error__ac_001_001_003() -> (
+    None
+):
     repo = FakeFolderRepository()
     probe = FakeProbe()
     add = AddFolder(repo=repo, probe=probe)

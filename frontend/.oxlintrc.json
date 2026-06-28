@@ -6,5 +6,12 @@
   "rules": {
     "complexity": ["error", 5],
     "max-depth": ["error", 3]
-  }
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "test-results/**",
+    ".playwright-cli/**"
+  ]
 }

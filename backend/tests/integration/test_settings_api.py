@@ -51,7 +51,9 @@ async def test_settings_api__get__returns_default_when_nothing_persisted__ac_004
     assert response.json() == {"name": default}
 
 
-async def test_settings_api__put_then_get__returns_new_value__ac_004_001_001(tmp_path: Path) -> None:
+async def test_settings_api__put_then_get__returns_new_value__ac_004_001_001(
+    tmp_path: Path,
+) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         put = await client.put("/settings/chat-model", json={"name": "llama3:8b"})
         get = await client.get("/settings/chat-model")
@@ -61,7 +63,9 @@ async def test_settings_api__put_then_get__returns_new_value__ac_004_001_001(tmp
     assert get.json() == {"name": "llama3:8b"}
 
 
-async def test_settings_api__persistence__survives_restart__ac_004_001_001(tmp_path: Path) -> None:
+async def test_settings_api__persistence__survives_restart__ac_004_001_001(
+    tmp_path: Path,
+) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         await client.put("/settings/chat-model", json={"name": "llama3:8b"})
 
@@ -104,7 +108,9 @@ async def test_settings_api__available__returns_unreachable_with_empty_models__a
     }
 
 
-async def test_settings_api__put_empty_name__returns_400_invalid_model_name(tmp_path: Path) -> None:
+async def test_settings_api__put_empty_name__returns_400_invalid_model_name(
+    tmp_path: Path,
+) -> None:
     async for client, _app in _client(tmp_path, _reachable_probe()):
         response = await client.put("/settings/chat-model", json={"name": ""})
 

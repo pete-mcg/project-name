@@ -2,11 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   // Main entry is `src/main.tsx`, which is auto-discovered and so no explicit entry needed.
   "entry": [
-    "steiger.config.js" // This file is added as an entry as Knip doesn't know `npm run lint:fsd` depends on it, and so would otherwise report the packages this file imports as unused.
+    "steiger.config.js", // This file is added as an entry as Knip doesn't know `npm run lint:fsd` depends on it, and so would otherwise report the packages this file imports as unused.
   ],
-  "project": [
-    "src/**/*.{ts,tsx,css}",
-    "tests/**/*.{ts,tsx}", 
-    "*.config.{js,ts}"
-  ]
+  "project": ["src/**/*.{ts,tsx,css}", "tests/**/*.{ts,tsx}", "*.config.{js,ts}"],
 }

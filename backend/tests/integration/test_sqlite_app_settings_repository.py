@@ -22,16 +22,22 @@ def repo(
     yield SqliteAppSettingsRepository(connect=lambda: connect(settings.sqlite_path))
 
 
-def test_sqlite_app_settings_repository__get_missing_key__returns_none(repo: SqliteAppSettingsRepository) -> None:
+def test_sqlite_app_settings_repository__get_missing_key__returns_none(
+    repo: SqliteAppSettingsRepository,
+) -> None:
     assert repo.get(key="chat_model") is None
 
 
-def test_sqlite_app_settings_repository__set_then_get__returns_value(repo: SqliteAppSettingsRepository) -> None:
+def test_sqlite_app_settings_repository__set_then_get__returns_value(
+    repo: SqliteAppSettingsRepository,
+) -> None:
     repo.set(key="chat_model", value="phi3:mini")
     assert repo.get(key="chat_model") == "phi3:mini"
 
 
-def test_sqlite_app_settings_repository__set_existing_key__upserts(repo: SqliteAppSettingsRepository) -> None:
+def test_sqlite_app_settings_repository__set_existing_key__upserts(
+    repo: SqliteAppSettingsRepository,
+) -> None:
     repo.set(key="chat_model", value="phi3:mini")
     repo.set(key="chat_model", value="llama3:8b")
     assert repo.get(key="chat_model") == "llama3:8b"

@@ -374,7 +374,9 @@ async def test_chat_api__stop_unknown_message__returns_404(tmp_path: Path) -> No
     assert response.json()["detail"]["code"] == "message_not_found"
 
 
-async def test_chat_api__stop_finished_message__is_idempotent_204(tmp_path: Path) -> None:
+async def test_chat_api__stop_finished_message__is_idempotent_204(
+    tmp_path: Path,
+) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
     async for client, _app in _client_with_fake(tmp_path, fake):
@@ -564,7 +566,9 @@ async def test_chat_api__default_case__round_trip_persists_user_assistant_citati
     assert [r["source_filename"] for r in citations] == ["notes.txt"]
 
 
-async def test_chat_api__empty_session__writes_no_row__ac_003_001_002(tmp_path: Path) -> None:
+async def test_chat_api__empty_session__writes_no_row__ac_003_001_002(
+    tmp_path: Path,
+) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
     async for client, app in _client_with_fake(tmp_path, fake):

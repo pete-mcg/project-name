@@ -108,7 +108,9 @@ async def test_indexing_api__folder_configured_on_startup__kicks_off_run__ac_001
     assert count.json()["count"] > 0
 
 
-async def test_indexing_api__reindex_requested_after_new_files__picks_up_new_files__ac_001_003_002(tmp_path: Path) -> None:
+async def test_indexing_api__reindex_requested_after_new_files__picks_up_new_files__ac_001_003_002(
+    tmp_path: Path,
+) -> None:
     from local_rag.main import create_app
 
     settings = _settings(tmp_path)
@@ -130,7 +132,9 @@ async def test_indexing_api__reindex_requested_after_new_files__picks_up_new_fil
     assert second_count > first_count
 
 
-async def test_indexing_api__double_post__returns_409__ac_001_003_003(tmp_path: Path) -> None:
+async def test_indexing_api__double_post__returns_409__ac_001_003_003(
+    tmp_path: Path,
+) -> None:
     from local_rag.main import create_app
 
     settings = _settings(tmp_path)
@@ -165,7 +169,9 @@ async def test_indexing_api__get_current__returns_404_when_no_runs_and_no_folder
     assert response.json() == {"detail": "no indexing runs yet"}
 
 
-async def test_indexing_api__empty_collection__returns_zero_document_count(tmp_path: Path) -> None:
+async def test_indexing_api__empty_collection__returns_zero_document_count(
+    tmp_path: Path,
+) -> None:
     from local_rag.main import create_app
 
     app = create_app(

@@ -19,7 +19,9 @@ def test_ollama_embedder__empty_texts__returns_empty_no_http() -> None:
     assert embedder.embed(texts=[]) == []
 
 
-def test_ollama_embedder__embed_called__posts_to_api_embed_with_model_and_input() -> None:
+def test_ollama_embedder__embed_called__posts_to_api_embed_with_model_and_input() -> (
+    None
+):
     seen: dict[str, object] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
