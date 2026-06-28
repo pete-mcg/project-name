@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="local-rag logo" width="260" src="docs/assets/local-rag-logo.png">
+  <img alt="local-rag logo" width="260" src="docs/assets/logo.png">
 </p>
 
 <h1 align="center">local-rag</h1>
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/pete-mcg/local-rag/releases">
-    <img alt="Release" src="https://img.shields.io/github/v/release/pete-mcg/local-rag?label=release">
+    <img alt="Release" src="https://img.shields.io/github/v/release/pete-mcg/local-rag?include_prereleases&amp;sort=semver&amp;label=release">
   </a>
   <a href="https://github.com/pete-mcg/local-rag/actions/workflows/ci.yml">
     <img alt="CI" src="https://github.com/pete-mcg/local-rag/actions/workflows/ci.yml/badge.svg?branch=main">
@@ -24,10 +24,9 @@
   <a href="docker-compose.yml">
     <img alt="Docker Compose" src="https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white">
   </a>
-  <a href="https://github.com/pete-mcg/local-rag/pkgs/container/local-rag">
-    <img alt="GHCR image" src="https://img.shields.io/badge/ghcr-local--rag-181717?logo=github">
+  <a href="https://github.com/users/pete-mcg/packages/container/package/local-rag-prod">
+    <img alt="GHCR image" src="https://img.shields.io/badge/ghcr-local--rag--prod-181717?logo=github">
   </a>
-  <img alt="Local first" src="https://img.shields.io/badge/local--first-RAG-2ea44f">
 </p>
 
 A minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. Privacy-minded users point it at folders of their own documents (notes, PDFs, manuals, Word files); the app indexes them and answers natural-language questions using a locally-running open-source model, showing inline citations with source snippets so every answer is verifiable. Conversations are saved locally so they can be revisited.
