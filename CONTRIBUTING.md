@@ -2,7 +2,7 @@
 
 ## Philosophy
 
-> We prefer obvious, readable code over clever code.
+> We prefer obvious, readable code over clever tricks.
 > When developers can predict where things live and how they're written, the code feels much simpler.
 
 ---
@@ -495,7 +495,7 @@ And setup to adhere to the discovery conventions of the specific test runner (be
 - Vitest searches for `test(...)` / `it(...)` within files `*.test.ts(x)` / `*.spec.ts(x)`. We prefer `*test.ts(x)` within this repo.
 - Playwright searches for `test(...)` within files `*.test.ts` / `*.spec.ts`. We prefer `*.spec.ts` within this repo.
 
-**Objective:** a failing test name should tell you both the scenario and the broken behaviour without reading the body.
+**Objective:** Treat the test name as the documentation - a failing test name should tell you both the scenario and the broken behaviour without reading the body. 
 
 Each test case name must describe:
 
