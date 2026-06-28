@@ -1,5 +1,10 @@
 # Contributing
 
+## Philosophy
+
+> We prefer obvious, readable code over clever code.
+> When developers can predict where things live and how they're written, the code feels much simpler.
+
 ---
 
 ## Tech-stack
@@ -599,3 +604,9 @@ Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctnes
 Our linter is configured to use this same default ruleset, except elevated to `error`, and extended with the following rules:
     - `complexity`
     - `max-depth`
+
+---
+
+## Code Comments
+
+Use comments only for "why", not "what". All comments begin with prefix "why: "
