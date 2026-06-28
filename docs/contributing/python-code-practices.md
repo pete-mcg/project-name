@@ -55,7 +55,7 @@ When reviewing code, ask:
   - [Avoid Bare Exceptions](#avoid-bare-exceptions)
   - [Easier to Ask Forgiveness than Permission](#easier-to-ask-forgiveness-than-permission-eafp)
 - [Types](#types)
-  - [Add Type Hints To Public Code](#add-type-hints-to-public-code)
+  - [Add Type Hints](#add-type-hints)
   - [Avoid Any Where Possible](#avoid-any-where-possible)
 - [Maintainability](#maintainability)
   - [Don't Repeat Yourself (DRY)](#dont-repeat-yourself-dry)
