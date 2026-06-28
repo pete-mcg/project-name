@@ -1,5 +1,41 @@
 # Python Code Practices
 
+## Code Review Checklist
+
+When reviewing code, ask:
+
+### Function Design
+
+* [ ] Does each function do only the one thing that its name promises?
+* [ ] Does each function stay at one consistent level of abstraction?
+* [X] Are functions simple, with low branching complexity and limited nesting? _(covered by linter)_
+* [ ] Is the code obvious to a human reader rather than unnecessarily clever?
+* [X] Is state passed explicitly instead of hidden in globals? _(covered by linter)_
+* [ ] Is business logic separated from databases, HTTP clients, files, frameworks, and other implementation details?
+
+### Make Illegal States Impossible
+
+* [ ] Are unexplained numbers and strings named as constants?
+* [ ] Are constrained sets of values represented with enums instead of scattered raw strings?
+* [ ] Is structured domain data represented with dataclasses instead of anonymous dictionaries?
+* [ ] Is external input validated with Pydantic at IO boundaries before entering core logic?
+
+### Exception Handling
+
+* [ ] Are `try` blocks narrow enough to cover only the operation expected to fail?
+* [X] Are specific exceptions caught instead of bare or overly broad exceptions? _(covered by linter)_
+* [ ] Is EAFP used where the check only predicts whether the next operation will fail?
+
+### Types
+
+* [X] Do public functions have type hints for parameters and return values? _(covered by linter)_
+* [X] Is `Any` avoided or narrowed as soon as possible when it is genuinely needed? _(covered by linter)_
+
+### Maintainability
+
+* [ ] Is duplicated knowledge extracted when copies should always change together?
+* [ ] Does the code follow the existing structure, naming, layout, imports, and error-handling conventions of the codebase?
+
 ## Table Of Contents
 
 - [Function Design](#function-design)
@@ -24,8 +60,6 @@
 - [Maintainability](#maintainability)
   - [Don't Repeat Yourself (DRY)](#dont-repeat-yourself-dry)
   - [Make Structure Consistent Everywhere](#make-structure-consistent-everywhere)
-
-
 
 ## Function Design
 

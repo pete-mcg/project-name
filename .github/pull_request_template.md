@@ -10,6 +10,12 @@ main -> dev: chore(sync): sync main back into dev.
 Why is this change required and what problem does it solve?
 -->
 
+<!--
+If your PR changes more than 400 lines, uncomment this section below.
+#### LARGE PR WARNING
+Explain why the PR is large and why it cannot be reasonably split.
+-->
+
 ### Description
 
 <!--
@@ -24,6 +30,8 @@ Before submitting this PR, please make sure:
 
 - [ ] My PR is small, focused and fulfils a single purpose. Greater than 400 line changes are **by exception**.
 - [ ] I have launched the app and interacted with it manually, and not just relied on automated quality checks.
-- [ ] E2E tests pass.
+- [ ] CI passes locally (`task ci`).
+- [ ] E2E tests pass locally (`task test:e2e`).
 - [ ] I have updated relevant documentation.
 - [ ] Where AI has been used, I have reviewed the code produced and can defend it.
+- [ ] I have self-reviewed my code, following `docs/python-code-practices.md`
