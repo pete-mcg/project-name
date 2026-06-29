@@ -101,7 +101,7 @@ tasks:
       - task: docs:build
 
   deps:update:
-    desc: Update backend and frontend dependencies within existing constraints.
+    desc: Refresh backend and frontend lockfiles within existing manifest constraints.
     cmds:
       - task: deps:update:backend
       - task: deps:update:frontend
