@@ -40,6 +40,7 @@ frontend/test-results/
 frontend/playwright-report/
 frontend/.playwright/
 **/.playwright-cli/
+sample-docs/e2e-*/
 
 # Local data dirs
 /data/
