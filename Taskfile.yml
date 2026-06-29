@@ -100,6 +100,26 @@ tasks:
       - task: build
       - task: docs:build
 
+  deps:update:
+    desc: Update backend and frontend dependencies within existing constraints.
+    cmds:
+      - task: deps:update:backend
+      - task: deps:update:frontend
+
+  deps:update:backend:
+    internal: true
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - uv lock --upgrade
+      - uv sync
+
+  deps:update:frontend:
+    internal: true
+    dir: '{{.FRONTEND_DIR}}'
+    cmds:
+      - npm update
+      - npm install
+
   up:
     desc: Start the Docker Compose stack.
     cmds:
