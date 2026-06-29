@@ -47,6 +47,29 @@ async function recreateBackend(composeFiles: string[]) {
   await waitForBackend();
 }
 
+export async function resetE2eAppState() {
+  await execFileAsync(
+    "docker",
+    ["compose", "-p", COMPOSE_PROJECT, "-f", COMPOSE_FILE, "down", "--remove-orphans"],
+    { timeout: 5 * 60_000 },
+  );
+
+  try {
+    await execFileAsync("docker", ["volume", "rm", `${COMPOSE_PROJECT}_app-data`], {
+      timeout: 60_000,
+    });
+  } catch {
+    // why: The first reset may run before Docker has created the named app-data volume.
+  }
+
+  await execFileAsync(
+    "docker",
+    ["compose", "-p", COMPOSE_PROJECT, "-f", COMPOSE_FILE, "up", "--build", "-d"],
+    { timeout: 20 * 60_000 },
+  );
+  await waitForBackend();
+}
+
 export async function recreateBackendUnreachable() {
   await recreateBackend([COMPOSE_FILE, OVERRIDE_FILE]);
 }

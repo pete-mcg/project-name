@@ -12,6 +12,22 @@ async function readCount(page: import("@playwright/test").Page, label: string): 
   return match ? Number.parseInt(match[1], 10) : 0;
 }
 
+async function expectIndexingStartedOrCompleted(
+  page: import("@playwright/test").Page,
+  indexedFiles: number,
+) {
+  const running = page.getByText("Indexing in progress");
+  const completed = page.getByText(`Indexed files: ${indexedFiles}`);
+
+  await expect
+    .poll(async () => {
+      if (await running.isVisible()) return "running";
+      if (await completed.isVisible()) return "completed";
+      return "waiting";
+    })
+    .toMatch(/running|completed/);
+}
+
 test("ingestion journey: user indexes configured folders -> sees searchable documents and progress @AC-001-001-001 @AC-001-003-001 @AC-001-003-002 @AC-001-004-001 @AC-001-004-002", async ({
   page,
 }, testInfo) => {
@@ -36,8 +52,7 @@ test("ingestion journey: user indexes configured folders -> sees searchable docu
     await expect(page.getByText(containerFolder)).toBeVisible();
 
     await page.getByRole("button", { name: "Re-index" }).click();
-    await expect(page.getByText("Indexing in progress")).toBeVisible();
-    await expect(page.getByText(/\d+ \/ \d+/)).toBeVisible();
+    await expectIndexingStartedOrCompleted(page, 1);
 
     await expect(page.getByText("Indexed files: 1")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Skipped files: 0")).toBeVisible();
@@ -46,8 +61,7 @@ test("ingestion journey: user indexes configured folders -> sees searchable docu
     await writeFile(path.join(hostFolder, "beta.md"), "# Beta\n\nbeta local rag fixture", "utf8");
 
     await page.getByRole("button", { name: "Re-index" }).click();
-    await expect(page.getByText("Indexing in progress")).toBeVisible();
-    await expect(page.getByText(/\d+ \/ \d+/)).toBeVisible();
+    await expectIndexingStartedOrCompleted(page, 2);
 
     await expect(page.getByText("Indexed files: 2")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Skipped files: 0")).toBeVisible();

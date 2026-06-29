@@ -2,7 +2,11 @@ import { expect, test } from "@playwright/test";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { recreateBackendReachable, recreateBackendUnreachable } from "./utils/backend";
+import {
+  recreateBackendReachable,
+  recreateBackendUnreachable,
+  resetE2eAppState,
+} from "./utils/backend";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
@@ -10,7 +14,7 @@ const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 test("setup and errors journey: user starts from missing prerequisites -> sees recovery guidance @AC-004-003-001 @AC-004-001-001 @AC-004-002-001 @AC-004-002-002", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(5 * 60_000);
+  test.setTimeout(10 * 60_000);
 
   const fixtureId = `e2e-setup-${Date.now()}-${testInfo.workerIndex}`;
   const hostFolder = path.join(sampleDocsDir, fixtureId);
@@ -19,6 +23,8 @@ test("setup and errors journey: user starts from missing prerequisites -> sees r
   await mkdir(hostFolder, { recursive: true });
 
   try {
+    await resetE2eAppState();
+
     await writeFile(
       path.join(hostFolder, "mira.txt"),
       [
