@@ -2,7 +2,7 @@
 
 import logging
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Self, cast
 
 import chromadb
 
@@ -22,7 +22,7 @@ class ChromaVectorStore:
 
     def close(self) -> None:
         """Close the underlying Chroma client and release database resources."""
-        self._client.close()
+        cast(Any, self._client).close()
 
     def __enter__(self) -> Self:
         """Enter a context manager for deterministic client cleanup."""
