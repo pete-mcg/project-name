@@ -26,18 +26,24 @@ class StubEmbedder:
 @pytest.fixture
 def ingest_one(tmp_path):
     vector_store = ChromaVectorStore(tmp_path / "chroma")
-    return IngestOne(
-        loaders={
-            ".txt": TxtLoader(),
-            ".md": MarkdownLoader(),
-            ".pdf": PdfLoader(),
-            ".docx": DocxLoader(),
-        },
-        chunker=RecursiveCharacterChunker(),
-        embedder=StubEmbedder(),
-        vector_store=vector_store,
-        collection_name=COLLECTION,
-    ), vector_store
+    try:
+        yield (
+            IngestOne(
+                loaders={
+                    ".txt": TxtLoader(),
+                    ".md": MarkdownLoader(),
+                    ".pdf": PdfLoader(),
+                    ".docx": DocxLoader(),
+                },
+                chunker=RecursiveCharacterChunker(),
+                embedder=StubEmbedder(),
+                vector_store=vector_store,
+                collection_name=COLLECTION,
+            ),
+            vector_store,
+        )
+    finally:
+        vector_store.close()
 
 
 def _collection_rows(vector_store: ChromaVectorStore, source_path: str):

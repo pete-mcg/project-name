@@ -1,5 +1,6 @@
 import shutil
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -63,7 +64,10 @@ def stack(tmp_path: Path):
     vector_store = ChromaVectorStore(tmp_path / "chroma")
     folder_repo = SqliteFolderRepository(connect=lambda: connect(db_path))
     run_repo = SqliteIndexingRunRepository(connect=lambda: connect(db_path))
-    return db_path, vector_store, folder_repo, run_repo
+    try:
+        yield db_path, vector_store, folder_repo, run_repo
+    finally:
+        vector_store.close()
 
 
 def _ingest_one(vector_store: ChromaVectorStore) -> IngestOne:
@@ -181,7 +185,7 @@ def test_run_indexing__full_happy_path__persists_run_and_items(
     assert run.failed == 1
     assert run_repo.get(run_id="run-happy") == run
 
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         rows = conn.execute(
             "SELECT path, outcome, reason FROM indexing_run_items WHERE run_id = ?",
             ("run-happy",),

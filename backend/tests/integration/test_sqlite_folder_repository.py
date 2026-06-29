@@ -1,5 +1,6 @@
 import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -71,7 +72,7 @@ def test_sqlite_folder_repository__corrupt_row__is_skipped_and_flag_set__ac_004_
     good = _folder(path="/good/path", id_="good")
     repo.add(folder=good)
 
-    with sqlite3.connect(settings.sqlite_path) as raw:
+    with closing(sqlite3.connect(settings.sqlite_path)) as raw:
         raw.execute(
             "INSERT INTO folders(id, path, added_at) VALUES (?, ?, ?)",
             ("bad", "/bad/path", "not-a-date"),

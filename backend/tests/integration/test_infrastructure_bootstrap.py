@@ -1,3 +1,5 @@
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -25,9 +27,7 @@ async def test_infrastructure_bootstrap__app__bootstraps_sqlite_and_chroma(
         sqlite_path = data_dir / "app.db"
         assert sqlite_path.exists()
 
-        import sqlite3
-
-        with sqlite3.connect(sqlite_path) as conn:
+        with closing(sqlite3.connect(sqlite_path)) as conn:
             rows = conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()

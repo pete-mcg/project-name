@@ -1,5 +1,6 @@
 import sqlite3
 from collections.abc import AsyncIterator
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -114,7 +115,7 @@ async def test_folders_api__corrupt_row__yields_recovery_failed_true_in_get__ac_
     good.mkdir()
     assert (await c.post("/folders", json={"path": str(good)})).status_code == 201
 
-    with sqlite3.connect(data_dir / "app.db") as raw:
+    with closing(sqlite3.connect(data_dir / "app.db")) as raw:
         raw.execute(
             "INSERT INTO folders(id, path, added_at) VALUES (?, ?, ?)",
             ("badrow", "/bad/p", "not-a-date"),

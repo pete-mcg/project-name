@@ -2,7 +2,7 @@
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import chromadb
 
@@ -19,6 +19,18 @@ class ChromaVectorStore:
         persist_dir.mkdir(parents=True, exist_ok=True)
         self._client = chromadb.PersistentClient(path=str(persist_dir))
         log.info("chroma initialised (path=%s)", persist_dir)
+
+    def close(self) -> None:
+        """Close the underlying Chroma client and release database resources."""
+        self._client.close()
+
+    def __enter__(self) -> Self:
+        """Enter a context manager for deterministic client cleanup."""
+        return self
+
+    def __exit__(self, *_) -> None:
+        """Exit a context manager and close database resources."""
+        self.close()
 
     def get_or_create_collection(self, name: str) -> Any:
         """Get or create a collection with cosine similarity metric."""

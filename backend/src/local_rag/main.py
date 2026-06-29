@@ -137,9 +137,18 @@ def _lifespan(
             scheduler_override=scheduler_override,
             llm_runtime_status_probe_override=llm_runtime_status_probe_override,
         )
-        yield
+        try:
+            yield
+        finally:
+            _shutdown_app_state(app)
 
     return lifespan
+
+
+def _shutdown_app_state(app: FastAPI) -> None:
+    vector_store = getattr(app.state, "vector_store", None)
+    if vector_store is not None:
+        vector_store.close()
 
 
 def _initialize_app_state(
