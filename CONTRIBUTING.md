@@ -338,7 +338,7 @@ Descriptions:
 ## Packages
 
 Three packages:
-- test (uses any branch tagged with commit hash)
+- playground (uses any branch tagged with commit hash)
 - dev (uses dev branch tagged with commit hash)
 - prod (uses main branch tagged with release)
 
@@ -369,7 +369,7 @@ Must be run as part of every pull request and push to development or main branch
 
 ## CD
 
-- Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-test-image.yml` for example).
+- Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-playground-image.yml` for example).
 - Automatic deployment (using GitHub actions) may be configured (see `deploy.yml`)
 
 ---

@@ -1,4 +1,4 @@
-name: Publish Test Image
+name: Publish Playground Image
 
 on:
   workflow_dispatch:
@@ -16,8 +16,8 @@ env:
   IMAGE_BASE: ghcr.io/${{ github.repository }}
 
 jobs:
-  publish-test-image:
-    name: Build and publish test image
+  publish-playground-image:
+    name: Build and publish playground image
     runs-on: ubuntu-latest
 
     steps:
@@ -46,13 +46,13 @@ jobs:
 
           {
             echo "tags<<EOF"
-            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${short_sha}"
-            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${build_stamp}"
-            echo "${IMAGE_BASE}-test:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
+            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${short_sha}"
+            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${build_stamp}"
+            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Build and push test image
+      - name: Build and push playground image
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
         with:
           context: .
