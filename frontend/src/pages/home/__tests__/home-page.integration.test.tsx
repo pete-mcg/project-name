@@ -1,10 +1,14 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { HomePage } from "../ui/home-page";
 import * as api from "@shared/api";
 
 describe("HomePage", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('health client resolves ok -> shows "Backend: ok"', async () => {
     vi.spyOn(api, "fetchHealth").mockResolvedValueOnce({ status: "ok" });
     render(<HomePage />);

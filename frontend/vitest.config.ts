@@ -18,6 +18,7 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    clearMocks: true,
     css: false,
     exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**"],
     coverage: {
