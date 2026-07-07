@@ -323,6 +323,75 @@ describe("useChatSession", () => {
     expect(result.current.messages.at(-1)).toMatchObject({ content: "Answer", status: "complete" });
   });
 
+  it("non-saving warning -> leaves saving unavailable flag off", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "warning",
+        payload: { code: "temporary_notice", message: "Heads up." },
+      });
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Answer" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "complete" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.savingUnavailable).toBe(false);
+    expect(result.current.messages.at(-1)).toMatchObject({ content: "Answer", status: "complete" });
+  });
+
+  it("done event with stopped status -> marks assistant message stopped", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({ type: "token", payload: { messageId: "m1", token: "Partial" } });
+      handlers.onEvent({ type: "done", payload: { messageId: "m1", status: "stopped" } });
+    });
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      content: "Partial",
+      status: "stopped",
+    });
+  });
+
+  it("ChatApiError rejection -> shows API detail on assistant message", async () => {
+    vi.spyOn(api, "sendChatMessage").mockRejectedValueOnce(
+      new api.ChatApiError(400, "empty_input", "Enter text first."),
+    );
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      status: "error",
+      error: "Enter text first.",
+    });
+  });
+
+  it("generic send rejection -> shows fallback error on assistant message", async () => {
+    vi.spyOn(api, "sendChatMessage").mockRejectedValueOnce(new Error("network down"));
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(result.current.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      status: "error",
+      error: "Message could not be sent.",
+    });
+  });
+
   it("startNewChat -> opens a fresh empty conversation with no prior context [AC-003-003-001]", async () => {
     const sendSpy = vi
       .spyOn(api, "sendChatMessage")
@@ -415,6 +484,28 @@ describe("useChatSession", () => {
     expect(onOllamaUnreachable).toHaveBeenCalledWith("ollama serve");
   });
 
+  it("ollama unreachable without hint -> invokes callback with default start command", async () => {
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "error",
+        payload: {
+          code: "ollama_unreachable",
+          message: "Ollama is not reachable.",
+          recoverable: true,
+          hint: null,
+        },
+      });
+    });
+    const onOllamaUnreachable = vi.fn();
+    const { result } = renderHook(() => useChatSession({ onOllamaUnreachable }));
+
+    await act(async () => {
+      await result.current.submit("Q?");
+    });
+
+    expect(onOllamaUnreachable).toHaveBeenCalledWith("ollama serve");
+  });
+
   it("ollama unreachable error occurs -> preserves prior message history", async () => {
     let call = 0;
     vi.spyOn(api, "sendChatMessage").mockImplementation(async (_request, handlers) => {
@@ -475,5 +566,28 @@ describe("useChatSession", () => {
     expect(result.current.messages).toEqual([]);
     expect(result.current.conversationId).toBeNull();
     expect(result.current.savingUnavailable).toBe(true);
+  });
+
+  it("whitespace submit -> does not send a chat message", async () => {
+    const sendSpy = vi.spyOn(api, "sendChatMessage").mockResolvedValue();
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.submit("   ");
+    });
+
+    expect(sendSpy).not.toHaveBeenCalled();
+    expect(result.current.messages).toEqual([]);
+  });
+
+  it("stop with no active message -> does not call stop endpoint", async () => {
+    const stopSpy = vi.spyOn(api, "stopChatMessage").mockResolvedValue();
+    const { result } = renderHook(() => useChatSession());
+
+    await act(async () => {
+      await result.current.stop();
+    });
+
+    expect(stopSpy).not.toHaveBeenCalled();
   });
 });

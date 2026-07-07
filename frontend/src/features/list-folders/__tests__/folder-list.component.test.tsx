@@ -34,4 +34,29 @@ describe("FolderList", () => {
     });
     expect(onRemoved).toHaveBeenCalledWith("a");
   });
+
+  it("remove returns 404 -> treats folder as already removed", async () => {
+    vi.spyOn(api, "removeFolder").mockRejectedValueOnce(new api.FolderApiError(404, "Missing"));
+    const onRemoved = vi.fn();
+
+    render(<FolderList folders={[f("a", "/x")]} onRemoved={onRemoved} />);
+    await userEvent.click(screen.getByRole("button", { name: /Remove folder \/x/i }));
+
+    await waitFor(() => expect(onRemoved).toHaveBeenCalledWith("a"));
+  });
+
+  it("remove returns non-404 -> keeps folder and logs failure", async () => {
+    vi.spyOn(api, "removeFolder").mockRejectedValueOnce(
+      new api.FolderApiError(500, "Still indexed"),
+    );
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onRemoved = vi.fn();
+
+    render(<FolderList folders={[f("a", "/x")]} onRemoved={onRemoved} />);
+    await userEvent.click(screen.getByRole("button", { name: /Remove folder \/x/i }));
+
+    await waitFor(() => expect(consoleSpy).toHaveBeenCalled());
+    expect(onRemoved).not.toHaveBeenCalled();
+    expect(screen.getByText("/x")).toBeInTheDocument();
+  });
 });

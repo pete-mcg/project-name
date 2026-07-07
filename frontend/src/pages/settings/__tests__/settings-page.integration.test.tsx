@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SettingsPage } from "../ui/settings-page";
 import * as api from "@shared/api";
 
@@ -23,6 +23,10 @@ describe("SettingsPage", () => {
     vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
   });
 
+  afterEach(() => {
+    window.location.hash = "";
+  });
+
   it("initial load is empty -> shows empty copy and Add folder button", async () => {
     vi.spyOn(api, "listFolders").mockResolvedValueOnce({
       folders: [],
@@ -31,6 +35,26 @@ describe("SettingsPage", () => {
     render(<SettingsPage />);
     await screen.findByText(/No folders configured\./i);
     expect(screen.getByRole("button", { name: /add folder/i })).toBeInTheDocument();
+  });
+
+  it("folder load failure with Error -> shows load failure alert", async () => {
+    vi.spyOn(api, "listFolders").mockRejectedValueOnce(new Error("Folder config unreadable"));
+
+    render(<SettingsPage />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/could not load folders/i);
+    expect(alert).toHaveTextContent(/folder config unreadable/i);
+  });
+
+  it("folder load failure with non-Error -> shows fallback alert", async () => {
+    vi.spyOn(api, "listFolders").mockRejectedValueOnce("nope");
+
+    render(<SettingsPage />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/could not load folders/i);
+    expect(alert).toHaveTextContent(/failed to load folders/i);
   });
 
   it("valid folder is added -> row appears without refetch [AC-001-001-001, AC-001-001-002]", async () => {
@@ -163,6 +187,65 @@ describe("SettingsPage", () => {
     await userEvent.selectOptions(select, "llama3:8b");
     expect(updateSpy).toHaveBeenCalledWith("llama3:8b");
     expect(await screen.findByDisplayValue("llama3:8b")).toBeInTheDocument();
+  });
+
+  it("model picker selection fails -> shows selection error", async () => {
+    vi.spyOn(api, "listFolders").mockResolvedValueOnce({
+      folders: [f("a", "/docs")],
+      recoveryFailed: false,
+    });
+    vi.mocked(api.getAvailableChatModels).mockResolvedValueOnce({
+      reachable: true,
+      models: ["phi3:mini", "llama3:8b"],
+      startCommand: "ollama serve",
+    });
+    vi.spyOn(api, "updateChatModel").mockRejectedValueOnce(new Error("Model cannot be selected"));
+
+    render(<SettingsPage />);
+
+    await userEvent.selectOptions(await screen.findByLabelText(/^Chat model$/), "llama3:8b");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/model cannot be selected/i);
+  });
+
+  it("chat model load failure then retry -> clears model load error", async () => {
+    vi.spyOn(api, "listFolders").mockResolvedValueOnce({
+      folders: [f("a", "/docs")],
+      recoveryFailed: false,
+    });
+    vi.mocked(api.getAvailableChatModels)
+      .mockRejectedValueOnce(new Error("Ollama unavailable"))
+      .mockResolvedValueOnce({
+        reachable: true,
+        models: ["phi3:mini"],
+        startCommand: "ollama serve",
+      });
+
+    render(<SettingsPage />);
+
+    expect(await screen.findByText(/ollama unavailable/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /retry/i }));
+
+    await waitFor(() => expect(screen.queryByText(/ollama unavailable/i)).not.toBeInTheDocument());
+    expect(await screen.findByDisplayValue("phi3:mini")).toBeInTheDocument();
+  });
+
+  it("#chat-model-picker hash -> scrolls model picker into view when ready", async () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+    window.location.hash = "#chat-model-picker";
+    vi.spyOn(api, "listFolders").mockResolvedValueOnce({
+      folders: [f("a", "/docs")],
+      recoveryFailed: false,
+    });
+
+    render(<SettingsPage />);
+
+    await screen.findByLabelText(/^Chat model$/);
+    expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
   it("empty available model -> list renders install instructions [AC-004-001-002]", async () => {

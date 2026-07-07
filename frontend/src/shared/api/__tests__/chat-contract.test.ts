@@ -160,6 +160,83 @@ describe("chat API contract", () => {
     expect(events.map((event) => event.type)).toEqual(["citation", "error", "done"]);
   });
 
+  it("SSE comments blank lines and unknown events -> ignores non-contract frames", async () => {
+    const events: ChatStreamEvent[] = [];
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        streamFromChunks([
+          ": keepalive\n\n",
+          "\n",
+          sse("unknown", { messageId: "m1", token: "ignored" }),
+          "data: {}\n\n",
+          "event: token\n\n",
+          sse("token", { messageId: "m1", token: "kept" }),
+        ]),
+        { status: 200 },
+      ),
+    );
+
+    await sendChatMessage(
+      { question: "Q?", history: [] },
+      { onEvent: (event) => events.push(event) },
+    );
+
+    expect(events).toEqual([{ type: "token", payload: { messageId: "m1", token: "kept" } }]);
+  });
+
+  it("CRLF SSE frames -> parses frames split by Windows line endings", async () => {
+    const events: ChatStreamEvent[] = [];
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        streamFromChunks([
+          'event: token\r\ndata: {"messageId":"m1","token":"Hi"}\r\n\r\n',
+          'event: done\r\ndata: {"messageId":"m1","status":"complete"}\r\n\r\n',
+        ]),
+        { status: 200 },
+      ),
+    );
+
+    await sendChatMessage(
+      { question: "Q?", history: [] },
+      { onEvent: (event) => events.push(event) },
+    );
+
+    expect(events).toEqual([
+      { type: "token", payload: { messageId: "m1", token: "Hi" } },
+      { type: "done", payload: { messageId: "m1", status: "complete" } },
+    ]);
+  });
+
+  it("response without body -> completes without events", async () => {
+    const events: ChatStreamEvent[] = [];
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(null, { status: 200 }));
+
+    await sendChatMessage(
+      { question: "Q?", history: [] },
+      { onEvent: (event) => events.push(event) },
+    );
+
+    expect(events).toEqual([]);
+  });
+
+  it("request AbortSignal -> passes signal to fetch", async () => {
+    const controller = new AbortController();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(streamFromChunks([]), { status: 200 }));
+
+    await sendChatMessage(
+      { question: "Q?", history: [] },
+      { onEvent: () => {} },
+      { signal: controller.signal },
+    );
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/chat/messages",
+      expect.objectContaining({ signal: controller.signal }),
+    );
+  });
+
   it("HTTP 400 empty input -> throws ChatApiError with code empty_input", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       Response.json(
@@ -186,5 +263,21 @@ describe("chat API contract", () => {
     await stopChatMessage("m1");
 
     expect(fetchSpy).toHaveBeenCalledWith("/api/chat/messages/m1/stop", { method: "POST" });
+  });
+
+  it("stopChatMessage non-204 error -> throws ChatApiError detail", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json(
+        { detail: { code: "stop_failed", message: "Could not stop message." } },
+        { status: 409 },
+      ),
+    );
+
+    await expect(stopChatMessage("m1")).rejects.toMatchObject({
+      name: "ChatApiError",
+      status: 409,
+      code: "stop_failed",
+      detail: "Could not stop message.",
+    } satisfies Partial<ChatApiError>);
   });
 });

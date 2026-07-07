@@ -39,6 +39,33 @@ describe("IndexingStatus", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
   });
 
+  it("initial load is unresolved -> shows loading status", () => {
+    vi.mocked(api.getCurrentIndexingRun).mockReturnValue(new Promise(() => {}));
+
+    render(<IndexingStatus />);
+
+    expect(screen.getByText(/loading indexing status/i)).toBeInTheDocument();
+  });
+
+  it("load failure with Error -> shows error message", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockRejectedValue(new Error("Index store unavailable"));
+
+    render(<IndexingStatus />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/could not load indexing status/i);
+    expect(alert).toHaveTextContent(/index store unavailable/i);
+  });
+
+  it("load failure with non-Error -> shows fallback message", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockRejectedValue("nope");
+
+    render(<IndexingStatus />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/failed to load indexing status/i);
+  });
+
   it("succeeded state -> shows indexed, skipped, and document count [AC-001-004-002]", async () => {
     vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
       run({ status: "succeeded", processed: 4, total: 5, skipped: 1 }),
@@ -68,6 +95,28 @@ describe("IndexingStatus", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/disk full/i);
     expect(alert).toHaveTextContent(/Partial progress was discarded/i);
+  });
+
+  it("failed state with null reason -> renders fallback failure message", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(
+      run({ status: "failed", errorReason: null }),
+    );
+
+    render(<IndexingStatus />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/Indexing did not finish\./i);
+    expect(alert).toHaveTextContent(/Partial progress was discarded/i);
+  });
+
+  it("no current run -> shows document count", async () => {
+    vi.mocked(api.getCurrentIndexingRun).mockResolvedValue(null);
+    vi.mocked(api.getDocumentCount).mockResolvedValue({ count: 3 });
+
+    render(<IndexingStatus />);
+
+    expect(await screen.findByText(/No indexing runs yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/Queryable documents/i)).toHaveTextContent("3");
   });
 
   it("running state -> polls at documented interval", async () => {

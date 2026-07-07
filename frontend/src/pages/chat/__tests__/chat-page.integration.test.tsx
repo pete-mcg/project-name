@@ -25,6 +25,28 @@ describe("ChatPage", () => {
     await screen.findByText(/no saved conversations/i);
   });
 
+  it("folder load rejection -> shows no-folder recovery state", async () => {
+    vi.mocked(api.listFolders).mockRejectedValueOnce(new Error("config unreadable"));
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+
+    render(<ChatPage />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /previous folder settings could not be recovered/i,
+    );
+    expect(screen.getByText("No folders configured")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Question$/ })).not.toBeInTheDocument();
+  });
+
+  it("initial history load rejection -> shows history error", async () => {
+    vi.spyOn(api, "listConversations").mockRejectedValueOnce(new Error("history unavailable"));
+
+    render(<ChatPage />);
+
+    expect(await screen.findByText(/conversation history cannot be loaded/i)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /^Question$/ })).toBeInTheDocument();
+  });
+
   it("conversation title and latest timestamp -> lists conversation title and latest timestamp [AC-003-002-001]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
 
@@ -201,6 +223,27 @@ describe("ChatPage", () => {
     expect(await screen.findByText("Fresh saved question")).toBeInTheDocument();
   });
 
+  it("history refresh rejection after saved answer -> shows history error", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValueOnce([]).mockRejectedValueOnce(new Error());
+    vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
+      handlers.onEvent({
+        type: "token",
+        payload: { messageId: "assistant-1", token: "Answer", conversationId: "conv-1" },
+      });
+      handlers.onEvent({
+        type: "done",
+        payload: { messageId: "assistant-1", status: "complete" },
+      });
+    });
+
+    render(<ChatPage />);
+    await userEvent.type(await screen.findByRole("textbox", { name: /^Question$/ }), "Fresh?");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+
+    expect(await screen.findByText(/conversation history cannot be loaded/i)).toBeInTheDocument();
+    expect(screen.getByText("Answer")).toBeInTheDocument();
+  });
+
   it("New chat -> stops active streaming before opening an empty chat [AC-003-003-003]", async () => {
     vi.spyOn(api, "listConversations").mockResolvedValue([]);
     vi.spyOn(api, "sendChatMessage").mockImplementationOnce(async (_request, handlers) => {
@@ -301,6 +344,28 @@ describe("ChatPage", () => {
     await waitFor(() =>
       expect(screen.queryByText(/Ollama is not reachable/i)).not.toBeInTheDocument(),
     );
+  });
+
+  it("retry rejection -> keeps Ollama-down screen visible", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue([]);
+    vi.spyOn(api, "fetchLlmStatus")
+      .mockResolvedValueOnce({
+        reachable: false,
+        models: [],
+        startCommand: "ollama serve",
+        error: "connect error",
+      })
+      .mockRejectedValueOnce(new Error("still down"));
+
+    render(<ChatPage />);
+    await screen.findByText(/Ollama is not reachable/i);
+    await userEvent.click(screen.getByRole("button", { name: /retry connection/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /retry connection/i })).not.toBeDisabled(),
+    );
+    expect(screen.getByText(/Ollama is not reachable/i)).toBeInTheDocument();
+    expect(screen.getByText("ollama serve")).toBeInTheDocument();
   });
 
   it("mid-stream ollama unreachable -> shows screen without clearing history [AC-004-002-003]", async () => {
@@ -414,6 +479,51 @@ describe("ChatPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/deletion failed/i);
     expect(screen.getByText("First saved question")).toBeInTheDocument();
     expect(screen.getByText("Second saved question")).toBeInTheDocument();
+  });
+
+  it("selected conversation delete succeeds -> clears selected conversation", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "getConversation").mockResolvedValue(detail());
+    const deleteSpy = vi.spyOn(api, "deleteConversation").mockResolvedValue();
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /open conversation: first saved question/i }),
+    );
+    expect(await screen.findByText("Saved answer.")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /delete conversation: first saved question/i }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /delete$/i }));
+
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledWith("conv-1"));
+    expect(screen.queryByText("Saved answer.")).not.toBeInTheDocument();
+    expect(screen.getByText("Ask a question about your indexed documents.")).toBeInTheDocument();
+  });
+
+  it("generic open and delete failures -> shows fallback messages", async () => {
+    vi.spyOn(api, "listConversations").mockResolvedValue(summaries());
+    vi.spyOn(api, "getConversation").mockRejectedValueOnce(new Error("boom"));
+    vi.spyOn(api, "deleteConversation").mockRejectedValueOnce(new Error("boom"));
+
+    render(<ChatPage />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /open conversation: first saved question/i }),
+    );
+    expect(await screen.findByText(/^Conversation cannot be loaded\.$/)).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /delete conversation: first saved question/i }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /delete$/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /conversation could not be deleted\. deletion failed\./i,
+    );
+    expect(screen.getByText("First saved question")).toBeInTheDocument();
   });
 });
 
