@@ -1,4 +1,4 @@
-name: CI
+name: ✅ CI
 
 on:
   push:
@@ -17,23 +17,25 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3 # v8.3.0
+      - name: 📥 Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: 🐍 Set up uv
+        uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3 # v8.3.0
         with:
           enable-cache: true
-      - name: Install deps
+      - name: 📦 Install deps
         run: uv sync
-      - name: Ruff check
+      - name: 🧹 Ruff check
         run: uv run ruff check .
-      - name: Ruff format check
+      - name: 🎨 Ruff format check
         run: uv run ruff format --check .
-      - name: Deptry dependency analysis
+      - name: 🔎 Deptry dependency analysis
         run: uv run deptry .
-      - name: Import Linter (Clean Architecture)
+      - name: 🏛️ Import Linter (Clean Architecture)
         run: uv run lint-imports
-      - name: ty (type check)
+      - name: 🔤 ty (type check)
         run: uv run ty check
-      - name: Pytest coverage
+      - name: 🧪 Pytest coverage
         run: uv run pytest --cov --cov-report=term-missing
 
   frontend:
@@ -43,36 +45,40 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      - name: 📥 Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: 🟩 Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install deps
+      - name: 📦 Install deps
         run: npm ci
-      - name: Oxlint
+      - name: 🧹 Oxlint
         run: npm run lint
-      - name: ESLint naming convention
+      - name: 🏷️ ESLint naming convention
         run: npm run lint:naming
-      - name: Oxfmt check
+      - name: 🎨 Oxfmt check
         run: npx oxfmt --check
-      - name: Knip dependency analysis
+      - name: 🔎 Knip dependency analysis
         run: npm run lint:deps
-      - name: Steiger (FSD architecture)
+      - name: 🧱 Steiger (FSD architecture)
         run: npm run lint:fsd
-      - name: Vitest coverage
+      - name: 🧪 Vitest coverage
         run: npm run test:coverage
-      - name: Build
+      - name: 🏗️ Build
         run: npm run build
 
   docker:
     name: Container image build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
-      - name: Build image
+      - name: 📥 Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: 🐳 Set up Docker Buildx
+        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+      - name: 🏗️ Build image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: .
@@ -84,12 +90,14 @@ jobs:
     name: Documentation checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3 # v8.3.0
+      - name: 📥 Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: 🐍 Set up uv
+        uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3 # v8.3.0
         with:
           enable-cache: true
-      - name: Install backend deps
+      - name: 📦 Install backend deps
         working-directory: backend
         run: uv sync
-      - name: Build docs
+      - name: 📚 Build docs
         run: uv run --project backend zensical build --strict

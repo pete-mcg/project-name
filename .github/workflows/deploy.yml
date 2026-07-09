@@ -1,7 +1,7 @@
 # PLACEHOLDER
 # e.g. deploy to Azure environment
 
-name: Deploy
+name: 🚀 Deploy
 
 on:
   workflow_dispatch:
@@ -13,5 +13,5 @@ jobs:
     name: Deployment placeholder
     runs-on: ubuntu-latest
     steps:
-      - name: Deployment not configured
+      - name: 🚧 Deployment not configured
         run: echo "Deployment workflow is a placeholder."
