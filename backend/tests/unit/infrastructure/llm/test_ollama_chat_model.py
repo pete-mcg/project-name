@@ -1,3 +1,6 @@
+import json
+from collections.abc import Callable
+
 import httpx
 import pytest
 
@@ -7,8 +10,12 @@ from local_rag.application.ports.chat_model import (
 )
 from local_rag.infrastructure.llm.ollama_chat_model import OllamaChatModel
 
+HttpHandler = Callable[[httpx.Request], httpx.Response]
 
-def _model(handler, *, default_model: str = "phi3:mini") -> OllamaChatModel:
+
+def _model(
+    handler: HttpHandler, *, default_model: str = "phi3:mini"
+) -> OllamaChatModel:
     transport = httpx.MockTransport(handler)
     client = httpx.Client(transport=transport)
     return OllamaChatModel(
@@ -21,7 +28,7 @@ def _model(handler, *, default_model: str = "phi3:mini") -> OllamaChatModel:
 def test_ollama_chat_model__stream__passes_default_model_in_request_when_no_override() -> (
     None
 ):
-    captured: dict = {}
+    captured: dict[str, bytes] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         captured["body"] = request.read()
@@ -30,14 +37,12 @@ def test_ollama_chat_model__stream__passes_default_model_in_request_when_no_over
     chat = _model(handler)
     list(chat.stream(prompt="hi"))
 
-    import json
-
     body = json.loads(captured["body"])
     assert body["model"] == "phi3:mini"
 
 
 def test_ollama_chat_model__stream__uses_override_model_when_passed() -> None:
-    captured: dict = {}
+    captured: dict[str, bytes] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         captured["body"] = request.read()
@@ -45,8 +50,6 @@ def test_ollama_chat_model__stream__uses_override_model_when_passed() -> None:
 
     chat = _model(handler)
     list(chat.stream(prompt="hi", model="llama3:8b"))
-
-    import json
 
     body = json.loads(captured["body"])
     assert body["model"] == "llama3:8b"

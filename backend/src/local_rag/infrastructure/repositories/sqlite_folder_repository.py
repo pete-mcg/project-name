@@ -3,6 +3,7 @@
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
+from typing import override
 
 from local_rag.application.errors import FolderAlreadyExistsError
 from local_rag.application.ports.folder_repository import (
@@ -21,6 +22,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
         """Initialize repository with database connection factory."""
         self._connect = connect
 
+    @override
     def add(self, *, folder: Folder) -> None:
         """Add a folder to track for indexing."""
         conn = self._connect()
@@ -35,6 +37,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
         finally:
             conn.close()
 
+    @override
     def list(self) -> FolderListResult:
         """List all folders with recovery status for corrupted rows."""
         conn = self._connect()
@@ -61,6 +64,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
                 continue
         return FolderListResult(folders=tuple(valid), recovery_failed=recovery_failed)
 
+    @override
     def get(self, *, folder_id: str) -> Folder | None:
         """Retrieve a folder by ID."""
         conn = self._connect()
@@ -78,6 +82,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
             added_at=datetime.fromisoformat(row["added_at"]),
         )
 
+    @override
     def delete(self, *, folder_id: str) -> bool:
         """Delete a folder; returns True if a row was deleted."""
         conn = self._connect()

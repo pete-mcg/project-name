@@ -1,11 +1,33 @@
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import TypedDict
 
 from local_rag.application.ports.conversation_repository import (
     ConversationRepositoryError,
 )
 from local_rag.application.services.chat_persistence import open_session
 from local_rag.domain.citation import Citation
+from local_rag.domain.conversation import (
+    ConversationDetail,
+    ConversationSummary,
+    MessageStatus,
+)
+
+
+class UserMessageCall(TypedDict):
+    conversation_id: str
+    message_id: str
+    content: str
+    created_at: datetime
+
+
+class AssistantMessageCall(TypedDict):
+    conversation_id: str
+    message_id: str
+    content: str
+    status: MessageStatus
+    created_at: datetime
+    citations: list[Citation]
 
 
 @dataclass
@@ -19,8 +41,8 @@ class FakeClock:
 @dataclass
 class FakeRepo:
     create_calls: list[tuple[str, datetime]] = field(default_factory=list)
-    user_calls: list[dict] = field(default_factory=list)
-    assistant_calls: list[dict] = field(default_factory=list)
+    user_calls: list[UserMessageCall] = field(default_factory=list)
+    assistant_calls: list[AssistantMessageCall] = field(default_factory=list)
     fail_on_user: bool = False
     fail_on_assistant: bool = False
     fail_on_create: bool = False
@@ -30,23 +52,55 @@ class FakeRepo:
             raise ConversationRepositoryError("boom")
         self.create_calls.append((conversation_id, now))
 
-    def append_user_message(self, **kwargs) -> None:
+    def append_user_message(
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        content: str,
+        created_at: datetime,
+    ) -> None:
         if self.fail_on_user:
             raise ConversationRepositoryError("boom")
-        self.user_calls.append(kwargs)
+        self.user_calls.append(
+            {
+                "conversation_id": conversation_id,
+                "message_id": message_id,
+                "content": content,
+                "created_at": created_at,
+            }
+        )
 
-    def append_assistant_message(self, **kwargs) -> None:
+    def append_assistant_message(
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        content: str,
+        status: MessageStatus,
+        created_at: datetime,
+        citations: list[Citation],
+    ) -> None:
         if self.fail_on_assistant:
             raise ConversationRepositoryError("boom")
-        self.assistant_calls.append(kwargs)
+        self.assistant_calls.append(
+            {
+                "conversation_id": conversation_id,
+                "message_id": message_id,
+                "content": content,
+                "status": status,
+                "created_at": created_at,
+                "citations": citations,
+            }
+        )
 
     def conversation_exists(self, *, conversation_id: str) -> bool:
         return any(cid == conversation_id for cid, _ in self.create_calls)
 
-    def list_conversations(self) -> list:
+    def list_conversations(self) -> list[ConversationSummary]:
         return []
 
-    def get_conversation(self, *, conversation_id: str):
+    def get_conversation(self, *, conversation_id: str) -> ConversationDetail | None:
         return None
 
     def delete_conversation(self, *, conversation_id: str) -> bool:
@@ -90,7 +144,7 @@ def test_chat_persistence__save_user_message_failure__disables_session_and_no_as
     session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
 
     session.save_user_message(message_id="m1", content="Hi")
-    assert session.saving_unavailable is True
+    assert session.saving_unavailable
 
     session.save_assistant_message(
         message_id="m2", content="ok", status="complete", citations=[]
@@ -104,11 +158,11 @@ def test_chat_persistence__assistant_failure__disables_subsequent_calls() -> Non
     session = open_session(repository=repo, clock=FakeClock(), conversation_id=None)
 
     session.save_user_message(message_id="u1", content="Hi")
-    assert session.saving_unavailable is False
+    assert not session.saving_unavailable
     session.save_assistant_message(
         message_id="a1", content="reply", status="complete", citations=[]
     )
-    assert session.saving_unavailable is True
+    assert session.saving_unavailable
     session.save_assistant_message(
         message_id="a2", content="reply2", status="complete", citations=[]
     )
@@ -136,7 +190,8 @@ def test_chat_persistence__assistant_saved_with_status_and_citations__passes_val
             ordinal=2,
         ),
     ]
-    for status in ("complete", "stopped", "errored"):
+    statuses_to_save: tuple[MessageStatus, ...] = ("complete", "stopped", "errored")
+    for status in statuses_to_save:
         session.save_assistant_message(
             message_id=f"a-{status}", content=status, status=status, citations=citations
         )

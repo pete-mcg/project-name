@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from typing import Literal, TypedDict
 
 import pytest
 
@@ -14,6 +15,24 @@ from local_rag.domain.indexing_run import (
     IndexingRunItem,
     ItemOutcome,
     RunStatus,
+)
+
+Collection = dict[str, str]
+
+
+class CountsEvent(TypedDict):
+    total: int
+    processed: int
+    skipped: int
+    failed: int
+
+
+RunRepoEvent = (
+    tuple[Literal["create"], IndexingRun]
+    | tuple[Literal["update_counts"], CountsEvent]
+    | tuple[Literal["mark_succeeded"], str]
+    | tuple[Literal["mark_failed"], str]
+    | tuple[Literal["add_item"], IndexingRunItem]
 )
 
 
@@ -90,12 +109,12 @@ class FakeVectorStore:
     def __init__(self) -> None:
         self.deleted_run_ids: list[str] = []
 
-    def get_or_create_collection(self, name: str):
+    def get_or_create_collection(self, name: str) -> Collection:
         return {"name": name}
 
     def add(
         self,
-        collection,
+        collection: Collection,
         *,
         ids: list[str],
         embeddings: list[list[float]],
@@ -106,7 +125,7 @@ class FakeVectorStore:
 
     def upsert(
         self,
-        collection,
+        collection: Collection,
         *,
         ids: list[str],
         embeddings: list[list[float]],
@@ -115,26 +134,30 @@ class FakeVectorStore:
     ) -> None:
         pass
 
-    def delete_by_source_path(self, collection, *, source_path: str) -> None:
+    def delete_by_source_path(
+        self, collection: Collection, *, source_path: str
+    ) -> None:
         pass
 
-    def delete_by_run_id(self, collection, *, run_id: str) -> None:
+    def delete_by_run_id(self, collection: Collection, *, run_id: str) -> None:
         self.deleted_run_ids.append(run_id)
 
     def snapshot_by_source_path(
-        self, collection, *, source_path: str
+        self, collection: Collection, *, source_path: str
     ) -> SourceSnapshot:
         return SourceSnapshot(ids=[], embeddings=[], documents=[], metadatas=[])
 
-    def restore_snapshot(self, collection, *, snapshot: SourceSnapshot) -> None:
+    def restore_snapshot(
+        self, collection: Collection, *, snapshot: SourceSnapshot
+    ) -> None:
         pass
 
-    def count_distinct_source_paths(self, collection) -> int:
+    def count_distinct_source_paths(self, collection: Collection) -> int:
         return 0
 
     def query(
         self,
-        collection,
+        collection: Collection,
         *,
         query_embeddings: list[list[float]],
         n_results: int,
@@ -146,7 +169,7 @@ class FakeRunRepo:
     def __init__(self) -> None:
         self.runs: dict[str, IndexingRun] = {}
         self.items: list[IndexingRunItem] = []
-        self.events: list[tuple[str, object]] = []
+        self.events: list[RunRepoEvent] = []
 
     def create(self, *, run: IndexingRun) -> None:
         self.runs[run.id] = run
@@ -165,12 +188,12 @@ class FakeRunRepo:
         self.events.append(
             (
                 "update_counts",
-                {
-                    "total": total,
-                    "processed": processed,
-                    "skipped": skipped,
-                    "failed": failed,
-                },
+                CountsEvent(
+                    total=total,
+                    processed=processed,
+                    skipped=skipped,
+                    failed=failed,
+                ),
             )
         )
 
@@ -219,7 +242,7 @@ def _run(
     readable: dict[str, bool] | None = None,
     ingest_results: dict[str, IngestResult] | None = None,
     ingest: FakeIngestOne | None = None,
-):
+) -> tuple[IndexingRun, FakeRunRepo, FakeVectorStore]:
     run_repo = FakeRunRepo()
     vector_store = FakeVectorStore()
     uc = RunIndexing(

@@ -1,7 +1,7 @@
 """Indexing API router for managing document indexing runs."""
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
@@ -13,7 +13,7 @@ from local_rag.api.schemas.indexing import (
     RunStatusResponse,
 )
 from local_rag.application.services.indexing_scheduler import IndexingScheduler
-from local_rag.domain.indexing_run import IndexingRun
+from local_rag.domain.indexing_run import IndexingRun, RunStatus
 
 router = APIRouter(prefix="/indexing", tags=["indexing"])
 
@@ -25,7 +25,7 @@ def _status_response(run: IndexingRun) -> RunStatusResponse:
     """Convert an IndexingRun domain object to a response."""
     return RunStatusResponse(
         id=run.id,
-        status=run.status.value,
+        status=_status_value(run.status),
         total=run.total,
         processed=run.processed,
         skipped=run.skipped,
@@ -34,6 +34,16 @@ def _status_response(run: IndexingRun) -> RunStatusResponse:
         finished_at=run.finished_at,
         error_reason=run.error_reason,
     )
+
+
+def _status_value(status: RunStatus) -> Literal["running", "succeeded", "failed"]:
+    match status:
+        case RunStatus.RUNNING:
+            return "running"
+        case RunStatus.SUCCEEDED:
+            return "succeeded"
+        case RunStatus.FAILED:
+            return "failed"
 
 
 @router.post(

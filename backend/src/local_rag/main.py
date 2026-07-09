@@ -3,9 +3,10 @@
 import asyncio
 import logging
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import cast
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -18,10 +19,15 @@ from local_rag.api.health import router as health_router
 from local_rag.api.indexing import router as indexing_router
 from local_rag.api.llm import router as llm_router
 from local_rag.api.settings import router as settings_router
+from local_rag.application.ports.embedder import EmbedderPort
+from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import (
     ChatCancellationRegistry,
 )
-from local_rag.application.services.indexing_scheduler import IndexingScheduler
+from local_rag.application.services.indexing_scheduler import (
+    Executor,
+    IndexingScheduler,
+)
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.application.use_cases.ingest_one import IngestOne
 from local_rag.application.use_cases.run_indexing import RunIndexing
@@ -101,9 +107,9 @@ def _register_frontend_route(
 def create_app(
     *,
     settings_override: Settings | None = None,
-    embedder_override=None,
-    scheduler_override=None,
-    llm_runtime_status_probe_override=None,
+    embedder_override: object | None = None,
+    scheduler_override: object | None = None,
+    llm_runtime_status_probe_override: object | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application with all routers and state."""
     app = FastAPI(
@@ -123,12 +129,12 @@ def create_app(
 def _lifespan(
     *,
     settings_override: Settings | None,
-    embedder_override,
-    scheduler_override,
-    llm_runtime_status_probe_override,
+    embedder_override: object | None,
+    scheduler_override: object | None,
+    llm_runtime_status_probe_override: object | None,
 ):
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         settings = settings_override or Settings()
         _initialize_app_state(
             app,
@@ -155,9 +161,9 @@ def _initialize_app_state(
     app: FastAPI,
     *,
     settings: Settings,
-    embedder_override,
-    scheduler_override,
-    llm_runtime_status_probe_override,
+    embedder_override: object | None,
+    scheduler_override: object | None,
+    llm_runtime_status_probe_override: object | None,
 ) -> None:
     run_migrations(settings.sqlite_path)
     vector_store = ChromaVectorStore(settings.chroma_path)
@@ -200,18 +206,17 @@ def _configure_base_state(
     *,
     settings: Settings,
     vector_store: ChromaVectorStore,
-    llm_runtime_status_probe_override,
+    llm_runtime_status_probe_override: object | None,
 ) -> None:
     app.state.settings = settings
     app.state.vector_store = vector_store
     app.state.chat_cancellation_registry = ChatCancellationRegistry()
     app.state.clock = SystemClock()
-    app.state.llm_runtime_status_probe = (
-        llm_runtime_status_probe_override
-        or OllamaRuntimeStatusProbe(
-            base_url=settings.ollama_base_url,
-            start_command=settings.ollama_start_command,
-        )
+    app.state.llm_runtime_status_probe = cast(
+        LlmRuntimeStatusPort, llm_runtime_status_probe_override
+    ) or OllamaRuntimeStatusProbe(
+        base_url=settings.ollama_base_url,
+        start_command=settings.ollama_start_command,
     )
 
 
@@ -222,11 +227,15 @@ def _configure_default_services(
     vector_store: ChromaVectorStore,
     folder_repository: SqliteFolderRepository,
     run_repository: SqliteIndexingRunRepository,
-    embedder_override,
+    embedder_override: object | None,
 ) -> None:
-    embedder = embedder_override or OllamaEmbedder(
-        base_url=settings.ollama_base_url,
-        model=settings.ollama_embed_model,
+    embedder: EmbedderPort = cast(
+        EmbedderPort,
+        embedder_override
+        or OllamaEmbedder(
+            base_url=settings.ollama_base_url,
+            model=settings.ollama_embed_model,
+        ),
     )
     chat_model = OllamaChatModel(
         base_url=settings.ollama_base_url,
@@ -259,7 +268,7 @@ def _configure_default_services(
 
 
 def _ingest_one(
-    settings: Settings, *, embedder, vector_store: ChromaVectorStore
+    settings: Settings, *, embedder: EmbedderPort, vector_store: ChromaVectorStore
 ) -> IngestOne:
     return IngestOne(
         loaders={
@@ -295,10 +304,10 @@ def _run_indexing(
     )
 
 
-def _executor_submitter():
+def _executor_submitter() -> Executor:
     loop = asyncio.get_running_loop()
 
-    def submit(fn) -> None:
+    def submit(fn: Callable[[], None]) -> None:
         loop.run_in_executor(None, fn)
 
     return submit

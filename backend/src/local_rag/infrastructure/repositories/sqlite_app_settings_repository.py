@@ -2,6 +2,7 @@
 
 import sqlite3
 from collections.abc import Callable
+from typing import override
 
 from local_rag.application.ports.app_settings_repository import (
     AppSettingsRepositoryPort,
@@ -17,6 +18,7 @@ class SqliteAppSettingsRepository(AppSettingsRepositoryPort):
         """Initialize repository with database connection factory."""
         self._connect = connect
 
+    @override
     def get(self, *, key: str) -> str | None:
         """Retrieve a setting value by key."""
         conn = self._connect()
@@ -30,6 +32,7 @@ class SqliteAppSettingsRepository(AppSettingsRepositoryPort):
             return None
         return row["value"]
 
+    @override
     def set(self, *, key: str, value: str) -> None:
         """Set or update a setting value by key."""
         conn = self._connect()

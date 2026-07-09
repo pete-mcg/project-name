@@ -1,4 +1,5 @@
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 
@@ -60,7 +61,7 @@ class ThreadedExecutor:
     def __init__(self) -> None:
         self.threads: list[threading.Thread] = []
 
-    def __call__(self, fn) -> None:
+    def __call__(self, fn: Callable[[], None]) -> None:
         thread = threading.Thread(target=fn)
         thread.start()
         self.threads.append(thread)

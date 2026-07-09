@@ -1,4 +1,5 @@
 import threading
+from pathlib import Path
 
 from local_rag.application.use_cases.answer_question import AnswerQuestion
 from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
@@ -22,7 +23,7 @@ class EchoChatModel:
 
 
 def test_answer_question__real_chroma_retrieval__builds_prompt_and_citations__ac_002_001_001(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     with ChromaVectorStore(tmp_path / "chroma") as vector_store:
         collection = vector_store.get_or_create_collection("documents")

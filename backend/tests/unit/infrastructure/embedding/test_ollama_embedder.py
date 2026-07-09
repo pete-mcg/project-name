@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -6,8 +7,10 @@ import pytest
 from local_rag.application.ports.embedder import EmbedderError
 from local_rag.infrastructure.embedding.ollama_embedder import OllamaEmbedder
 
+HttpHandler = Callable[[httpx.Request], httpx.Response]
 
-def _client(handler) -> httpx.Client:
+
+def _client(handler: HttpHandler) -> httpx.Client:
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 

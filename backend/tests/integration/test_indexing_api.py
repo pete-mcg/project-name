@@ -2,9 +2,11 @@ import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from asgi_lifespan import LifespanManager
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from local_rag.domain.folder import Folder
@@ -69,7 +71,7 @@ def _add_folder(settings: Settings, path: Path) -> None:
     )
 
 
-async def _client(app) -> AsyncIterator[AsyncClient]:
+async def _client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=app)
     async with (
         LifespanManager(app),
@@ -78,7 +80,7 @@ async def _client(app) -> AsyncIterator[AsyncClient]:
         yield client
 
 
-async def _poll_succeeded(client: AsyncClient) -> dict:
+async def _poll_succeeded(client: AsyncClient) -> dict[str, Any]:
     for _ in range(50):
         response = await client.get("/indexing/runs/current")
         if response.status_code == 200 and response.json()["status"] == "succeeded":
@@ -103,9 +105,9 @@ async def test_indexing_api__folder_configured_on_startup__kicks_off_run__ac_001
         status = await _poll_succeeded(client)
         count = await client.get("/indexing/documents/count")
 
-    assert status["total"] >= 1
-    assert count.status_code == 200
-    assert count.json()["count"] > 0
+        assert status["total"] >= 1
+        assert count.status_code == 200
+        assert count.json()["count"] > 0
 
 
 async def test_indexing_api__reindex_requested_after_new_files__picks_up_new_files__ac_001_003_002(
@@ -129,7 +131,7 @@ async def test_indexing_api__reindex_requested_after_new_files__picks_up_new_fil
         await _poll_succeeded(client)
         second_count = (await client.get("/indexing/documents/count")).json()["count"]
 
-    assert second_count > first_count
+        assert second_count > first_count
 
 
 async def test_indexing_api__double_post__returns_409__ac_001_003_003(
@@ -145,13 +147,13 @@ async def test_indexing_api__double_post__returns_409__ac_001_003_003(
         first = await client.post("/indexing/runs")
         second = await client.post("/indexing/runs")
 
-    assert first.status_code == 201
-    assert first.json()["id"] == "run-active"
-    assert second.status_code == 409
-    assert second.json() == {
-        "detail": "indexing already running",
-        "runId": "run-active",
-    }
+        assert first.status_code == 201
+        assert first.json()["id"] == "run-active"
+        assert second.status_code == 409
+        assert second.json() == {
+            "detail": "indexing already running",
+            "runId": "run-active",
+        }
 
 
 async def test_indexing_api__get_current__returns_404_when_no_runs_and_no_folders(
@@ -165,8 +167,8 @@ async def test_indexing_api__get_current__returns_404_when_no_runs_and_no_folder
     async for client in _client(app):
         response = await client.get("/indexing/runs/current")
 
-    assert response.status_code == 404
-    assert response.json() == {"detail": "no indexing runs yet"}
+        assert response.status_code == 404
+        assert response.json() == {"detail": "no indexing runs yet"}
 
 
 async def test_indexing_api__empty_collection__returns_zero_document_count(
@@ -180,5 +182,5 @@ async def test_indexing_api__empty_collection__returns_zero_document_count(
     async for client in _client(app):
         response = await client.get("/indexing/documents/count")
 
-    assert response.status_code == 200
-    assert response.json() == {"count": 0}
+        assert response.status_code == 200
+        assert response.json() == {"count": 0}

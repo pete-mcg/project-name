@@ -34,6 +34,7 @@ from local_rag.application.ports.chat_model import (
 )
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatusPort
 from local_rag.application.services.chat_cancellation_registry import (
+    ChatCancellationHandle,
     ChatCancellationRegistry,
 )
 from local_rag.application.services.chat_persistence import ChatPersistenceSession
@@ -221,7 +222,7 @@ def _stream_chat_with_handle(
     question: str,
     conversation_history: list[ChatMessage],
     answer_question: AnswerQuestionPort,
-    handle,
+    handle: ChatCancellationHandle,
     session: ChatPersistenceSession | None,
     runtime_status_probe: LlmRuntimeStatusPort | None,
     model_name: str | None,
@@ -250,7 +251,7 @@ def _answer_or_error(
     question: str,
     conversation_history: list[ChatMessage],
     answer_question: AnswerQuestionPort,
-    handle,
+    handle: ChatCancellationHandle,
     session: ChatPersistenceSession | None,
     runtime_status_probe: LlmRuntimeStatusPort | None,
     model_name: str | None,
@@ -288,7 +289,7 @@ def _stream_answer_result(
     *,
     result: AnswerQuestionResult,
     message_id: str,
-    handle,
+    handle: ChatCancellationHandle,
     session: ChatPersistenceSession | None,
     partial_answer: list[str],
 ) -> Iterator[str]:
@@ -344,7 +345,7 @@ def _token_events(
     result: AnswerQuestionResult,
     *,
     message_id: str,
-    handle,
+    handle: ChatCancellationHandle,
     partial_answer: list[str],
 ) -> Iterator[str]:
     for token in result.answer_tokens_stream:
@@ -428,7 +429,7 @@ def _chat_model_error_events(
     session: ChatPersistenceSession | None,
     message_id: str,
     partial_answer: list[str],
-    handle,
+    handle: ChatCancellationHandle,
     runtime_status_probe: LlmRuntimeStatusPort | None,
 ) -> Iterator[str]:
     if handle.cancelled.is_set():

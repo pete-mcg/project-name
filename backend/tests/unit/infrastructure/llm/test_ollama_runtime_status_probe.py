@@ -1,11 +1,15 @@
+from collections.abc import Callable
+
 import httpx
 
 from local_rag.infrastructure.llm.ollama_runtime_status_probe import (
     OllamaRuntimeStatusProbe,
 )
 
+HttpHandler = Callable[[httpx.Request], httpx.Response]
 
-def _make_probe(handler) -> OllamaRuntimeStatusProbe:
+
+def _make_probe(handler: HttpHandler) -> OllamaRuntimeStatusProbe:
     transport = httpx.MockTransport(handler)
     client = httpx.Client(transport=transport)
     return OllamaRuntimeStatusProbe(

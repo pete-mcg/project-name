@@ -1,10 +1,12 @@
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import AsyncGenerator, AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from asgi_lifespan import LifespanManager
-from httpx import ASGITransport, AsyncClient
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient, Response
 
 from local_rag.api.chat import AnswerQuestionPort, _stream_chat
 from local_rag.application.errors import QuestionTooLargeError
@@ -14,11 +16,13 @@ from local_rag.application.ports.conversation_repository import (
 )
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
 from local_rag.application.services.chat_persistence import open_session
+from local_rag.application.services.indexing_scheduler import IndexingScheduler
 from local_rag.application.use_cases.answer_question import (
     AnswerQuestionResult,
     ChatMessage,
 )
 from local_rag.domain.citation import Citation
+from local_rag.domain.conversation import ConversationDetail, ConversationSummary
 from local_rag.infrastructure.clock import SystemClock
 from local_rag.infrastructure.config import Settings
 
@@ -138,10 +142,10 @@ class FailingConversationRepository:
     def conversation_exists(self, **_kwargs):
         return False
 
-    def list_conversations(self):
+    def list_conversations(self) -> list[ConversationSummary]:
         return []
 
-    def get_conversation(self, **_kwargs):
+    def get_conversation(self, **_kwargs) -> ConversationDetail | None:
         return None
 
     def delete_conversation(self, **_kwargs):
@@ -152,12 +156,17 @@ def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
 
+JsonPayload = dict[str, object]
+SseEvent = tuple[str, JsonPayload]
+
+
+@asynccontextmanager
 async def _client_with_fake(
     tmp_path: Path,
     fake: AnswerQuestionPort,
-    scheduler=None,
+    scheduler: IndexingScheduler | RunningScheduler | None = None,
     probe: StubRuntimeStatusProbe | None = None,
-):
+) -> AsyncGenerator[tuple[AsyncClient, FastAPI]]:
     from local_rag.main import create_app
 
     app = create_app(
@@ -173,8 +182,8 @@ async def _client_with_fake(
             yield client, app
 
 
-def parse_sse_events(text: str) -> list[tuple[str, dict]]:
-    events: list[tuple[str, dict]] = []
+def parse_sse_events(text: str) -> list[SseEvent]:
+    events: list[SseEvent] = []
     for raw_event in text.strip().split("\n\n"):
         lines = raw_event.splitlines()
         event_name = lines[0].removeprefix("event: ")
@@ -183,11 +192,11 @@ def parse_sse_events(text: str) -> list[tuple[str, dict]]:
     return events
 
 
-def parse_sse_event(text: str) -> tuple[str, dict]:
+def parse_sse_event(text: str) -> SseEvent:
     return parse_sse_events(text)[0]
 
 
-async def _iter_sse_events(response):
+async def _iter_sse_events(response: Response) -> AsyncIterator[SseEvent]:
     buffer = ""
     async for chunk in response.aiter_text():
         buffer += chunk
@@ -203,7 +212,7 @@ def _failing_persistence_factory_provider():
     repo = FailingConversationRepository()
     clock = SystemClock()
 
-    def factory(conversation_id):
+    def factory(conversation_id: str | None):
         return open_session(
             repository=repo, clock=clock, conversation_id=conversation_id
         )
@@ -216,7 +225,7 @@ async def test_chat_api__empty_question__returns_400_empty_input_without_stream_
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         empty = await client.post(
             "/chat/messages", json={"question": "", "history": []}
         )
@@ -247,7 +256,7 @@ async def test_chat_api__happy_path__streams_token_citation_done_in_order__ac_00
         ],
     )
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -288,7 +297,7 @@ async def test_chat_api__mid_stream_llm_failure__preserves_partial_tokens_then_e
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["partial"], fail_after_first=True)
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -323,15 +332,15 @@ async def test_chat_api__stop_active_generation__ends_stream_with_stopped_done__
 ) -> None:
     fake = StopAwareAnswerQuestion()
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         message_id = "message-stop"
-        emitted: list[tuple[str, dict]] = []
+        emitted: list[SseEvent] = []
 
         def consume_stream(
             *,
-            stream_message_id=message_id,
-            stream_app=app,
-            stream_emitted=emitted,
+            stream_message_id: str = message_id,
+            stream_app: FastAPI = app,
+            stream_emitted: list[SseEvent] = emitted,
         ) -> None:
             for chunk in _stream_chat(
                 message_id=stream_message_id,
@@ -367,7 +376,7 @@ async def test_chat_api__stop_active_generation__ends_stream_with_stopped_done__
 async def test_chat_api__stop_unknown_message__returns_404(tmp_path: Path) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         response = await client.post("/chat/messages/not-real/stop")
 
     assert response.status_code == 404
@@ -379,7 +388,7 @@ async def test_chat_api__stop_finished_message__is_idempotent_204(
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         stream_response = await client.post(
             "/chat/messages",
             json={"question": "Hi?", "history": []},
@@ -395,7 +404,7 @@ async def test_chat_api__empty_history__passes_through_without_prior_context__ac
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         await client.post("/chat/messages", json={"question": "Hi?", "history": []})
 
     assert fake.calls == [("Hi?", [])]
@@ -406,8 +415,9 @@ async def test_chat_api__running_zero_docs__returns_indexing_error_no_tokens__ac
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
-    async for client, _app in _client_with_fake(
-        tmp_path, fake, scheduler=RunningScheduler()
+    async with _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()) as (
+        client,
+        _app,
     ):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
@@ -435,8 +445,9 @@ async def test_chat_api__indexing_running_with_existing_documents__allows_normal
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, app in _client_with_fake(
-        tmp_path, fake, scheduler=RunningScheduler()
+    async with _client_with_fake(tmp_path, fake, scheduler=RunningScheduler()) as (
+        client,
+        app,
     ):
         collection = app.state.vector_store.get_or_create_collection(
             name=app.state.settings.chroma_collection
@@ -488,7 +499,7 @@ async def test_chat_api__question_too_large__emits_terminal_error_event__ac_002_
 ) -> None:
     fake = QuestionTooLargeAnswerQuestion()
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -534,7 +545,7 @@ async def test_chat_api__default_case__round_trip_persists_user_assistant_citati
         ],
     )
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -571,7 +582,7 @@ async def test_chat_api__empty_session__writes_no_row__ac_003_001_002(
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["unused"])
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         await client.post("/chat/messages", json={"question": "", "history": []})
         sqlite_path = app.state.settings.sqlite_path
 
@@ -590,7 +601,7 @@ async def test_chat_api__existing_conversation_only__appends__ac_003_001_002(
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         sqlite_path = app.state.settings.sqlite_path
         # First POST creates conversation.
         first = await client.post(
@@ -655,7 +666,7 @@ async def test_chat_api__write_failure__emits_warning_and_stream_completes__ac_0
         ],
     )
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         app.dependency_overrides[get_chat_persistence_factory] = (
             _failing_persistence_factory_provider
         )
@@ -693,7 +704,7 @@ async def test_chat_api__pre_request_ollama_unreachable__emits_error_event__ac_0
         ]
     )
 
-    async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
+    async with _client_with_fake(tmp_path, fake, probe=probe) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -748,7 +759,7 @@ async def test_chat_api__mid_stream_loss_when_probe_unreachable__emits_ollama_un
         ]
     )
 
-    async for client, app in _client_with_fake(tmp_path, fake, probe=probe):
+    async with _client_with_fake(tmp_path, fake, probe=probe) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -805,7 +816,7 @@ async def test_chat_api__mid_stream_loss_when_probe_reachable__keeps_llm_stream_
         ]
     )
 
-    async for client, _app in _client_with_fake(tmp_path, fake, probe=probe):
+    async with _client_with_fake(tmp_path, fake, probe=probe) as (client, _app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -848,9 +859,9 @@ class ModelFailingAnswerQuestion:
         self.calls.append(question)
         from local_rag.application.ports.chat_model import ModelNotAvailableError
 
-        def _raise():
+        def _raise() -> Iterator[str]:
             raise ModelNotAvailableError(model_name=self._model_name)
-            yield  # pragma: no cover
+            yield ""  # pragma: no cover
 
         return AnswerQuestionResult(answer_tokens_stream=_raise(), citations=[])
 
@@ -860,7 +871,7 @@ async def test_chat_api__chat__uses_selected_model_for_new_conversation__ac_004_
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         put = await client.put("/settings/chat-model", json={"name": "llama3:8b"})
         assert put.status_code == 200
         await client.post("/chat/messages", json={"question": "Hi?", "history": []})
@@ -873,7 +884,7 @@ async def test_chat_api__chat__uses_selected_model_for_existing_conversation__ac
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         await client.put("/settings/chat-model", json={"name": "llama3:8b"})
         first = await client.post(
             "/chat/messages", json={"question": "Q1?", "history": []}
@@ -892,7 +903,7 @@ async def test_chat_api__chat__falls_back_to_default_when_no_selection__ac_004_0
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         await client.post("/chat/messages", json={"question": "Hi?", "history": []})
         default_model = app.state.settings.ollama_chat_model
 
@@ -904,7 +915,7 @@ async def test_chat_api__model_not_available__emits_model_failed_event__ac_004_0
 ) -> None:
     fake = ModelFailingAnswerQuestion(model_name="phi3:mini")
 
-    async for client, app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, app):
         response = await client.post(
             "/chat/messages", json={"question": "Hi?", "history": []}
         )
@@ -951,7 +962,7 @@ async def test_chat_api__non_empty_history__passes_roles_and_content_in_order(
 ) -> None:
     fake = FakeAnswerQuestion(tokens=["ok"])
 
-    async for client, _app in _client_with_fake(tmp_path, fake):
+    async with _client_with_fake(tmp_path, fake) as (client, _app):
         await client.post(
             "/chat/messages",
             json={

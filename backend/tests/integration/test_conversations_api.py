@@ -80,19 +80,19 @@ async def test_conversations_api__get_conversations__lists_titles_and_latest_tim
         _seed_conversations(_repo(app))
         response = await client.get("/conversations")
 
-    assert response.status_code == 200
-    assert response.json() == [
-        {
-            "id": "c2",
-            "title": "Second question?",
-            "lastMessageAt": "2026-05-15T12:03:00Z",
-        },
-        {
-            "id": "c1",
-            "title": "First question?",
-            "lastMessageAt": "2026-05-15T12:02:00Z",
-        },
-    ]
+        assert response.status_code == 200
+        assert response.json() == [
+            {
+                "id": "c2",
+                "title": "Second question?",
+                "lastMessageAt": "2026-05-15T12:03:00Z",
+            },
+            {
+                "id": "c1",
+                "title": "First question?",
+                "lastMessageAt": "2026-05-15T12:02:00Z",
+            },
+        ]
 
 
 async def test_conversations_api__get_conversation__returns_full_messages_with_citations__ac_003_002_002(
@@ -102,19 +102,19 @@ async def test_conversations_api__get_conversation__returns_full_messages_with_c
         _seed_conversations(_repo(app))
         response = await client.get("/conversations/c1")
 
-    assert response.status_code == 200
-    body = response.json()
-    assert body["id"] == "c1"
-    assert [message["id"] for message in body["messages"]] == ["c1-u1", "c1-a1"]
-    assert body["messages"][1]["citations"] == [
-        {
-            "sourceFilename": "notes.txt",
-            "snippet": "alpha",
-            "sourcePath": "/docs/notes.txt",
-            "chunkId": "chunk-1",
-            "ordinal": 1,
-        }
-    ]
+        assert response.status_code == 200
+        body = response.json()
+        assert body["id"] == "c1"
+        assert [message["id"] for message in body["messages"]] == ["c1-u1", "c1-a1"]
+        assert body["messages"][1]["citations"] == [
+            {
+                "sourceFilename": "notes.txt",
+                "snippet": "alpha",
+                "sourcePath": "/docs/notes.txt",
+                "chunkId": "chunk-1",
+                "ordinal": 1,
+            }
+        ]
 
 
 async def test_conversations_api__unreadable_conversation__returns_error_and_list_still_works__ac_003_002_004(
@@ -136,11 +136,11 @@ async def test_conversations_api__unreadable_conversation__returns_error_and_lis
         app.dependency_overrides.clear()
         listing = await client.get("/conversations")
 
-    assert detail.status_code == 500
-    assert detail.json()["detail"]["code"] == "conversation_cannot_be_loaded"
-    assert "cannot be loaded" in detail.json()["detail"]["message"].lower()
-    assert listing.status_code == 200
-    assert [item["id"] for item in listing.json()] == ["c2", "c1"]
+        assert detail.status_code == 500
+        assert detail.json()["detail"]["code"] == "conversation_cannot_be_loaded"
+        assert "cannot be loaded" in detail.json()["detail"]["message"].lower()
+        assert listing.status_code == 200
+        assert [item["id"] for item in listing.json()] == ["c2", "c1"]
 
 
 async def test_conversations_api__get_conversation_missing__returns_404(
@@ -149,8 +149,8 @@ async def test_conversations_api__get_conversation_missing__returns_404(
     async for client, _app in _client(tmp_path):
         response = await client.get("/conversations/missing")
 
-    assert response.status_code == 404
-    assert response.json()["detail"]["code"] == "conversation_not_found"
+        assert response.status_code == 404
+        assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
 async def test_conversations_api__delete_conversation__removes_it__ac_003_004_001(
@@ -162,15 +162,15 @@ async def test_conversations_api__delete_conversation__removes_it__ac_003_004_00
         listing = await client.get("/conversations")
         sqlite_path = app.state.settings.sqlite_path
 
-    conn = sqlite3.connect(sqlite_path)
-    try:
-        citations = conn.execute("SELECT COUNT(*) FROM citations").fetchone()[0]
-    finally:
-        conn.close()
+        conn = sqlite3.connect(sqlite_path)
+        try:
+            citations = conn.execute("SELECT COUNT(*) FROM citations").fetchone()[0]
+        finally:
+            conn.close()
 
-    assert response.status_code == 204
-    assert [item["id"] for item in listing.json()] == ["c2"]
-    assert citations == 0
+        assert response.status_code == 204
+        assert [item["id"] for item in listing.json()] == ["c2"]
+        assert citations == 0
 
 
 async def test_conversations_api__delete_conversation_missing__returns_404(
@@ -179,8 +179,8 @@ async def test_conversations_api__delete_conversation_missing__returns_404(
     async for client, _app in _client(tmp_path):
         response = await client.delete("/conversations/missing")
 
-    assert response.status_code == 404
-    assert response.json()["detail"]["code"] == "conversation_not_found"
+        assert response.status_code == 404
+        assert response.json()["detail"]["code"] == "conversation_not_found"
 
 
 async def test_conversations_api__delete_failure__returns_error_and_row_remains__ac_003_004_003(
@@ -201,6 +201,6 @@ async def test_conversations_api__delete_failure__returns_error_and_row_remains_
         app.dependency_overrides.clear()
         listing = await client.get("/conversations")
 
-    assert response.status_code == 500
-    assert response.json()["detail"]["code"] == "conversation_delete_failed"
-    assert [item["id"] for item in listing.json()] == ["c2", "c1"]
+        assert response.status_code == 500
+        assert response.json()["detail"]["code"] == "conversation_delete_failed"
+        assert [item["id"] for item in listing.json()] == ["c2", "c1"]

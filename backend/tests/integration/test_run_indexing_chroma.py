@@ -1,8 +1,10 @@
 import shutil
 import sqlite3
+from collections.abc import Generator
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import override
 
 import pytest
 
@@ -32,6 +34,12 @@ from local_rag.infrastructure.vector.chroma_client import ChromaVectorStore
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "loaders"
 COLLECTION = "test_documents"
+IndexingStack = tuple[
+    Path,
+    ChromaVectorStore,
+    SqliteFolderRepository,
+    SqliteIndexingRunRepository,
+]
 
 
 class StubEmbedder:
@@ -40,6 +48,7 @@ class StubEmbedder:
 
 
 class FixedClock(SystemClock):
+    @override
     def now(self) -> datetime:
         return datetime(2026, 5, 15, tzinfo=UTC)
 
@@ -58,7 +67,7 @@ class FailingIngestOneWrapper:
 
 
 @pytest.fixture
-def stack(tmp_path: Path):
+def stack(tmp_path: Path) -> Generator[IndexingStack]:
     db_path = tmp_path / "data" / "app.sqlite3"
     run_migrations(db_path)
     vector_store = ChromaVectorStore(tmp_path / "chroma")
@@ -91,7 +100,7 @@ def _run_indexing(
     run_repo: SqliteIndexingRunRepository,
     vector_store: ChromaVectorStore,
     run_id: str,
-    ingest_one,
+    ingest_one: IngestOne | FailingIngestOneWrapper,
 ):
     return RunIndexing(
         folder_repository=folder_repo,
@@ -117,7 +126,7 @@ def _add_folder(folder_repo: SqliteFolderRepository, path: Path) -> None:
 
 
 def test_run_indexing__failed_run__leaves_no_queryable_vectors_from_that_run__ac_001_004_004(
-    stack, tmp_path: Path
+    stack: IndexingStack, tmp_path: Path
 ) -> None:
     _, vector_store, folder_repo, run_repo = stack
     docs = tmp_path / "docs"
@@ -154,7 +163,7 @@ def test_run_indexing__failed_run__leaves_no_queryable_vectors_from_that_run__ac
 
 
 def test_run_indexing__full_happy_path__persists_run_and_items(
-    stack, tmp_path: Path
+    stack: IndexingStack, tmp_path: Path
 ) -> None:
     db_path, vector_store, folder_repo, run_repo = stack
     docs = tmp_path / "fixture_docs"

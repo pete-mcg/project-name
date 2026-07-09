@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from local_rag.application.errors import (
@@ -42,7 +44,7 @@ class FakeProbe:
 
 
 def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_001(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)
@@ -57,7 +59,7 @@ def test_folder_use_cases__add_valid_folder__persists_and_returns__ac_001_001_00
 
 
 def test_folder_use_cases__two_folders_added__returns_both_in_list__ac_001_001_002(
-    tmp_path,
+    tmp_path: Path,
 ) -> None:
     repo = FakeFolderRepository()
     probe = FakeProbe(all_readable=True)

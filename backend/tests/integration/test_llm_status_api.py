@@ -1,6 +1,9 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from asgi_lifespan import LifespanManager
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from local_rag.application.ports.llm_runtime_status import LlmRuntimeStatus
@@ -23,7 +26,10 @@ def _settings(tmp_path: Path) -> Settings:
     return Settings(data_dir=tmp_path / "data")
 
 
-async def _client_with_probe(tmp_path: Path, probe: StubProbe):
+@asynccontextmanager
+async def _client_with_probe(
+    tmp_path: Path, probe: StubProbe
+) -> AsyncGenerator[tuple[AsyncClient, FastAPI]]:
     from local_rag.main import create_app
 
     app = create_app(
@@ -51,16 +57,16 @@ async def test_llm_status_api__get_llm_status_reachable__returns_models(
         ]
     )
 
-    async for client, _app in _client_with_probe(tmp_path, probe):
+    async with _client_with_probe(tmp_path, probe) as (client, _app):
         response = await client.get("/llm/status")
 
-    assert response.status_code == 200
-    assert response.json() == {
-        "reachable": True,
-        "models": ["phi3:mini"],
-        "startCommand": "ollama serve",
-        "error": None,
-    }
+        assert response.status_code == 200
+        assert response.json() == {
+            "reachable": True,
+            "models": ["phi3:mini"],
+            "startCommand": "ollama serve",
+            "error": None,
+        }
 
 
 async def test_llm_status_api__get_llm_status_unreachable__returns_error_and_command(
@@ -76,16 +82,16 @@ async def test_llm_status_api__get_llm_status_unreachable__returns_error_and_com
         ]
     )
 
-    async for client, _app in _client_with_probe(tmp_path, probe):
+    async with _client_with_probe(tmp_path, probe) as (client, _app):
         response = await client.get("/llm/status")
 
-    assert response.status_code == 200
-    assert response.json() == {
-        "reachable": False,
-        "models": [],
-        "startCommand": "ollama serve",
-        "error": "connect refused",
-    }
+        assert response.status_code == 200
+        assert response.json() == {
+            "reachable": False,
+            "models": [],
+            "startCommand": "ollama serve",
+            "error": "connect refused",
+        }
 
 
 async def test_llm_status_api__each_get__recalls_probe_no_stale_cache(
@@ -106,10 +112,10 @@ async def test_llm_status_api__each_get__recalls_probe_no_stale_cache(
         ]
     )
 
-    async for client, _app in _client_with_probe(tmp_path, probe):
+    async with _client_with_probe(tmp_path, probe) as (client, _app):
         first = await client.get("/llm/status")
         second = await client.get("/llm/status")
 
-    assert first.json()["reachable"] is False
-    assert second.json()["reachable"] is True
-    assert probe.calls == 2
+        assert first.json()["reachable"] is False
+        assert second.json()["reachable"] is True
+        assert probe.calls == 2

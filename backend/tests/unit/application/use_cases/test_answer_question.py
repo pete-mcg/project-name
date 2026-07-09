@@ -1,10 +1,12 @@
 import threading
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any
 
 from local_rag.application.errors import QuestionTooLargeError
-from local_rag.application.ports.vector_store import QueryResult
+from local_rag.application.ports.vector_store import QueryResult, SourceSnapshot
 from local_rag.application.use_cases.answer_question import AnswerQuestion, ChatMessage
+
+Collection = dict[str, str]
 
 
 class FakeEmbedder:
@@ -19,15 +21,15 @@ class FakeEmbedder:
 @dataclass
 class FakeVectorStore:
     result: QueryResult
-    calls: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    calls: list[tuple[str, dict[str, object]]] = field(default_factory=list)
 
-    def get_or_create_collection(self, name: str) -> Any:
+    def get_or_create_collection(self, name: str) -> Collection:
         self.calls.append(("get_or_create_collection", {"name": name}))
         return {"name": name}
 
     def query(
         self,
-        collection: Any,
+        collection: Collection,
         *,
         query_embeddings: list[list[float]],
         n_results: int,
@@ -46,7 +48,7 @@ class FakeVectorStore:
 
     def add(
         self,
-        collection: Any,
+        collection: Collection,
         *,
         ids: list[str],
         embeddings: list[list[float]],
@@ -57,7 +59,7 @@ class FakeVectorStore:
 
     def upsert(
         self,
-        collection: Any,
+        collection: Collection,
         *,
         ids: list[str],
         embeddings: list[list[float]],
@@ -66,19 +68,25 @@ class FakeVectorStore:
     ) -> None:
         raise NotImplementedError
 
-    def delete_by_source_path(self, collection: Any, *, source_path: str) -> None:
+    def delete_by_source_path(
+        self, collection: Collection, *, source_path: str
+    ) -> None:
         raise NotImplementedError
 
-    def delete_by_run_id(self, collection: Any, *, run_id: str) -> None:
+    def delete_by_run_id(self, collection: Collection, *, run_id: str) -> None:
         raise NotImplementedError
 
-    def snapshot_by_source_path(self, collection: Any, *, source_path: str):
+    def snapshot_by_source_path(
+        self, collection: Collection, *, source_path: str
+    ) -> SourceSnapshot:
         raise NotImplementedError
 
-    def restore_snapshot(self, collection: Any, *, snapshot) -> None:
+    def restore_snapshot(
+        self, collection: Collection, *, snapshot: SourceSnapshot
+    ) -> None:
         raise NotImplementedError
 
-    def count_distinct_source_paths(self, collection: Any) -> int:
+    def count_distinct_source_paths(self, collection: Collection) -> int:
         raise NotImplementedError
 
 
@@ -93,7 +101,7 @@ class FakeChatModel:
         prompt: str,
         cancellation_event: threading.Event | None = None,
         model: str | None = None,
-    ):
+    ) -> Iterable[str]:
         self.prompts.append(prompt)
         self.cancellation_events.append(cancellation_event)
         self.models: list[str | None] = getattr(self, "models", [])

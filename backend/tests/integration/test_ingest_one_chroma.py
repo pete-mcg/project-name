@@ -1,5 +1,7 @@
 import shutil
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -24,7 +26,7 @@ class StubEmbedder:
 
 
 @pytest.fixture
-def ingest_one(tmp_path):
+def ingest_one(tmp_path: Path) -> Iterator[tuple[IngestOne, ChromaVectorStore]]:
     vector_store = ChromaVectorStore(tmp_path / "chroma")
     try:
         yield (
@@ -46,13 +48,15 @@ def ingest_one(tmp_path):
         vector_store.close()
 
 
-def _collection_rows(vector_store: ChromaVectorStore, source_path: str):
+def _collection_rows(
+    vector_store: ChromaVectorStore, source_path: str
+) -> dict[str, Any]:
     coll = vector_store.get_or_create_collection(name=COLLECTION)
     return coll.get(where={"source_path": source_path})
 
 
 def test_ingest_one__default_case__writes_vectors_queryable_in_collection(
-    ingest_one,
+    ingest_one: tuple[IngestOne, ChromaVectorStore],
 ) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
@@ -67,7 +71,7 @@ def test_ingest_one__default_case__writes_vectors_queryable_in_collection(
 
 
 def test_ingest_one__same_file_reingested__keeps_vectors_deduplicated(
-    ingest_one,
+    ingest_one: tuple[IngestOne, ChromaVectorStore],
 ) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "sample.txt")
@@ -78,7 +82,9 @@ def test_ingest_one__same_file_reingested__keeps_vectors_deduplicated(
     assert len(rows["ids"]) == first.chunks_written
 
 
-def test_ingest_one__modified_file__replaces_vectors(ingest_one, tmp_path) -> None:
+def test_ingest_one__modified_file__replaces_vectors(
+    ingest_one: tuple[IngestOne, ChromaVectorStore], tmp_path: Path
+) -> None:
     uc, vs = ingest_one
     work = tmp_path / "doc.txt"
     shutil.copy(FIXTURES / "sample.txt", work)
@@ -91,7 +97,9 @@ def test_ingest_one__modified_file__replaces_vectors(ingest_one, tmp_path) -> No
     assert all("brand new content" in doc for doc in rows["documents"])
 
 
-def test_ingest_one__unsupported_extension__returns_skip_no_writes(ingest_one) -> None:
+def test_ingest_one__unsupported_extension__returns_skip_no_writes(
+    ingest_one: tuple[IngestOne, ChromaVectorStore],
+) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "unsupported.png")
     result = uc(path=path)
@@ -101,7 +109,9 @@ def test_ingest_one__unsupported_extension__returns_skip_no_writes(ingest_one) -
     assert coll.count() == 0
 
 
-def test_ingest_one__corrupted_pdf__returns_fail_no_writes(ingest_one) -> None:
+def test_ingest_one__corrupted_pdf__returns_fail_no_writes(
+    ingest_one: tuple[IngestOne, ChromaVectorStore],
+) -> None:
     uc, vs = ingest_one
     path = str(FIXTURES / "corrupted.pdf")
     result = uc(path=path)
