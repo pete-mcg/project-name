@@ -106,10 +106,12 @@ Create branch rulesets under **Settings > Rules > Rulesets > New ruleset > New b
 | Require approval of most recent reviewable push | Enabled |
 | Require conversation resolution | Enabled |
 | Require review from Code Owners | Enabled |
-| Allowed merge methods | Merge, Squash |
+| Allowed merge methods | Squash |
 | Require status checks* | Enabled |
 | Require branches up to date | Enabled |
 | Block force pushes | Enabled |
+
+> TODO: Add require linear history.
 
 \* GitHub cannot see CI jobs until they have been run. Therefore, add all relevant CI jobs as required status checks after the first workflow run has completed.
 
@@ -128,7 +130,7 @@ Create branch rulesets under **Settings > Rules > Rulesets > New ruleset > New b
 | Require approval of most recent reviewable push | Enabled |
 | Require conversation resolution | Enabled |
 | Require review from Code Owners | Enabled |
-| Allowed merge methods | Merge |
+| Allowed merge methods | Merge, Squash |
 | Require status checks* | Enabled |
 | Require branches up to date | Enabled |
 | Block force pushes | Enabled |

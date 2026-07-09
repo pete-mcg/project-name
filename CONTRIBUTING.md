@@ -286,21 +286,6 @@ Commit Body:
 <Empty>
 ```
 
-**main --> dev (merge)**
-```
-PR Title:
-chore: sync dev with main.
-
-PR Body:
-<Empty>
-
-Commit Title:
-<PR title> (#<PR Number>)
-
-Commit Body:
-<Empty>
-```
-
 ---
 
 ## Deployment Environments
@@ -321,17 +306,28 @@ main <- dev <- feature | fix etc.
 
 - feature -> dev are SQUASH MERGE only.
 - dev -> main are MERGE only.
-- main -> dev are MERGE (for synchronisation only)
+- hotfix -> main are SQUASH-MERGE only.
 
 Descriptions:
 - **main**
     - Contains Production code; each commit should represent a stable working version of the app.
     - Merges into this branch are _not_ to be squashed, with the exception of hotfixes.
-- **development**
+- **dev**
     - Primary integration branch for all new code.
-    - Preferred method is squash-merge, unless the source branch is cleaned (follows conventional commits) and merge is preferred.
+    - Preferred method is squash-merge, unless the source branch is cleaned (follows conventional commits) and merge is permitted.
 - **feature**
     - Used to incorporate new code into the development branch.
+
+**Hotfix Process:**
+Create hotfix branch. Raise a PR into each main and development.
+```
+ISA-1504-HOTFIX branch -> PR -> main -> squash merge
+ISA-1504-HOTFIX branch -> PR -> development -> squash merge
+```
+Then, delete the hotfix branch. 
+
+> Do NOT merge `main` into `dev` just to "catch up". This risks pulling production / release history, tags-related commits, merge structure etc, and leaves non-linear history.
+> Do not be confused if `main` is ahead of `dev`. Their commit history does not need to align; it's the code that must be aligned.
 
 ---
 
