@@ -24,7 +24,7 @@ dev = [
     "asgi-lifespan>=2.1.0",
     "ruff>=0.15.17",
     "import-linter>=2.11",
-    "ty>=0.0.53",
+    "pyrefly>=1.0.0",
     "zensical>=0.0.45",
     "deptry>=0.25.1",
 ]
@@ -50,14 +50,11 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto" # pytest-asyncio option registered with pytest
 
-[tool.ty.src]
-include = ["src", "tests"]
-
-[tool.ty.environment]
-root = ["./src", "./tests"]
-
-[tool.ty.terminal]
-error-on-warning = true
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+search-path = ["src", "tests"]
+preset = "strict"
+min-severity = "warn" # show warnings and errors
 
 [tool.deptry]
 # local_rag is this repo's src-layout package; do not report it as a missing dependency.

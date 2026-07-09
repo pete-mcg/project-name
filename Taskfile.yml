@@ -39,7 +39,7 @@ tasks:
       - uv run ruff format --check .
       - uv run deptry .
       - uv run lint-imports
-      - uv run ty check
+      - uv run pyrefly check
 
   lint:frontend:
     desc: Run frontend quality checks.

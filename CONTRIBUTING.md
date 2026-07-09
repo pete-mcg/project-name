@@ -32,7 +32,7 @@
 - Linter: Ruff
 - Architecture Linter: Import Linter
 - Dependency Linter: deptry
-- Type Checking: ty*
+- Type Checking: Pyrefly
 - Schema Validation: Pydantic _(see dedicated section)_
 - Naming Conventions: i.a.w. PEP 8 _(see dedicated section)_
 
