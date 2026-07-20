@@ -88,11 +88,9 @@ root_package = "local_rag"
 [[tool.importlinter.contracts]]
 name = "Clean Architecture layers"
 type = "layers"
-containers = ["local_rag"]
 layers = [
-    "api",
-    "infrastructure",
-    "application",
-    "domain",
+    "local_rag.api",
+    "local_rag.infrastructure",
+    "local_rag.application",
+    "local_rag.domain",
 ]
-exhaustive = false
