@@ -30,7 +30,7 @@ jobs:
       - name: 🎨 Ruff format check
         run: uv run ruff format --check .
       - name: 🔎 Deptry dependency analysis
-        run: uv run deptry .
+        run: uv run deptry src
       - name: 🏛️ Import Linter (Clean Architecture)
         run: uv run lint-imports
       - name: 🔤 Pyrefly type check

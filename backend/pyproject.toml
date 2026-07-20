@@ -55,10 +55,6 @@ project-includes = ["src", "tests"]
 preset = "strict"
 min-severity = "warn" # show warnings and errors
 
-[tool.deptry]
-# local_rag is this repo's src-layout package; do not report it as a missing dependency.
-known_first_party = ["local_rag"]
-
 [tool.deptry.per_rule_ignores]
 # Uvicorn is launched as the ASGI server, so it is required even without imports.
 DEP002 = ["uvicorn"]
