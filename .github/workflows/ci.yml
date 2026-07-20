@@ -24,7 +24,7 @@ jobs:
         with:
           enable-cache: true
       - name: 📦 Install deps
-        run: uv sync
+        run: uv sync --frozen
       - name: 🧹 Ruff check
         run: uv run ruff check .
       - name: 🎨 Ruff format check
@@ -98,6 +98,6 @@ jobs:
           enable-cache: true
       - name: 📦 Install backend deps
         working-directory: backend
-        run: uv sync
+        run: uv sync --frozen
       - name: 📚 Build docs
         run: uv run --project backend zensical build --strict

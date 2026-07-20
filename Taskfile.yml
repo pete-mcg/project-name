@@ -17,7 +17,7 @@ tasks:
     internal: true
     dir: '{{.BACKEND_DIR}}'
     cmds:
-      - uv sync
+      - uv sync --frozen
 
   install:frontend:
     internal: true
