@@ -52,7 +52,6 @@ asyncio_mode = "auto" # pytest-asyncio option registered with pytest
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]
-search-path = ["src", "tests"]
 preset = "strict"
 min-severity = "warn" # show warnings and errors
 
