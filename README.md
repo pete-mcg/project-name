@@ -13,7 +13,7 @@
     <img alt="CI" src="https://github.com/pete-mcg/local-rag/actions/workflows/ci.yml/badge.svg?branch=main">
   </a>
   <a href="backend/pyproject.toml">
-    <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white">
+    <img alt="Python 3.14+" src="https://img.shields.io/badge/python-3.14%2B-3776AB?logo=python&logoColor=white">
   </a>
   <a href="frontend/package.json">
     <img alt="Node.js 24+" src="https://img.shields.io/badge/node.js-24.x-339933?logo=node.js&logoColor=white">
