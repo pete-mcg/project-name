@@ -27,6 +27,6 @@ jobs:
         run: |
           printf '%s\n' "$PR_TITLE" |
             npx --yes \
-              -p @commitlint/cli@latest \
-              -p @commitlint/config-conventional@latest \
+              -p @commitlint/cli@21.2.0 \
+              -p @commitlint/config-conventional@21.2.0 \
               commitlint
