@@ -60,7 +60,7 @@ jobs:
       - name: 🏷️ ESLint naming convention
         run: npm run lint:naming
       - name: 🎨 Oxfmt check
-        run: npx oxfmt --check
+        run: npm run format:check
       - name: 🔎 Knip dependency analysis
         run: npm run lint:deps
       - name: 🧱 Steiger (FSD architecture)
