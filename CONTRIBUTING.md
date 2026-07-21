@@ -354,6 +354,8 @@ If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the 
 
 ## CI
 
+> CI pipeline tasks are ordered to fail as early as possible. Very fast checks first before expensive checks.
+
 - Runs on every pull request into development/main branches.
 - Runs on every push to development/main branches.
 - Ensures that code builds or transpiles.
