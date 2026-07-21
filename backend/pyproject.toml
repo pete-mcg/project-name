@@ -47,7 +47,6 @@ show_missing = true
 [tool.pytest.ini_options]
 strict = true
 testpaths = ["tests"]
-pythonpath = ["src"]
 asyncio_mode = "auto" # pytest-asyncio option registered with pytest
 
 [tool.pyrefly]
