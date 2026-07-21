@@ -59,7 +59,7 @@ class SqliteFolderRepository(FolderRepositoryPort):
                         added_at=datetime.fromisoformat(row["added_at"]),
                     )
                 )
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 recovery_failed = True
                 continue
         return FolderListResult(folders=tuple(valid), recovery_failed=recovery_failed)
