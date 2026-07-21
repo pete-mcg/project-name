@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -36,7 +35,7 @@ jobs:
       - name: 🔤 Pyrefly type check
         run: uv run pyrefly check
       - name: 🧪 Pytest coverage
-        run: uv run pytest --cov --cov-report=term-missing
+        run: uv run pytest --cov
 
   frontend:
     name: Frontend quality checks
