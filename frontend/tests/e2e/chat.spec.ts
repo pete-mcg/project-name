@@ -8,8 +8,8 @@ const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 
 async function readCount(page: import("@playwright/test").Page, label: string): Promise<number> {
   const text = await page.getByText(new RegExp(`^${label}:\\s*\\d+$`)).textContent();
-  const match = text?.match(/(\d+)/);
-  return match ? Number.parseInt(match[1], 10) : 0;
+  const count = text?.match(/(\d+)/)?.[1];
+  return count === undefined ? 0 : Number.parseInt(count, 10);
 }
 
 test("chat journey: user asks a grounded question -> receives streamed answer with citations @AC-002-001-001 @AC-002-002-001 @AC-002-003-001", async ({

@@ -8,8 +8,8 @@ const sampleDocsDir = path.resolve(currentDir, "../../../sample-docs");
 
 async function readCount(page: Page, label: string): Promise<number> {
   const text = await page.getByText(new RegExp(`^${label}:\\s*\\d+$`)).textContent();
-  const match = text?.match(/(\d+)/);
-  return match ? Number.parseInt(match[1], 10) : 0;
+  const count = text?.match(/(\d+)/)?.[1];
+  return count === undefined ? 0 : Number.parseInt(count, 10);
 }
 
 function escapeRegExp(value: string): string {
