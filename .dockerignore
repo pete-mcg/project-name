@@ -1,52 +1,54 @@
-# Version control, development tooling, and editor files
+# Version control and local tooling
 **/.git
 **/.agents
+**/.claude
 **/.playwright-cli
 **/.idea
 **/.vscode
+.github
 .task
-.claude
-.cache
 .mcp.json
+**/.cache
+**/.uv-cache
+**/*.log
+**/*.pid
+**/*.pid.lock
+**/*.stackdump
 **/.DS_Store
 **/Thumbs.db
+**/Desktop.ini
 
-# Python environments, caches, and generated files
-.venv
+# Dependencies, caches, and generated output
 **/.venv
+**/node_modules
 **/__pycache__
+**/*.py[codz]
+**/*.egg-info
 **/.pytest_cache
 **/.ruff_cache
-**/.uv-cache
 **/.import_linter_cache
 **/.coverage
 **/htmlcov
-
-# Frontend dependencies, caches, and build/test output
-**/node_modules
 **/coverage
 **/.vite
 **/*.tsbuildinfo
-**/*.stackdump
-frontend/dist
+**/build
+**/dist
+site
 frontend/test-results
 frontend/playwright-report
-frontend/.playwright
 
-# Runtime data
-backend/.devdata
+# Runtime data and local configuration
+.env*
 backend/data
+backend/.devdata
 backend/.chroma
 sample-docs
 
-# Documentation output and development-only sources
-site
-.github
+# Development-only files
 docs
 scripts
 backend/tests
 frontend/tests
-
-# Local environment files
-.env*
-!.env.example
+**/__tests__
+**/*.test.*

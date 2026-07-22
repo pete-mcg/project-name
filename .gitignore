@@ -1,55 +1,56 @@
 # Python
 __pycache__/
-*.py[cod]
+*.py[codz]
+*$py.class
 *.egg-info/
 .venv/
-venv/
 .pytest_cache/
 .ruff_cache/
+.import_linter_cache/
 .coverage
+.coverage.*
 htmlcov/
+coverage.xml
 
-# Node
+# Node and frontend
 node_modules/
-dist/
 .vite/
-coverage/
 *.tsbuildinfo
 
-# Documentation build artifacts
+# Build and test output
+build/
+dist/
+coverage/
 site/
+test-results/
+playwright-report/
 
-# Docker
-*.pid
-
-# IDE
-.idea/
-.vscode/
-*.swp
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Env
+# Environment files
 .env
-.env.local
+!.env.*
 
-# Playwright
-frontend/test-results/
-frontend/playwright-report/
-frontend/.playwright/
-**/.playwright-cli/
-sample-docs/e2e-*/
-
-# Local data dirs
+# Local application data
 /data/
 backend/data/
 backend/.devdata/
 backend/.chroma/
+sample-docs/e2e-*/
 
-# Misc
-bash.exe.stackdump
+# Local tools and editors
+.cache/
+.task/
+.playwright-cli/
+.idea/
+.vscode/
+*.swp
+*.stackdump
+.agents/settings.local.json
+.claude/settings.local.json
 
-# Agents
-settings.local.json
+# Logs and operating-system files
+*.log
+*.pid
+*.pid.lock
+.DS_Store
+Thumbs.db
+Desktop.ini
