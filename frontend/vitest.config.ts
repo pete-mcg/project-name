@@ -1,31 +1,20 @@
-import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
-import path from "node:path";
+import { defineConfig, mergeConfig } from "vitest/config";
+import viteConfig from "./vite.config";
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      "@app": path.resolve(__dirname, "src/app"),
-      "@pages": path.resolve(__dirname, "src/pages"),
-      "@widgets": path.resolve(__dirname, "src/widgets"),
-      "@features": path.resolve(__dirname, "src/features"),
-      "@entities": path.resolve(__dirname, "src/entities"),
-      "@shared": path.resolve(__dirname, "src/shared"),
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      globals: true,
+      environment: "jsdom",
+      setupFiles: "./src/test/setup.ts",
+      clearMocks: true,
+      include: ["src/**/*.{test,spec}.{ts,tsx}"],
+      coverage: {
+        include: ["src/**/*.{ts,tsx}"],
+        exclude: ["src/test/**", "src/**/*.d.ts"],
+        thresholds: { lines: 85, branches: 85, functions: 85, statements: 85 },
+      },
     },
-  },
-  test: {
-    globals: true,
-    environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
-    clearMocks: true,
-    css: false,
-    exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**"],
-    coverage: {
-      provider: "v8",
-      include: ["src/**"],
-      exclude: ["src/test/**", "src/**/*.d.ts"],
-      thresholds: { lines: 85, branches: 85, functions: 85, statements: 85 },
-    },
-  },
-});
+  }),
+);
