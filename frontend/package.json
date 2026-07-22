@@ -11,6 +11,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "lint": "oxlint",
     "lint:naming": "eslint \"**/*.{ts,tsx}\"",
     "lint:deps": "knip --dependencies",
