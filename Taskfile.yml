@@ -17,7 +17,7 @@ tasks:
     internal: true
     dir: '{{.BACKEND_DIR}}'
     cmds:
-      - uv sync --frozen
+      - uv sync --locked
 
   install:frontend:
     internal: true
@@ -95,6 +95,7 @@ tasks:
   ci:
     desc: Run the same checks as GitHub Actions locally.
     cmds:
+      - task: install
       - task: lint
       - task: test
       - task: build

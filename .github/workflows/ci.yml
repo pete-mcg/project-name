@@ -24,7 +24,7 @@ jobs:
           enable-cache: true
           python-version: '3.14'
       - name: 📦 Install deps
-        run: uv sync --frozen
+        run: uv sync --locked
       - name: 🧹 Ruff check
         run: uv run ruff check .
       - name: 🎨 Ruff format check
@@ -99,6 +99,6 @@ jobs:
           python-version: '3.14'
       - name: 📦 Install backend deps
         working-directory: backend
-        run: uv sync --frozen
+        run: uv sync --locked
       - name: 📚 Build docs
         run: uv run --project backend zensical build --strict
