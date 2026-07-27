@@ -50,7 +50,7 @@
     "knip": "^6.17.1",
     "oxfmt": "^0.59.0",
     "oxlint": "^1.72.0",
-    "steiger": "^0.5.12",
+    "steiger": "^0.6.0",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "vite": "^8.1.3",
