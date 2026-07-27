@@ -132,7 +132,7 @@ tasks:
       - '{{.COMPOSE}} down'
 
   rebuild:
-    desc: Rebuild images and restart the stack.
+    desc: Rebuild images and restart the stack after code or configuration changes.
     cmds:
       - '{{.COMPOSE}} up -d --build'
 
@@ -142,7 +142,7 @@ tasks:
       - '{{.COMPOSE}} logs -f {{.CLI_ARGS}}'
 
   reset:
-    desc: Recreate the stack from scratch, deleting local volumes.
+    desc: Recreate the stack from scratch, deleting local volumes; use to start with fresh data.
     prompt: This deletes local Docker volumes, including indexed documents and conversations. Continue?
     cmds:
       - '{{.COMPOSE}} down -v'

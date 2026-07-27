@@ -13,7 +13,7 @@ async function waitForBackend() {
 
   while (Date.now() < deadline) {
     try {
-      const res = await fetch("http://localhost:5173/api/health");
+      const res = await fetch("http://127.0.0.1:8080/api/health");
       if (res.ok) return;
       lastError = new Error(`/api/health returned ${res.status}`);
     } catch (err) {

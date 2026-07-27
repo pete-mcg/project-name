@@ -35,6 +35,6 @@ export default async function globalSetup() {
   await runDockerCompose(["up", "--build", "-d"]);
 
   // Ollama bootstrap can outlive container health on first model pull, so wait on HTTP surfaces.
-  await waitForUrl("http://localhost:8000/health", 10 * 60_000);
-  await waitForUrl("http://localhost:5173/", 2 * 60_000);
+  await waitForUrl("http://127.0.0.1:8080/api/health", 10 * 60_000);
+  await waitForUrl("http://127.0.0.1:8080/", 2 * 60_000);
 }

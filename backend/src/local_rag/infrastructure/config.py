@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     ollama_start_command: str = "ollama serve"
     chroma_collection: str = "documents"
     retrieval_top_k: int = 4
-    retrieval_min_similarity: float = 0.3
+    retrieval_min_similarity: float = 0.01
     # Why: phi3:mini context window is 4096 tokens — total prompt budget.
     chat_input_budget_tokens: int = 4096
     # Why: reserve for retrieved snippets, system prompt scaffold, and answer headroom.

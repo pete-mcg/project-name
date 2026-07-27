@@ -16,6 +16,7 @@ nav = [
     "user/citations.md",
   ] },
   { "Developer guide" = [
+    "developer/local-development.md",
     "developer/architecture.md",
     { "Backend layers" = [
       "developer/backend-layers/overview.md",

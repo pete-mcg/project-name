@@ -24,7 +24,7 @@ task up
 
 First run pulls Ollama model weights (~2-3 GB) and takes several minutes. Subsequent runs are fast.
 
-Open `http://localhost:5173`.
+Open `http://localhost:8080`.
 
 In the UI, open Settings and add `/docs/sample`, then run indexing. (This is because your documents mount read-only at `/docs/sample` in the app container).
 
@@ -42,4 +42,3 @@ task down
 # To wipe local index and database volumes
 task reset
 ```
-

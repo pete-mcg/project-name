@@ -12,7 +12,7 @@ export default defineConfig({
   workers: 1,
   use: {
     // eslint-disable-next-line @typescript-eslint/naming-convention -- Playwright requires this option name.
-    baseURL: "http://localhost:5173",
+    baseURL: "http://127.0.0.1:8080",
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
