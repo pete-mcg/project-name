@@ -46,7 +46,7 @@
 
 ### Frontend
 - Architecture: Feature-Sliced Design (FSD) _(see dedicated section)_
-- Language: TypeScript 6 (strict mode)
+- Language: TypeScript 7 (strict mode)
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
 - Build Tool: Vite 7
@@ -60,6 +60,11 @@
 - Naming Conventions: i.a.w. AirBnB & Google Style Guides _(see dedicated section)_
 
 *In beta
+
+TypeScript 7.0 does not expose a compiler API, so the frontend uses the
+[recommended side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0):
+TypeScript 7 provides `tsc`, while the TypeScript 6 compatibility package
+supports API-based tools such as typescript-eslint.
 
 ---
 
