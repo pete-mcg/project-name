@@ -3,7 +3,7 @@
   "packages": {
     ".": {
       "release-type": "simple",
-      "package-name": "local-rag",
+      "package-name": "project-name",
       "changelog-path": "CHANGELOG.md",
       "changelog-type": "github",
       "version-file": "VERSION",
@@ -16,7 +16,7 @@
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
-        { "type": "perf", "section": "Performance"},
+        { "type": "perf", "section": "Performance" },
         { "type": "build", "section": "Build System", "hidden": true },
         { "type": "ci", "section": "Continuous Integration", "hidden": true },
         { "type": "chore", "section": "Maintenance", "hidden": true },
@@ -34,7 +34,7 @@
         {
           "type": "toml",
           "path": "backend/uv.lock",
-          "jsonpath": "$.package[?(@.name.value == 'local-rag')].version"
+          "jsonpath": "$.package[?(@.name.value == 'project-name')].version"
         },
         {
           "type": "json",
@@ -53,7 +53,7 @@
         },
         {
           "type": "generic",
-          "path": "backend/src/local_rag/__init__.py"
+          "path": "backend/src/project_name/__init__.py"
         }
       ]
     }

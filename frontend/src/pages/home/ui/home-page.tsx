@@ -1,47 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { fetchHealth } from "@shared/api";
-import { Button } from "@shared/ui";
+import { useEffect, useState } from "react";
+import { fetchGreeting } from "@shared/api";
+import { cn } from "@shared/lib/utils";
 
-type Status = "pending" | "ok" | "unreachable";
+type GreetingState =
+  | { status: "loading" }
+  | { status: "success"; message: string }
+  | { status: "error" };
 
 export function HomePage() {
-  const [status, setStatus] = useState<Status>("pending");
-  const mounted = useRef(true);
-
-  const runCheck = useCallback(() => {
-    setStatus("pending");
-    fetchHealth()
-      .then((r) => {
-        if (mounted.current) setStatus(r.status === "ok" ? "ok" : "unreachable");
-      })
-      .catch(() => {
-        if (mounted.current) setStatus("unreachable");
-      });
-  }, []);
+  const [state, setState] = useState<GreetingState>({ status: "loading" });
 
   useEffect(() => {
-    mounted.current = true;
-    runCheck();
-    return () => {
-      mounted.current = false;
-    };
-  }, [runCheck]);
+    fetchGreeting().then(
+      ({ message }) => setState({ status: "success", message }),
+      () => setState({ status: "error" }),
+    );
+  }, []);
 
-  const label =
-    status === "pending"
-      ? "Backend: checking..."
-      : status === "ok"
-        ? "Backend: ok"
-        : "Backend: unreachable";
+  const statusClassName = cn("text-lg", state.status === "loading" && "text-muted-foreground");
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <p className="text-lg font-medium">{label}</p>
-      <Button variant="outline" onClick={runCheck}>
-        <RefreshCw />
-        Retry
-      </Button>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-3xl font-semibold">Project Name</h1>
+      {state.status === "loading" && (
+        <p className={statusClassName} role="status">
+          Loading greeting…
+        </p>
+      )}
+      {state.status === "success" && (
+        <p className={statusClassName} role="status">
+          {state.message}
+        </p>
+      )}
+      {state.status === "error" && (
+        <p className={statusClassName} role="alert">
+          Unable to load greeting.
+        </p>
+      )}
     </main>
   );
 }

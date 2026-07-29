@@ -6,7 +6,6 @@
 **/.idea
 **/.vscode
 .github
-.task
 .mcp.json
 **/.cache
 **/.uv-cache
@@ -40,10 +39,6 @@ frontend/playwright-report
 
 # Runtime data and local configuration
 .env*
-backend/data
-backend/.devdata
-backend/.chroma
-sample-docs
 
 # Development-only files
 docs

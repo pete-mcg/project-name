@@ -2,45 +2,40 @@
 title: Application
 ---
 
-# Application layer
+# Application Layer
 
 ## Purpose
 
-Brain of app. Say what app *does*. One use case per job:
-add folder, run indexing, answer question, list chats.
+The application layer describes what the application does independently of delivery and infrastructure details.
 
-Also hold **ports** — shapes (Protocols) that say what app needs from outside,
-without saying how it works. Infrastructure fill in the how.
+Use cases depend on ports rather than concrete external systems. Unit tests can therefore supply deterministic fakes, while the composition root supplies the real infrastructure adapters.
 
-## What go here
+## What Goes Here
 
-- `use_cases/` — one class per job. Takes ports in, returns domain things out.
-- `ports/` — Protocols app needs (repo, embedder, chat model, clock, walker...).
-- `services/` — small helpers shared by use cases (scheduler, prompt window).
-- `errors.py` — app-level errors (FolderAlreadyExists, FolderNotUsable...).
+- One use-case class per application action.
+- Protocols for infrastructure capabilities required by those use cases.
+- Application services only when multiple use cases genuinely share policy.
 
-## What NOT go here
+## What Does Not Go Here
 
-- No SQL strings. No Chroma calls. No HTTP calls. No file reads.
-- No FastAPI router. No Pydantic request/response models.
-- No `import sqlite3`, no `import chromadb`, no `import httpx`.
-- No real clock (`datetime.now()` belongs behind a port adapter — but small
-  use cases may call it through a clock port).
+- FastAPI routers or Pydantic HTTP schemas.
+- Environment, database, filesystem, or network access.
+- Imports from `infrastructure/` or `api/`.
 
-## Can import
+Use cases ask for external capabilities through ports. Implementations belong in
+`infrastructure/`.
 
-- Python standard library.
+## Can Import
+
+- The Python standard library.
 - `domain/`.
-- Other files in `application/`.
+- Other modules in `application/`.
 
-## Cannot import
+## Cannot Import
 
-- `infrastructure/`.
-- `api/`.
-- Any third-party I/O lib (sqlite3, chromadb, httpx, fastapi, etc.).
+- `infrastructure/` or `api/`.
+- Third-party libraries that perform I/O or expose delivery frameworks.
 
-## Rule of thumb
+## Rule of Thumb
 
-Use case asks for tools through ports. It does not know who hands the tools over.
-If you find yourself writing `connect(...)` or `requests.post(...)`, stop —
-that work belongs in `infrastructure/`.
+A use case asks for external capabilities through ports and does not know which adapters implement them. Code that connects to an external system belongs in `infrastructure/`.

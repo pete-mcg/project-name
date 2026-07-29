@@ -2,54 +2,38 @@
 title: API
 ---
 
-# API layer
+# API Layer
 
 ## Purpose
 
-Mouth and ears of app. Take HTTP in, give HTTP out.
-Where the web world meets the brain.
+The API layer translates HTTP requests and responses without owning application policy.
 
-This is also the **composition root**: the one place we pick which real
-adapters (SQLite repo, Chroma client, Ollama client) plug into which use case.
+## What Goes Here
 
-## What go here
+- FastAPI routers.
+- Pydantic request and response schemas.
+- Translation between application results and public HTTP contracts.
 
-- `*.py` routers — FastAPI routes (`folders.py`, `chat.py`, `indexing.py`...).
-- `schemas/` — Pydantic models for request and response bodies.
-- `deps.py` — wire ports to real adapters and hand them to use cases.
-- `sse.py` — server-sent-event helpers for the chat stream.
+## What Does Not Go Here
 
-## What NOT go here
+- Environment reads or other infrastructure access.
+- Business rules.
+- Direct construction of infrastructure adapters inside routers.
 
-- No SQL. No Chroma calls. No file reads. Call a use case instead.
-- No business rules ("folder must be readable"). Put in domain or use case.
-- No big `if`/`else` chains deciding what to do. Routes should be thin:
-  parse input → call use case → shape output.
-- No direct `datetime.now()` for things that need to be tested.
+Routes should be thin: accept validated input, call a use case, and return a validated response. Dependencies are composed in `main.py`, where routers and other delivery mechanisms are registered.
 
-## Can import
+## Can Import
 
-- FastAPI, Pydantic, starlette.
-- `application/` (use cases, ports, services, errors).
-- `infrastructure/` (only in `deps.py` to wire things up).
-- `domain/` — but **only to read fields** when shaping responses.
-  Do not call domain methods or enforce domain rules here. If you feel the
-  urge, that work belongs in a use case.
+- The Python standard library.
+- FastAPI, Pydantic, and other HTTP-boundary libraries.
+- Application use cases, ports, and errors.
+- `domain/` types needed to translate application results into HTTP contracts.
 
-## Cannot import
+## Cannot Import
 
-- `api` files should not import each other in deep tangled ways. Share via
-  `deps.py` and `schemas/`.
-- Routers should not import `infrastructure/` direct. Get things through
-  `deps.py` so tests can swap them.
+- `infrastructure/`; adapters are supplied by the composition root.
+- API modules through tangled or circular import chains.
 
-## Rule of thumb
+## Rule of Thumb
 
-A route is a thin shell:
-1. Read body (Pydantic).
-2. Ask `deps.py` for the use case.
-3. Call use case.
-4. Catch known errors, turn into HTTP status.
-5. Return response (Pydantic).
-
-If a route is long, the logic belongs in a use case, not here.
+A route is a thin shell: validate input, call a use case, translate known results or errors, and return a validated response. If a route owns application policy, move that policy into a use case.

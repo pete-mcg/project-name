@@ -2,48 +2,37 @@
 title: Infrastructure
 ---
 
-# Infrastructure layer
+# Infrastructure Layer
 
 ## Purpose
 
-Hands and feet of app. Do the real work that touch the outside world.
-Talk to SQLite, ChromaDB, Ollama, the filesystem, the clock.
+The infrastructure layer implements application ports using concrete external systems.
 
-Each class here **plugs into a port** from `application/ports/`.
-Swap one out and the brain (application) does not care.
+## What Goes Here
 
-## What go here
+- Adapters that implement ports from `application/ports/`.
+- Boundary validation and configuration for external systems such as environment settings, databases, filesystems, and network services.
 
-- `repositories/` — SQLite repos that save/load folders, runs, chats, settings.
-- `db/` — SQLite connect helper and SQL migration files.
-- `vector/` — ChromaDB client wrapper.
-- `embedding/` — Ollama embedder adapter.
-- `llm/` — Ollama chat model + runtime probe adapter.
-- `loaders/` — read .txt, .md, .pdf, .docx files into text.
-- `chunking/` — split text into chunks.
-- `fs/` — walk folders, probe paths.
-- `clock.py`, `config.py`, `logging.py` — real clock, env config, log setup.
+## What Does Not Go Here
 
-## What NOT go here
+- Use-case policy or domain rules.
+- FastAPI routers.
+- Imports from `api/`.
 
-- No use case logic. No "if folder is empty, do X then Y". That is application work.
-- No domain rules. Those live in `domain/`.
-- No FastAPI routes. Those live in `api/`.
-- Do not import from `api/`. Infrastructure does not know the web exists.
+An adapter should make a concrete external system match a port the application already needs. If no port requires it, question whether the adapter belongs.
 
-## Can import
+## Can Import
 
-- Python standard library.
-- Third-party I/O libs: `sqlite3`, `chromadb`, `httpx`, document loaders, etc.
-- `domain/` (to build domain things from rows).
-- `application/ports/` and `application/errors.py` (to fit the port shape).
+- The Python standard library.
+- Third-party libraries used to communicate with external systems.
+- `domain/` types needed to translate data at the boundary.
+- Application ports and application error types intended for adapters.
 
-## Cannot import
+## Cannot Import
 
 - `api/`.
-- Other parts of `application/` beyond ports and errors (no use cases, no services).
+- Application use cases or services.
 
-## Rule of thumb
+## Rule of Thumb
 
-Every file here is an **adapter**. It makes a real thing look like the port the
-application asked for. If your class does not match a port, ask why it exists.
+Every component in this layer is an adapter: it makes a concrete external system satisfy a capability requested by the application. If it does not implement or support an application port, question whether it belongs here.

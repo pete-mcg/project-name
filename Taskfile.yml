@@ -1,10 +1,10 @@
-version: '3'
+version: "3"
 
 vars:
-  COMPOSE: docker compose --env-file .env
+  COMPOSE: docker compose
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
-  IMAGE: local-rag:ci
+  IMAGE: project-name:ci
 
 tasks:
   install:
@@ -15,13 +15,13 @@ tasks:
 
   install:backend:
     internal: true
-    dir: '{{.BACKEND_DIR}}'
+    dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv sync --locked
 
   install:frontend:
     internal: true
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm ci
 
@@ -33,7 +33,7 @@ tasks:
 
   lint:backend:
     desc: Run backend quality checks.
-    dir: '{{.BACKEND_DIR}}'
+    dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv run ruff check .
       - uv run ruff format --check .
@@ -43,7 +43,7 @@ tasks:
 
   lint:frontend:
     desc: Run frontend quality checks.
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run lint
       - npm run lint:naming
@@ -59,19 +59,19 @@ tasks:
 
   test:backend:
     desc: Run backend tests with coverage.
-    dir: '{{.BACKEND_DIR}}'
+    dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv run pytest --cov
 
   test:frontend:
     desc: Run frontend tests with coverage.
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run test:coverage
 
   test:e2e:
     desc: Run frontend end-to-end tests.
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run test:e2e
 
@@ -83,7 +83,7 @@ tasks:
 
   build:frontend:
     internal: true
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run build
 
@@ -100,6 +100,7 @@ tasks:
       - task: test
       - task: build
       - task: docs:build
+      - task: test:e2e
 
   deps:update:
     desc: Refresh backend and frontend lockfiles within existing manifest constraints.
@@ -109,14 +110,14 @@ tasks:
 
   deps:update:backend:
     internal: true
-    dir: '{{.BACKEND_DIR}}'
+    dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv lock --upgrade
       - uv sync
 
   deps:update:frontend:
     internal: true
-    dir: '{{.FRONTEND_DIR}}'
+    dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm update
       - npm install
@@ -124,29 +125,24 @@ tasks:
   up:
     desc: Start the Docker Compose stack.
     cmds:
-      - '{{.COMPOSE}} up -d'
+      - "{{.COMPOSE}} up -d"
 
   down:
     desc: Stop the Docker Compose stack.
     cmds:
-      - '{{.COMPOSE}} down'
+      - "{{.COMPOSE}} down"
 
   rebuild:
     desc: Rebuild images and restart the stack after code or configuration changes.
     cmds:
-      - '{{.COMPOSE}} up -d --build'
-
-  logs:
-    desc: Tail stack logs, optionally for one service with "-- <service>".
-    cmds:
-      - '{{.COMPOSE}} logs -f {{.CLI_ARGS}}'
+      - "{{.COMPOSE}} up -d --build"
 
   reset:
     desc: Recreate the stack from scratch, deleting local volumes; use to start with fresh data.
     prompt: This deletes local Docker volumes, including indexed documents and conversations. Continue?
     cmds:
-      - '{{.COMPOSE}} down -v'
-      - '{{.COMPOSE}} up -d --build'
+      - "{{.COMPOSE}} down -v"
+      - "{{.COMPOSE}} up -d --build"
 
   docs:build:
     desc: Build the docs site.

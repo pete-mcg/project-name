@@ -10,35 +10,35 @@ When reviewing code, ask:
 
 ### Function Design
 
-* [ ] Does each function do only the one thing that its name promises?
-* [ ] Does each function stay at one consistent level of abstraction?
-* [X] Are functions simple, with low branching complexity and limited nesting? _(covered by linter)_
-* [ ] Is the code obvious to a human reader rather than unnecessarily clever?
-* [X] Is state passed explicitly instead of hidden in globals? _(covered by linter)_
-* [ ] Is business logic separated from databases, HTTP clients, files, frameworks, and other implementation details?
+- [ ] Does each function do only the one thing that its name promises?
+- [ ] Does each function stay at one consistent level of abstraction?
+- [x] Are functions simple, with low branching complexity and limited nesting? _(covered by linter)_
+- [ ] Is the code obvious to a human reader rather than unnecessarily clever?
+- [x] Is state passed explicitly instead of hidden in globals? _(covered by linter)_
+- [ ] Is business logic separated from databases, HTTP clients, files, frameworks, and other implementation details?
 
 ### Make Illegal States Impossible
 
-* [ ] Are unexplained numbers and strings named as constants?
-* [ ] Are constrained sets of values represented with enums instead of scattered raw strings?
-* [ ] Is structured domain data represented with dataclasses instead of anonymous dictionaries?
-* [ ] Is external input validated with Pydantic at IO boundaries before entering core logic?
+- [ ] Are unexplained numbers and strings named as constants?
+- [ ] Are constrained sets of values represented with enums instead of scattered raw strings?
+- [ ] Is structured domain data represented with dataclasses instead of anonymous dictionaries?
+- [ ] Is external input validated with Pydantic at IO boundaries before entering core logic?
 
 ### Exception Handling
 
-* [ ] Are `try` blocks narrow enough to cover only the operation expected to fail?
-* [X] Are specific exceptions caught instead of bare or overly broad exceptions? _(covered by linter)_
-* [ ] Is EAFP used where the check only predicts whether the next operation will fail?
+- [ ] Are `try` blocks narrow enough to cover only the operation expected to fail?
+- [x] Are specific exceptions caught instead of bare or overly broad exceptions? _(covered by linter)_
+- [ ] Is EAFP used where the check only predicts whether the next operation will fail?
 
 ### Types
 
-* [X] Do public functions have type hints for parameters and return values? _(covered by linter)_
-* [X] Is `Any` avoided or narrowed as soon as possible when it is genuinely needed? _(covered by linter)_
+- [x] Do public functions have type hints for parameters and return values? _(covered by linter)_
+- [x] Is `Any` avoided or narrowed as soon as possible when it is genuinely needed? _(covered by linter)_
 
 ### Maintainability
 
-* [ ] Is duplicated knowledge extracted when copies should always change together?
-* [ ] Does the code follow the existing structure, naming, layout, imports, and error-handling conventions of the codebase?
+- [ ] Is duplicated knowledge extracted when copies should always change together?
+- [ ] Does the code follow the existing structure, naming, layout, imports, and error-handling conventions of the codebase?
 
 ## Table Of Contents
 
@@ -123,9 +123,10 @@ Consistent abstraction is easier to read. Having to jump between various levels 
 
 **Rule of thumb for spotting violations**: if you need to mentally "zoom in" or "zoom out" between adjacent lines, the function is probably mixing levels of abstraction.
 
-###  Keep Functions Simple
+### Keep Functions Simple
 
 Enforce a:
+
 - **Max complexity** (McCabe). Aim to have low branching complexity: break complicated decisions into smaller functions.
 - **Max nested blocks** (no deeply nested if/for/while). Flat is better than nested. Use guard clauses to handle invalid or uninteresting cases first. Avoid deep indentation when a simple early return will do.
 
@@ -343,11 +344,12 @@ Named data gives readers and tools something concrete to understand. It also cat
 
 **Rule of thumb for spotting violations**: if the data represents a part of your domain model (e.g. User, Order, Invoice, or similar concept), give it a type. If it's incidental, dynamic or external, a dictionary is fine.
 
-Use a dataclass when the code needs a clear named shape. 
+Use a dataclass when the code needs a clear named shape.
 
 ### Pydantic Models for All IO
 
 Always define a Pydantic model and validate external data immediately at the boundary, before they enter core logic. This includes for example:
+
 - API responses: `response.json()` → immediate `Model.model_validate()`
 - Config files: `json.load()` → immediate `Model.model_validate()`
 - CLI arguments*: `argparse.Namespace` → convert to Pydantic model
@@ -544,6 +546,7 @@ Good deduplication prevents future fixes from being missed in one copy. Poor ded
 ### Make Structure Consistent Everywhere
 
 A developer should be able to predict what your code looks like before they open the file. E.g. Have consistent:
+
 - Naming
 - File organisation
 - Class responsibilities

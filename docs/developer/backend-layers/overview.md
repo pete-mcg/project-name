@@ -4,30 +4,30 @@ title: Overview
 
 # Overview
 
-Backend code lives under `backend/src/local_rag`.
+Backend code lives under `backend/src/project_name`.
 
 ## API
 
-`api/` contains FastAPI routers, request and response schemas, SSE event formatting, and dependency access to application services.
+`api/` contains FastAPI routers and the Pydantic schemas used at the HTTP boundary.
 
 See [API layer](api.md).
 
 ## Application
 
-`application/` contains use cases, service coordination, and ports. Ports define the interfaces needed by use cases. Application code does not import infrastructure or API modules.
+`application/` contains use cases and the ports they depend on.
 
 See [Application layer](application.md).
 
 ## Domain
 
-`domain/` contains the project entities and value objects. It is pure Python and has no framework dependencies.
+`domain/` contains business entities, value objects, and invariants. It may remain empty until the application has legitimate domain behaviour.
 
 See [Domain layer](domain.md).
 
 ## Infrastructure
 
-`infrastructure/` implements application ports with SQLite repositories, document loaders, filesystem access, Chroma vector storage, Ollama clients, migrations, and runtime configuration.
+`infrastructure/` implements application ports using concrete external systems and configuration.
 
 See [Infrastructure layer](infrastructure.md).
 
-The import-linter contract in `backend/pyproject.toml` enforces these layer boundaries.
+`main.py` is the composition root that wires the layers together. The Import Linter contract in `backend/pyproject.toml` enforces the layer boundaries.

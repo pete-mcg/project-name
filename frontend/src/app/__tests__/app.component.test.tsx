@@ -1,54 +1,34 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
-import * as api from "@shared/api";
+import { App } from "@app/index";
+import { fetchGreeting } from "@shared/api";
+
+vi.mock("@shared/api", () => ({
+  fetchGreeting: vi.fn(),
+}));
 
 describe("App", () => {
-  beforeEach(() => {
-    window.history.pushState(null, "", "/");
-    vi.restoreAllMocks();
-    vi.spyOn(api, "listFolders").mockResolvedValue({
-      folders: [{ id: "folder-1", path: "/docs", addedAt: "2026-05-15T10:00:00Z" }],
-      recoveryFailed: false,
-    });
-    vi.spyOn(api, "listConversations").mockResolvedValue([]);
-    vi.spyOn(api, "getCurrentIndexingRun").mockResolvedValue(null);
-    vi.spyOn(api, "getDocumentCount").mockResolvedValue({ count: 0 });
-    vi.spyOn(api, "getAvailableChatModels").mockResolvedValue({
-      reachable: true,
-      models: ["phi3:mini"],
-      startCommand: "ollama serve",
-    });
-    vi.spyOn(api, "getChatModel").mockResolvedValue({ name: "phi3:mini" });
-  });
+  it("greeting request is pending -> shows the loading state", () => {
+    vi.mocked(fetchGreeting).mockReturnValue(new Promise(() => undefined));
 
-  it("route renders Chat -> default route renders Chat", async () => {
-    render(<App />);
-    expect(await screen.findByRole("heading", { name: /chat/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
-    expect(await screen.findByText(/no saved conversations/i)).toBeInTheDocument();
-  });
-
-  it("/settings route -> renders Settings", async () => {
-    window.history.pushState(null, "", "/settings");
-    render(<App />);
-    expect(await screen.findByRole("heading", { name: /settings/i })).toBeInTheDocument();
-  });
-
-  it("nav buttons and popstate -> switch between Chat and Settings", async () => {
     render(<App />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /settings/i }));
-    expect(await screen.findByRole("heading", { name: /settings/i })).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/settings");
+    expect(screen.getByRole("heading", { name: "Project Name" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading greeting…");
+  });
 
-    await userEvent.click(screen.getByRole("button", { name: /chat/i }));
-    expect(await screen.findByRole("heading", { name: /chat/i })).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/chat");
+  it("greeting request succeeds -> renders the backend value", async () => {
+    vi.mocked(fetchGreeting).mockResolvedValue({ message: "Hello from the backend!" });
 
-    window.history.pushState(null, "", "/settings");
-    window.dispatchEvent(new PopStateEvent("popstate"));
-    expect(await screen.findByRole("heading", { name: /settings/i })).toBeInTheDocument();
+    render(<App />);
+
+    expect(await screen.findByText("Hello from the backend!")).toBeVisible();
+  });
+
+  it("greeting request fails -> renders the failure state", async () => {
+    vi.mocked(fetchGreeting).mockRejectedValue(new Error("backend unavailable"));
+
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load greeting.");
   });
 });

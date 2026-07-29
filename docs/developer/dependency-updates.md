@@ -14,7 +14,7 @@ task deps:update
 
 This updates `backend/uv.lock` and `frontend/package-lock.json` without widening the project constraints.
 
-The project manifest (`pyproject.toml` / `package.json`) defines versions you project is compatible with. The lock files (`uv.lock` / `package-lock.json`) records the exact tested resolution used for reproducible installs. You therefore do not need to update the manifest.
+The project manifests (`pyproject.toml` and `package.json`) define the versions the project is compatible with. The lockfiles (`uv.lock` and `package-lock.json`) record the exact tested resolutions used for reproducible installs. You therefore do not need to update a manifest unless you intend to change a version constraint.
 
 ## Check
 

@@ -2,11 +2,12 @@
 title: Overview
 ---
 
-# local-rag documentation
+# Project Name documentation
 
-local-rag is a minimalist, lightweight, fully-local RAG chatbot with a browser-based UI. Privacy-minded users point it at folders of their own documents; the app indexes them and answers natural-language questions using a locally-running open-source model, showing inline citations with source snippets so every answer is verifiable. Conversations are saved locally so they can be revisited.
+Project Name is a reusable full-stack repository template. Its disposable greeting slice proves that the FastAPI backend, React frontend, tests, documentation, and production container work together without introducing application-specific complexity.
 
 The documentation is split by audience:
 
-- The user guide explains how to run the stack.
-- The developer guide explains how to understand the code.
+- The user guide explains how to run the example.
+- The developer guide explains the architecture and engineering configuration.
+- The contributing guide explains how to adopt and maintain the template.

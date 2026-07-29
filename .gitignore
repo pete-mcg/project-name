@@ -26,19 +26,11 @@ test-results/
 playwright-report/
 
 # Environment files
-.env
-!.env.*
-
-# Local application data
-/data/
-backend/data/
-backend/.devdata/
-backend/.chroma/
-sample-docs/e2e-*/
+.env*
+!.env.example
 
 # Local tools and editors
 .cache/
-.task/
 .playwright-cli/
 .idea/
 .vscode/

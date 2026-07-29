@@ -1,1 +1,0 @@
-I would like to create a minimalist, lightweight RAG chatbot, that can be ran locally on a user's machine with their documents. It will use free technology to achieve this.

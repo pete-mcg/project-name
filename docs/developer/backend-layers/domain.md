@@ -2,37 +2,26 @@
 title: Domain
 ---
 
-# Domain layer
+# Domain Layer
 
 ## Purpose
 
-Heart of app. Hold rules and shapes that stay true no matter what.
-Folder, Document, Chunk, Citation, Conversation, IndexingRun live here.
+The domain layer holds business entities, value objects, and invariants that remain true regardless of delivery or infrastructure.
 
-## What go here
+A project without legitimate domain behaviour should leave this layer empty apart from the package marker. Architectural layers do not need invented behaviour merely to contain code.
 
-- Plain Python classes (dataclasses) for things app talks about.
-- Rules about what make a thing valid (e.g. folder path must not be empty).
-- Small helpers that work only on these things.
+When real domain rules emerge, keep this layer pure Python. It must not import `application/`, `infrastructure/`, `api/`, or third-party frameworks.
 
-## What NOT go here
+## Can Import
 
-- No disk. No network. No SQL. No HTTP.
-- No FastAPI. No Pydantic. No Chroma. No Ollama. No SQLite.
-- No log writing. No file reading.
-- No "port" interfaces. Those live one floor up.
+- The Python standard library.
+- Other modules in `domain/`.
 
-## Can import
+## Cannot Import
 
-- Python standard library only.
-- Other files in `domain/`.
+- `application/`, `infrastructure/`, or `api/`.
+- Third-party libraries.
 
-## Cannot import
+## Rule of Thumb
 
-- `application/`, `infrastructure/`, `api/`.
-- Any third-party library.
-
-## Rule of thumb
-
-If you take this folder to new repo with no other code, it must still run.
-If it needs anything else, it does not belong here.
+The domain layer must continue to work when copied into a project without the other layers. If it needs a framework or an external system, it does not belong here.

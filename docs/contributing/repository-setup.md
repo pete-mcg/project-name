@@ -20,6 +20,26 @@ Use this checklist when creating a new repository from this template.
 - Enable Copilot reviews if required.
 - Configure SonarQube Cloud.
 
+## Replace The Template Identity
+
+Before the first commit, replace the three documented placeholders everywhere:
+
+| Placeholder    | Use                                                          |
+| -------------- | ------------------------------------------------------------ |
+| `Project Name` | Human-readable titles and prose                              |
+| `project-name` | Repository, package, image, and other kebab-case identifiers |
+| `project_name` | Python package and other snake-case identifiers              |
+
+The documentation configuration and README badges use
+`https://github.com/pete-mcg/project-name` and
+`https://pete-mcg.github.io/project-name/` because those tools require concrete
+URLs. Replace those URLs, the `pete-mcg/project-name` repository label, and the
+matching container-package URL with the new repository owner and name.
+
+Update the package metadata, environment-variable prefix, Compose project, Sonar
+settings, and release configuration together. Keep all version locations aligned
+when changing the initial `0.1.0` version.
+
 ## Create The Repository
 
 1. Create a new empty GitHub repository. Do not initialize with a README, license, or `.gitignore`.
@@ -73,7 +93,7 @@ Set `dev` as the default branch, so that it is targeted by default for PRs, Sona
 Optional. Use this to restrict who can create pull requests and collaborate on the repository:
 
 1. Go to **Settings > Collaborators**. Add the required users or teams.
-3. Go to **Settings > General > Pull Requests**. Set **Creation allowed by** to **Collaborators only**.
+2. Go to **Settings > General > Pull Requests**. Set **Creation allowed by** to **Collaborators only**.
 
 ### Labels
 
@@ -81,8 +101,8 @@ Create labels used by pull request templates and automation.
 
 Required labels:
 
-| Name | Description |
-|---|---|
+| Name           | Description                                              |
+| -------------- | -------------------------------------------------------- |
 | `dependencies` | Updates to third-party dependencies and package versions |
 
 ### Branch Rulesets
@@ -93,47 +113,46 @@ Create branch rulesets under **Settings > Rules > Rulesets > New ruleset > New b
 
 #### `dev` Ruleset
 
-| Setting | Value |
-|---|---|
-| Ruleset name | `dev` |
-| Enforcement status | `Active` |
-| Target branch | Include by pattern: `dev` |
-| Restrict deletions | Enabled |
-| Require signed commits | Enabled |
-| Require pull request before merging | Enabled |
-| Required approvals | `1` |
-| Dismiss stale approvals | Enabled |
-| Require approval of most recent reviewable push | Enabled |
-| Require conversation resolution | Enabled |
-| Require review from Code Owners | Enabled |
-| Allowed merge methods | Squash |
-| Require status checks* | Enabled |
-| Require branches up to date | Enabled |
-| Block force pushes | Enabled |
-
-> TODO: Add require linear history.
+| Setting                                         | Value                     |
+| ----------------------------------------------- | ------------------------- |
+| Ruleset name                                    | `dev`                     |
+| Enforcement status                              | `Active`                  |
+| Target branch                                   | Include by pattern: `dev` |
+| Restrict deletions                              | Enabled                   |
+| Require signed commits                          | Enabled                   |
+| Require pull request before merging             | Enabled                   |
+| Required approvals                              | `1`                       |
+| Dismiss stale approvals                         | Enabled                   |
+| Require approval of most recent reviewable push | Enabled                   |
+| Require conversation resolution                 | Enabled                   |
+| Require review from Code Owners                 | Enabled                   |
+| Allowed merge methods                           | Squash                    |
+| Require linear history                          | Enabled                   |
+| Require status checks*                          | Enabled                   |
+| Require branches up to date                     | Enabled                   |
+| Block force pushes                              | Enabled                   |
 
 \* GitHub cannot see CI jobs until they have been run. Therefore, add all relevant CI jobs as required status checks after the first workflow run has completed.
 
 #### `main` Ruleset
 
-| Setting | Value |
-|---|---|
-| Ruleset name | `main` |
-| Enforcement status | `Active` |
-| Target branch | Include by pattern: `main` |
-| Restrict deletions | Enabled |
-| Require signed commits | Enabled |
-| Require pull request before merging | Enabled |
-| Required approvals | `1` |
-| Dismiss stale approvals | Enabled |
-| Require approval of most recent reviewable push | Enabled |
-| Require conversation resolution | Enabled |
-| Require review from Code Owners | Enabled |
-| Allowed merge methods | Merge, Squash |
-| Require status checks* | Enabled |
-| Require branches up to date | Enabled |
-| Block force pushes | Enabled |
+| Setting                                         | Value                      |
+| ----------------------------------------------- | -------------------------- |
+| Ruleset name                                    | `main`                     |
+| Enforcement status                              | `Active`                   |
+| Target branch                                   | Include by pattern: `main` |
+| Restrict deletions                              | Enabled                    |
+| Require signed commits                          | Enabled                    |
+| Require pull request before merging             | Enabled                    |
+| Required approvals                              | `1`                        |
+| Dismiss stale approvals                         | Enabled                    |
+| Require approval of most recent reviewable push | Enabled                    |
+| Require conversation resolution                 | Enabled                    |
+| Require review from Code Owners                 | Enabled                    |
+| Allowed merge methods                           | Merge, Squash              |
+| Require status checks*                          | Enabled                    |
+| Require branches up to date                     | Enabled                    |
+| Block force pushes                              | Enabled                    |
 
 \* GitHub cannot see CI jobs until they have been run. Therefore, add all relevant CI jobs as required status checks after the first workflow run has completed.
 
@@ -141,15 +160,15 @@ Create branch rulesets under **Settings > Rules > Rulesets > New ruleset > New b
 
 Add branch name restrictions to enforce prefixes:
 
-| Field | Value |
-|---|---|
-| Ruleset name | `branch-prefixes` |
-| Enforcement status | `Active` |
-| Restrict branch names | Enabled |
-| Applies to | Branch name |
-| Requirement | Must match a regex pattern |
-| Pattern | `^(main|dev|(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)/.+)$` |
-| Description | Branch names must follow the conventional branch format. |
+| Field                 | Value                                                    |
+| --------------------- | -------------------------------------------------------- |
+| Ruleset name          | `branch-prefixes`                                        |
+| Enforcement status    | `Active`                                                 |
+| Restrict branch names | Enabled                                                  |
+| Applies to            | Branch name                                              |
+| Requirement           | Must match a regex pattern                               |
+| Pattern               | `^(main                                                  | dev | (build | chore | ci  | docs | feat | fix | perf | refactor | revert | style | test)/.+)$` |
+| Description           | Branch names must follow the conventional branch format. |
 
 ## Actions Permissions
 

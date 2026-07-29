@@ -2,43 +2,34 @@
 title: Quick start
 ---
 
-# Quick start
+# Quick Start
 
-Setup the config. 
+Copy the example environment file:
 
 ```shell
 cp .env.example .env
 ```
 
-Configure `DOCS_HOST_DIR` to point to the folder containing your desired documents to index.
+The only setting controls the message returned by the backend:
 
 ```env
-DOCS_HOST_DIR=path/to/your/folder
+PROJECT_NAME_GREETING="Hello, world!"
 ```
 
-Start the container.
+Build and start the application:
 
 ```shell
 task up
 ```
 
-First run pulls Ollama model weights (~2-3 GB) and takes several minutes. Subsequent runs are fast.
-
 Open `http://localhost:8080`.
 
-In the UI, open Settings and add `/docs/sample`, then run indexing. (This is because your documents mount read-only at `/docs/sample` in the app container).
-
-You are ready to ask questions in chat.
-
-# Other Commands
+## Other Commands
 
 ```shell
-# To pull new repo changes since you have last built
+# Rebuild the image and restart the application
 task rebuild
 
-# To stop
+# Stop the application
 task down
-
-# To wipe local index and database volumes
-task reset
 ```

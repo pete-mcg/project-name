@@ -1,19 +1,15 @@
 [project]
-site_name = "local-rag Docs" # Site title in the browser and header.
-site_description = "Documentation for a minimalist, fully-local RAG chatbot." # Default description for search engines.
-site_author = "local-rag contributors" # Author name placed in the page metadata.
-site_url = "https://pete-mcg.github.io/local-rag/" # Public URL for links, sitemap, and instant navigation.
-repo_url = "https://github.com/pete-mcg/local-rag" # Repository link shown in the header.
-repo_name = "pete-mcg/local-rag" # Short repository label shown to readers.
+site_name = "Project Name Docs" # Site title in the browser and header.
+site_description = "Documentation for the Project Name full-stack repository template." # Default description for search engines.
+site_author = "Project Name contributors" # Author name placed in the page metadata.
+site_url = "https://pete-mcg.github.io/project-name/" # Public URL for links, sitemap, and instant navigation.
+repo_url = "https://github.com/pete-mcg/project-name" # Repository link shown in the header.
+repo_name = "pete-mcg/project-name" # Short repository label shown to readers.
 
 nav = [
   "index.md",
   { "User guide" = [
     "user/quick-start.md",
-    "user/supported-files.md",
-    "user/indexing.md",
-    "user/asking-questions.md",
-    "user/citations.md",
   ] },
   { "Developer guide" = [
     "developer/local-development.md",

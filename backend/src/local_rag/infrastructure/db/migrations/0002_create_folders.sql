@@ -1,5 +1,0 @@
-CREATE TABLE folders (
-    id TEXT PRIMARY KEY NOT NULL,
-    path TEXT NOT NULL UNIQUE,
-    added_at TEXT NOT NULL
-);

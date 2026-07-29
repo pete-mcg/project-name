@@ -34,4 +34,4 @@ Before submitting this PR, please make sure:
 - [ ] I have launched the app and interacted with it manually, and not just relied on automated quality checks.
 - [ ] I have updated relevant documentation.
 - [ ] Where AI has been used, I have reviewed the code produced and can defend it.
-- [ ] I have self-reviewed my code, following `CONTRIBUTING.md` and `docs/python-code-practices.md`
+- [ ] I have self-reviewed my code, following `CONTRIBUTING.md` and `docs/contributing/python-code-practices.md`.

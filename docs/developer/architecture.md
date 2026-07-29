@@ -4,20 +4,22 @@ title: Architecture
 
 # Architecture
 
-local-rag has three runtime surfaces:
+Project Name has three runtime surfaces:
 
-- A FastAPI backend that owns API routes, use cases, persistence, retrieval, and local model adapters.
-- A React frontend that owns browser workflows for chat, settings, indexing, history, and error states.
-- A Docker Compose stack that builds one app image for the frontend/backend code and wires it to local data paths and the Ollama runtime.
+- A FastAPI backend exposes a typed greeting endpoint.
+- A React frontend calls that endpoint and renders loading, success, and error states.
+- A Docker Compose service builds one production image and serves the API and built frontend from the same origin.
 
-The backend keeps the domain and application layers independent from FastAPI and infrastructure implementations. The frontend keeps route composition, widgets, features, entities, and shared utilities separated by Feature-Sliced Design import rules.
+The backend keeps application policy independent from FastAPI and its environment adapter. The frontend keeps application setup, page composition, and the shared API client separated by Feature-Sliced Design import rules.
 
 ```mermaid
 flowchart LR
-  Browser[Browser UI] --> App[App container: FastAPI + built Vite UI]
-  App --> Backend[FastAPI backend code]
-  Backend --> SQLite[(SQLite)]
-  Backend --> Chroma[(Chroma vector store)]
-  Backend --> Ollama[Ollama]
-  Backend --> Files[Mounted document folders]
+  Browser[Browser] --> App[Project Name container]
+  App --> Static[Built React frontend]
+  App --> API[FastAPI /api/greeting]
+  API --> UseCase[GetGreeting use case]
+  UseCase --> Port[GreetingProvider port]
+  Port --> Environment[Environment adapter]
 ```
+
+The example deliberately has no domain model, persistence, background service, or external runtime. Add those only when the adopted project's behaviour requires them.
