@@ -35,6 +35,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python-base AS runtime
 
+ENV PATH="/app/.venv/bin:${PATH}"
+
 COPY --from=backend-builder /app/.venv /app/.venv
 COPY --from=frontend-builder /app/frontend/dist /app/static
 
@@ -46,6 +48,6 @@ USER 10001:10001
 EXPOSE 8000
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=10 \
-    CMD ["/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
 
-CMD ["/app/.venv/bin/uvicorn", "project_name.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "project_name.main:app", "--host", "0.0.0.0", "--port", "8000"]
