@@ -51,6 +51,11 @@ tasks:
       - npm run lint:deps
       - npm run lint:fsd
 
+  format:root:
+    desc: Format repository-level files outside the backend and frontend.
+    cmds:
+      - npx --yes oxfmt@latest "." "!**/.claude/**" "!**/.agents/**" "!**/backend/**" "!**/frontend/**"
+
   test:
     desc: Run backend and frontend tests with coverage.
     cmds:

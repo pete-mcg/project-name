@@ -24,6 +24,7 @@ nav = [
     "developer/frontend-fsd.md",
     "developer/definition-of-done.md",
     "developer/configs.md",
+    "developer/formatting.md",
     "developer/dependency-updates.md",
   ] },
   { "Contributing" = [
