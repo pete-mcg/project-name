@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from project_name.api.greeting import create_greeting_router
+from project_name.api.health import router as health_router
 from project_name.application.ports.greeting_provider import GreetingProvider
 from project_name.application.use_cases.get_greeting import GetGreeting
 from project_name.infrastructure.greeting_provider import EnvironmentGreetingProvider
@@ -30,6 +31,7 @@ def create_app(
         redoc_url=None,
         openapi_url=None,
     )
+    app.include_router(health_router)
     app.include_router(
         create_greeting_router(GetGreeting(provider)),
         prefix="/api",

@@ -34,7 +34,7 @@ def test_get_greeting__env_file_is_present__returns_validated_value(
 def test_api_surface__automatic_documentation_is_requested__returns_not_found(
     path: str,
 ) -> None:
-    """Only the greeting endpoint is exposed as a backend API."""
+    """Automatic API documentation remains disabled."""
     with TestClient(create_app()) as client:
         response = client.get(path)
 
