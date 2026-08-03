@@ -99,6 +99,8 @@ tasks:
 
   ci:
     desc: Run the same checks as GitHub Actions locally.
+    env:
+      COMPOSE_ENV_FILE: .env.e2e
     cmds:
       - task: install
       - task: lint

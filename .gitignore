@@ -28,6 +28,7 @@ playwright-report/
 # Environment files
 .env*
 !.env.example
+!.env.e2e
 
 # Local tools and editors
 .cache/
