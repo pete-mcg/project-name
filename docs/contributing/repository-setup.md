@@ -177,6 +177,7 @@ Write permissions are required to publish Docker images to GHCR and for Release 
 1. Go to **Settings > Actions > General**.
 2. Set **Workflow permissions** to **Read and write permissions**.
 3. Enable **Allow GitHub Actions to create and approve pull requests**.
+4. Save
 
 ## Signed Commits
 
@@ -214,7 +215,7 @@ The setup below assumes SonarQube Cloud Automatic Analysis, which can read from 
 
 ### If you have SonarQube, but need to add a project...
 
-1. In GitHub, open your profile settings.
+1. In GitHub, open your profile **Settings**.
 2. Go to **Applications**.
 3. Open **Installed GitHub Apps**.
 4. Select **SonarQube Cloud > Configure**.
