@@ -77,6 +77,8 @@ tasks:
   test:e2e:
     desc: Run frontend end-to-end tests.
     dir: "{{.FRONTEND_DIR}}"
+    env:
+      COMPOSE_ENV_FILE: .env.e2e
     cmds:
       - npm run test:e2e
 
@@ -99,8 +101,6 @@ tasks:
 
   ci:
     desc: Run the same checks as GitHub Actions locally.
-    env:
-      COMPOSE_ENV_FILE: .env.e2e
     cmds:
       - task: install
       - task: lint
