@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.14.6-slim-trixie AS python-base
+FROM python:3.15.0b3-slim-trixie AS python-base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
