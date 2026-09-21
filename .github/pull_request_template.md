@@ -1,7 +1,7 @@
 <!--
-The PR title must follow Conventional Commits. Re-usable titles:
+The PR title must follow Conventional Commits.
+Re-usable titles:
 dev -> main: chore(release): merge dev into main for release.
-main -> dev: chore(sync): sync main back into dev.
 -->
 
 ### Motivation
