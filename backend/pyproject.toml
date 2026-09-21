@@ -46,6 +46,9 @@ project-includes = ["src", "tests"]
 preset = "strict"
 min-severity = "warn" # show warnings and errors
 
+[tool.deptry]
+known_first_party = ["project_name"]
+
 [tool.deptry.per_rule_ignores]
 # Uvicorn is launched as the ASGI server, so it is required even without imports.
 DEP002 = ["uvicorn"]
