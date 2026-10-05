@@ -17,7 +17,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.16.3",
     "import-linter>=2.11",
-    "pyrefly>=1.0.0",
+    "pyrefly>=1.3.2",
     "zensical>=0.0.45",
     "deptry>=0.25.1",
 ]
