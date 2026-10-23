@@ -31,7 +31,7 @@ Before submitting this PR, please make sure:
 - [ ] My PR is small, focused and fulfils a single purpose. Greater than 400 line changes are **by exception**.
 - [ ] CI passes locally (`task ci`).
 - [ ] E2E tests pass locally (`task test:e2e`).
-- [ ] I have launched the app and interacted with it manually, and not just relied on automated quality checks.
+- [ ] I have launched the tool and interacted with it manually, and not just relied on automated quality checks.
 - [ ] I have updated relevant documentation.
 - [ ] Where AI has been used, I have reviewed the code produced and can defend it.
-- [ ] I have self-reviewed my code, following `CONTRIBUTING.md` and `docs/contributing/python-code-practices.md`.
+- [ ] I have self-reviewed my code, following `docs/contributing/`.

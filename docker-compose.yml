@@ -6,7 +6,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    # CI checks use committed E2E values; other runs default to .env.
+    # CI checks use .env.e2e; other runs default to .env.
     env_file:
       - ${COMPOSE_ENV_FILE:-.env}
     ports:

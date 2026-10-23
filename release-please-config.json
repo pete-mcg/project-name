@@ -3,9 +3,8 @@
   "packages": {
     ".": {
       "release-type": "simple",
-      "package-name": "project-name",
       "changelog-path": "CHANGELOG.md",
-      "changelog-type": "github",
+      "changelog-type": "default",
       "version-file": "VERSION",
       "include-component-in-tag": false,
       "include-v-in-tag": true,
@@ -15,15 +14,17 @@
       "pull-request-title-pattern": "chore: release v${version}",
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
+        { "type": "feature", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
-        { "type": "perf", "section": "Performance" },
-        { "type": "build", "section": "Build System", "hidden": true },
-        { "type": "ci", "section": "Continuous Integration", "hidden": true },
-        { "type": "chore", "section": "Maintenance", "hidden": true },
+        { "type": "perf", "section": "Performance Improvements" },
+        { "type": "revert", "section": "Reverts" },
         { "type": "docs", "section": "Documentation", "hidden": true },
-        { "type": "refactor", "section": "Code Refactoring", "hidden": true },
         { "type": "style", "section": "Styles", "hidden": true },
-        { "type": "test", "section": "Tests", "hidden": true }
+        { "type": "chore", "section": "Miscellaneous Chores", "hidden": true },
+        { "type": "refactor", "section": "Code Refactoring", "hidden": true },
+        { "type": "test", "section": "Tests", "hidden": true },
+        { "type": "build", "section": "Build System", "hidden": true },
+        { "type": "ci", "section": "Continuous Integration", "hidden": true }
       ],
       "extra-files": [
         {

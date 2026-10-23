@@ -1,5 +1,5 @@
 # This workflow deliberately keeps commitlint config and installation self-contained,
-# rather than adding a package.json & commitlint.config.cjs to the repository root.
+# rather than cluttering the repository root with a package.json & commitlint.config.cjs.
 
 name: 🏷️ PR Title
 

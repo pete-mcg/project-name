@@ -23,7 +23,7 @@ tasks:
     internal: true
     dir: "{{.FRONTEND_DIR}}"
     cmds:
-      - npm ci
+      - npm ci --dry-run
 
   lint:
     desc: Run backend and frontend lint, format, architecture, dependency, and type checks.
@@ -50,11 +50,6 @@ tasks:
       - npm run format:check
       - npm run lint:deps
       - npm run lint:fsd
-
-  format:root:
-    desc: Format repository-level files outside the backend and frontend.
-    cmds:
-      - npx --yes oxfmt@latest "." "!**/.claude/**" "!**/.agents/**" "!**/backend/**" "!**/frontend/**"
 
   test:
     desc: Run backend and frontend tests with coverage.
@@ -129,22 +124,22 @@ tasks:
       - npm update
       - npm install
 
-  up:
+  app:start:
     desc: Start the Docker Compose stack.
     cmds:
       - "{{.COMPOSE}} up -d"
 
-  down:
+  app:stop:
     desc: Stop the Docker Compose stack.
     cmds:
       - "{{.COMPOSE}} down"
 
-  rebuild:
+  app:rebuild:
     desc: Rebuild images and restart the stack after code or configuration changes.
     cmds:
       - "{{.COMPOSE}} up -d --build"
 
-  reset:
+  app:reset:
     desc: Recreate the stack from scratch, deleting local volumes; use to start with fresh data.
     prompt: This deletes local Docker volumes, including indexed documents and conversations. Continue?
     cmds:
@@ -160,3 +155,13 @@ tasks:
     desc: Serve the docs site locally.
     cmds:
       - uv run --project {{.BACKEND_DIR}} zensical serve
+
+  adhoc:spelling:
+    desc: Adhoc check that the repository spelling uses British English. Non-priority; just convenience.
+    cmds:
+      - npx --yes cspell@10.3.3 --locale en-GB --gitignore --dot --exclude .git --exclude uv.lock .
+
+  adhoc:format-root:
+    desc: Format repository-level files outside the backend and frontend. Non-priority; just convenience.
+    cmds:
+      - npx --yes oxfmt@0.70.0 "." "!**/.agents/**" "!**/backend/**" "!**/frontend/**"
