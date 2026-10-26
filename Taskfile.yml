@@ -119,7 +119,7 @@ tasks:
       - task: test:e2e
 
   deps:update:
-    desc: Refresh backend and frontend lockfiles within existing manifest constraints.
+    desc: Upgrade backend and frontend dependencies, including major versions.
     cmds:
       - task: deps:update:backend
       - task: deps:update:frontend
@@ -129,16 +129,14 @@ tasks:
     desc: Refresh the backend lockfile within existing manifest constraints.
     dir: "{{.BACKEND_DIR}}"
     cmds:
-      - uv lock --upgrade
-      - uv sync
+      - uv sync --upgrade
 
   deps:update:frontend:
     internal: true
-    desc: Refresh the frontend lockfile within existing manifest constraints.
+    desc: Upgrade frontend dependencies, including major versions.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
-      - npm update
-      - npm install
+      - npm run upgrade
 
   app:start:
     desc: Start the Docker Compose stack.

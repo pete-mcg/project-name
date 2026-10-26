@@ -4,7 +4,7 @@ title: Dependency Updates
 
 # Dependency Updates
 
-Use this when refreshing dependencies to the latest versions allowed by the current version constraints.
+Use this when refreshing dependencies to the latest versions allowed by the current version constraints, including major versions.
 
 ## Update
 
@@ -12,9 +12,11 @@ Use this when refreshing dependencies to the latest versions allowed by the curr
 task deps:update
 ```
 
-This updates `backend/uv.lock` and `frontend/package-lock.json` without widening the project constraints.
+The frontend uses [npm-check-updates](https://github.com/raineorshine/npm-check-updates) to update version ranges in `frontend/package.json`, then runs `npm install` to update `frontend/package-lock.json` and installed packages.
 
-The project manifests (`pyproject.toml` and `package.json`) define the versions the project is compatible with. The lockfiles (`uv.lock` and `package-lock.json`) record the exact tested resolutions used for reproducible installs. You therefore do not need to update a manifest unless you intend to change a version constraint.
+The backend uses `uv lock --upgrade` followed by `uv sync`. This respects the constraints in `backend/pyproject.toml`; the current `>=` constraints allow major upgrades. It updates `backend/uv.lock` and installed packages.
+
+Major upgrades can require code changes.
 
 ## Check
 
@@ -22,4 +24,4 @@ The project manifests (`pyproject.toml` and `package.json`) define the versions 
 task ci
 ```
 
-Review the lockfile diffs before committing.
+Review the manifest and lockfile diffs before committing.
