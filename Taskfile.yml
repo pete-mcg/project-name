@@ -7,6 +7,10 @@ vars:
   IMAGE: project-name:ci
 
 tasks:
+  default:
+    cmds:
+      - task --list
+
   install:
     desc: Install backend and frontend dependencies.
     cmds:
@@ -26,12 +30,14 @@ tasks:
       - npm ci --dry-run
 
   lint:
+    internal: true
     desc: Run backend and frontend lint, format, architecture, dependency, and type checks.
     cmds:
       - task: lint:backend
       - task: lint:frontend
 
   lint:backend:
+    internal: true
     desc: Run backend quality checks.
     dir: "{{.BACKEND_DIR}}"
     cmds:
@@ -42,6 +48,7 @@ tasks:
       - uv run pyrefly check
 
   lint:frontend:
+    internal: true
     desc: Run frontend quality checks.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
@@ -52,24 +59,28 @@ tasks:
       - npm run lint:fsd
 
   test:
+    internal: true
     desc: Run backend and frontend tests with coverage.
     cmds:
       - task: test:backend
       - task: test:frontend
 
   test:backend:
+    internal: true
     desc: Run backend tests with coverage.
     dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv run pytest --cov
 
   test:frontend:
+    internal: true
     desc: Run frontend tests with coverage.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run test:coverage
 
   test:e2e:
+    internal: true
     desc: Run frontend end-to-end tests.
     dir: "{{.FRONTEND_DIR}}"
     env:
@@ -78,6 +89,7 @@ tasks:
       - npm run test:e2e
 
   build:
+    internal: true
     desc: Build the frontend and container image.
     cmds:
       - task: build:frontend
@@ -85,12 +97,14 @@ tasks:
 
   build:frontend:
     internal: true
+    desc: Build the frontend.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm run build
 
   build:image:
     internal: true
+    desc: Build the container image.
     cmds:
       - docker build --tag {{.IMAGE}} .
 
@@ -112,6 +126,7 @@ tasks:
 
   deps:update:backend:
     internal: true
+    desc: Refresh the backend lockfile within existing manifest constraints.
     dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv lock --upgrade
@@ -119,6 +134,7 @@ tasks:
 
   deps:update:frontend:
     internal: true
+    desc: Refresh the frontend lockfile within existing manifest constraints.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
       - npm update
@@ -146,20 +162,16 @@ tasks:
       - "{{.COMPOSE}} down -v"
       - "{{.COMPOSE}} up -d --build"
 
-  docs:build:
-    desc: Build the docs site.
+  docs:
+    desc: Build then serve the docs site.
     cmds:
       - uv run --project {{.BACKEND_DIR}} zensical build --strict
-
-  docs:serve:
-    desc: Serve the docs site locally.
-    cmds:
       - uv run --project {{.BACKEND_DIR}} zensical serve
 
   adhoc:spelling:
     desc: Adhoc check that the repository spelling uses British English. Non-priority; just convenience.
     cmds:
-      - npx --yes cspell@10.3.3 --locale en-GB --gitignore --dot --exclude .git --exclude uv.lock .
+      - npx --yes cspell@10.3.3 --locale en-GB --gitignore --dot --exclude .git --exclude uv.lock . --exclude .agents
 
   adhoc:format-root:
     desc: Format repository-level files outside the backend and frontend. Non-priority; just convenience.
