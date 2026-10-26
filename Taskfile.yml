@@ -160,10 +160,14 @@ tasks:
       - "{{.COMPOSE}} down -v"
       - "{{.COMPOSE}} up -d --build"
 
-  docs:
-    desc: Build then serve the docs site.
+  docs:build:
+    desc: Build the docs site.
     cmds:
       - uv run --project {{.BACKEND_DIR}} zensical build --strict
+
+  docs:serve:
+    desc: Serve the docs site locally.
+    cmds:
       - uv run --project {{.BACKEND_DIR}} zensical serve
 
   adhoc:spelling:
