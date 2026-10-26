@@ -4,6 +4,8 @@ title: Quick start
 
 # Quick Start
 
+## 1. Configure the environment file
+
 Copy the example environment file:
 
 ```shell
@@ -16,10 +18,12 @@ The only setting controls the message returned by the backend:
 PROJECT_NAME_GREETING="Hello, world!"
 ```
 
+## 2. Start the application
+
 Build and start the application:
 
 ```shell
-task up
+task app:start
 ```
 
 Open `http://localhost:8080`.
@@ -28,8 +32,8 @@ Open `http://localhost:8080`.
 
 ```shell
 # Rebuild the image and restart the application
-task rebuild
+task app:rebuild
 
 # Stop the application
-task down
+task app:stop
 ```

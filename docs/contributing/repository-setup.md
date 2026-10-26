@@ -8,17 +8,17 @@ Use this checklist when creating a new repository from this template.
 
 ## Cheatsheet
 
-- Create a new repository with `main` and `dev` branch.
-- Set `dev` as the default branch.
-- Enable Dependabot.
-- Add collaborators if required.
-- Create required labels.
-- Configure branch rulesets.
-- Configure branch name rules.
-- Enable Actions write permissions.
-- Configure signed commits.
-- Enable Copilot reviews if required.
-- Configure SonarQube Cloud.
+- [ ] Create a new repository with `main` and `dev` branch.
+- [ ] Set `dev` as the default branch.
+- [ ] Enable Dependabot.
+- [ ] Add collaborators if required.
+- [ ] Create required labels.
+- [ ] Configure branch rulesets.
+- [ ] Configure branch name rules.
+- [ ] Enable Actions write permissions.
+- [ ] Configure signed commits.
+- [ ] Enable Copilot reviews if required.
+- [ ] Configure SonarQube Cloud.
 
 ## Replace The Template Identity
 
@@ -30,15 +30,9 @@ Before the first commit, replace the three documented placeholders everywhere:
 | `project-name` | Repository, package, image, and other kebab-case identifiers |
 | `project_name` | Python package and other snake-case identifiers              |
 
-The documentation configuration and README badges use
-`https://github.com/pete-mcg/project-name` and
-`https://pete-mcg.github.io/project-name/` because those tools require concrete
-URLs. Replace those URLs, the `pete-mcg/project-name` repository label, and the
-matching container-package URL with the new repository owner and name.
+The documentation configuration and README badges use `https://github.com/pete-mcg/project-name` and `https://pete-mcg.github.io/project-name/` because those tools require concrete URLs. Replace those URLs, the `pete-mcg/project-name` repository label, and the matching container-package URL with the new repository owner and name.
 
-Update the package metadata, environment-variable prefix, Compose project, Sonar
-settings, and release configuration together. Keep all version locations aligned
-when changing the initial `0.1.0` version.
+Update the package metadata, environment-variable prefix, Compose project, Sonar settings, and release configuration together. Keep all version locations aligned when changing the initial `0.1.0` version.
 
 ## Create The Repository
 
