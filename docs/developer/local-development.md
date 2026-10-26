@@ -28,6 +28,8 @@ Open `http://localhost:8080`. The single container serves the built frontend and
 
 ## Source Development
 
+Use Python 3.15 and a current version of uv for backend development.
+
 For frontend hot reload, run the backend and frontend in separate terminals.
 
 In the backend terminal, optionally override the greeting and start Uvicorn:

@@ -2,7 +2,7 @@
 name = "project-name"
 version = "0.1.0"
 description = "Project Name backend"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
     "fastapi>=0.137.1",
     "uvicorn>=0.49.0",
@@ -25,6 +25,14 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv.extra-build-variables]
+# Zensical's documentation dependencies need PyYAML. Disable its C extension
+# so Python 3.15 installs work without a compiler while wheels are unavailable.
+# Remove once the lockfile includes PyYAML's Python 3.15 wheels for supported
+# platforms and a fresh `uv sync --locked` succeeds without this setting.
+# Upstream: https://github.com/yaml/pyyaml/issues/951
+pyyaml = { PYYAML_FORCE_LIBYAML = "0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/project_name"]
