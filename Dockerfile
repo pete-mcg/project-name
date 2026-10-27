@@ -13,7 +13,7 @@ RUN npm run build
 # Keep the uv image in FROM so dependabot can discover its version.
 FROM ghcr.io/astral-sh/uv:0.11.30 AS uv
 
-FROM python:3.15.1-slim-trixie AS python-base
+FROM python:3.16.0a1-slim-trixie AS python-base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
