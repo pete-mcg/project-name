@@ -10,6 +10,9 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY frontend/ ./
 RUN npm run build
 
+# Keep the uv image in FROM so dependabot can discover its version.
+FROM ghcr.io/astral-sh/uv:0.11.30 AS uv
+
 FROM python:3.15.1-slim-trixie AS python-base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -19,7 +22,7 @@ WORKDIR /app
 
 FROM python-base AS backend-builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.11.30 /uv /bin/uv
+COPY --from=uv /uv /bin/uv
 
 ENV UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
