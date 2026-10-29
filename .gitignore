@@ -34,7 +34,8 @@ playwright-report/
 .cache/
 .playwright-cli/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 *.swp
 *.stackdump
 .agents/settings.local.json
