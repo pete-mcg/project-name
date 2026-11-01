@@ -55,4 +55,5 @@ jobs:
           context: .
           file: Dockerfile
           push: true
+          provenance: false # Avoid extra SHA256 entries in GitHub Packages; the commit tags already identify the source code.
           tags: ${{ steps.tags.outputs.tags }}
