@@ -1,0 +1,1 @@
+Your task is to reduce the PR to as few lines as possible. No scope creep, just focus on the intended functionality.

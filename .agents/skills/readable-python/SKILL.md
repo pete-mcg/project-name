@@ -4,6 +4,26 @@ description: >
   A set of Python code practices to improve code readability.
 ---
 
+## Checklist
+
+- [ ] Does each function do one named job?
+- [ ] Does each function stay at one level of abstraction?
+- [ ] Are branching and nesting simple, with guard clauses keeping code flat?
+- [ ] Is the code obvious and readable without need to explain?
+- [ ] Are state and dependencies passed explicitly rather than changed through globals?
+- [ ] Are business decisions separate from databases, HTTP, files and frameworks?
+- [ ] Do unexplained or repeated values have meaningful names?
+- [ ] Do constrained value sets use enums?
+- [ ] Does structured domain data use dataclasses, with dictionaries reserved for loose or incidental data?
+- [ ] Is external data validated with Pydantic at the boundary before reaching core logic?
+- [ ] Do try blocks cover only operations that can raise the expected exceptions?
+- [ ] Do handlers catch specific exceptions and recover, log, translate or add context without hiding failures?
+- [ ] Are normal, recoverable failures handled directly rather than predicted with pre-checks?
+- [ ] Do parameters, return values and important variables have useful type hints?
+- [ ] Is `Any` avoided, with values requiring it validated or narrowed promptly at boundaries?
+- [ ] Are repeated rules shared without combining unrelated code into forced abstractions?
+- [ ] Do naming, file organisation, responsibilities, imports and error handling match nearby code?
+
 ## Function Design
 
 ### Do One Thing Per Function
