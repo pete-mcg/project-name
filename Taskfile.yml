@@ -118,6 +118,11 @@ tasks:
       - task: docs:build
       - task: test:e2e
 
+  skills:update:
+    desc: Update project skills to their latest upstream versions.
+    cmds:
+      - npx --yes skills@latest update --project --yes
+
   deps:update:
     desc: Upgrade backend and frontend dependencies, including major versions.
     cmds:
