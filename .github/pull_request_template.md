@@ -34,4 +34,4 @@ Before submitting this PR, please make sure:
 - [ ] I have launched the tool and interacted with it manually, and not just relied on automated quality checks.
 - [ ] I have updated relevant documentation.
 - [ ] Where AI has been used, I have reviewed the code produced and can defend it.
-- [ ] I have self-reviewed my code, following `docs/contributing/`.
+- [ ] I have self-reviewed my code, following `docs/developer/contributing.md`.

@@ -8,28 +8,19 @@ repo_name = "pete-mcg/project-name" # Short repository label shown to readers.
 
 nav = [
   "index.md",
-  { "User guide" = [
-    "user/quick-start.md",
-  ] },
   { "Developer guide" = [
-    "developer/local-development.md",
+    "developer/quick-start.md",
+    "developer/contributing.md",
+    "developer/urls-and-ports.md",
     "developer/architecture.md",
-    { "Backend layers" = [
-      "developer/backend-layers/overview.md",
-      "developer/backend-layers/domain.md",
-      "developer/backend-layers/application.md",
-      "developer/backend-layers/infrastructure.md",
-      "developer/backend-layers/api.md",
-    ] },
-    "developer/frontend-fsd.md",
+    "developer/backend-layers.md",
+    "developer/frontend-layers.md",
     "developer/definition-of-done.md",
-    "developer/configs.md",
     "developer/formatting.md",
     "developer/dependency-updates.md",
   ] },
-  { "Contributing" = [
-    "contributing/repository-setup.md",
-    "contributing/python-code-practices.md",
+  { "Other" = [
+    "other/repository-setup.md",
   ] },
 ]
 

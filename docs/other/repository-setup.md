@@ -8,6 +8,7 @@ Use this checklist when creating a new repository from this template.
 
 ## Cheatsheet
 
+- [ ] Before the first commit, update the placeholder template names
 - [ ] Create a new repository with `main` and `dev` branch.
 - [ ] Set `dev` as the default branch.
 - [ ] Enable Dependabot.
@@ -29,10 +30,7 @@ Before the first commit, replace the three documented placeholders everywhere:
 | `Project Name` | Human-readable titles and prose                              |
 | `project-name` | Repository, package, image, and other kebab-case identifiers |
 | `project_name` | Python package and other snake-case identifiers              |
-
-The documentation configuration and README badges use `https://github.com/pete-mcg/project-name` and `https://pete-mcg.github.io/project-name/` because those tools require concrete URLs. Replace those URLs, the `pete-mcg/project-name` repository label, and the matching container-package URL with the new repository owner and name.
-
-Update the package metadata, environment-variable prefix, Compose project, Sonar settings, and release configuration together. Keep all version locations aligned when changing the initial `0.1.0` version.
+| `pete-mcg`     | GitHub repository owner                                      |
 
 ## Create The Repository
 
@@ -82,9 +80,9 @@ Set `dev` as the default branch, so that it is targeted by default for PRs, Sona
    - Dependabot alerts
    - Dependabot version updates
 
-### Collaborators
+### Collaborators (Optional)
 
-Optional. Use this to restrict who can create pull requests and collaborate on the repository:
+Use this to restrict who can create pull requests and collaborate on the repository:
 
 1. Go to **Settings > Collaborators**. Add the required users or teams.
 2. Go to **Settings > General > Pull Requests**. Set **Creation allowed by** to **Collaborators only**.
@@ -99,7 +97,7 @@ Required labels:
 | -------------- | -------------------------------------------------------- |
 | `dependencies` | Updates to third-party dependencies and package versions |
 
-### Branch Rulesets
+### Branch Rulesets (Optional)
 
 Rulesets require a GitHub Team organization account.
 
@@ -173,7 +171,7 @@ Write permissions are required to publish Docker images to GHCR and for Release 
 3. Enable **Allow GitHub Actions to create and approve pull requests**.
 4. Save
 
-## Signed Commits
+## Signed Commits (Optional)
 
 Configure GPG or SSH commit signing for every contributor who will merge code.
 
@@ -182,7 +180,7 @@ GitHub setup docs:
 - [GPG signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key)
 - [SSH signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
 
-## Copilot Reviews
+## Copilot Reviews (Optional)
 
 Requires **Copilot Pro** plan.
 
@@ -194,7 +192,7 @@ Note, this is deliberately manually triggered rather than automatically in rules
 
 Use SonarQube Cloud for static analysis on new pushes and pull requests to the default branch.
 
-The setup below assumes SonarQube Cloud Automatic Analysis, which can read from the repository without the need to configure a CI-based analysis. See more here: https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis.
+The setup below assumes SonarQube Cloud Automatic Analysis, which can read from the repository without the need to configure a CI-based analysis. See more [here](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis).
 
 ### If this is your first time using SonarQube...
 

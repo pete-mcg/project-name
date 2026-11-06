@@ -4,7 +4,7 @@ title: Definition of done
 
 # Definition of Done
 
-Run the aggregate quality gate:
+Run the quality gate:
 
 ```shell
 task ci

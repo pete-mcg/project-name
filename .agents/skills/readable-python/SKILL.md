@@ -6,21 +6,35 @@ description: >
 
 ## Checklist
 
+### Function Design
+
 - [ ] Does each function do one named job?
 - [ ] Does each function stay at one level of abstraction?
 - [ ] Are branching and nesting simple, with guard clauses keeping code flat?
 - [ ] Is the code obvious and readable without need to explain?
 - [ ] Are state and dependencies passed explicitly rather than changed through globals?
 - [ ] Are business decisions separate from databases, HTTP, files and frameworks?
+
+### Make Illegal States Impossible
+
 - [ ] Do unexplained or repeated values have meaningful names?
 - [ ] Do constrained value sets use enums?
 - [ ] Does structured domain data use dataclasses, with dictionaries reserved for loose or incidental data?
 - [ ] Is external data validated with Pydantic at the boundary before reaching core logic?
+
+### Exception Handling
+
 - [ ] Do try blocks cover only operations that can raise the expected exceptions?
 - [ ] Do handlers catch specific exceptions and recover, log, translate or add context without hiding failures?
 - [ ] Are normal, recoverable failures handled directly rather than predicted with pre-checks?
+
+### Exception Handling
+
 - [ ] Do parameters, return values and important variables have useful type hints?
 - [ ] Is `Any` avoided, with values requiring it validated or narrowed promptly at boundaries?
+
+### Maintainability
+
 - [ ] Are repeated rules shared without combining unrelated code into forced abstractions?
 - [ ] Do naming, file organisation, responsibilities, imports and error handling match nearby code?
 

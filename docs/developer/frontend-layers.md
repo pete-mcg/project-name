@@ -1,8 +1,8 @@
 ---
-title: Frontend FSD
+title: Frontend Layers
 ---
 
-# Frontend FSD
+# Frontend Layers
 
 Frontend code lives under `frontend/src`.
 

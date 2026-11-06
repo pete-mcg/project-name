@@ -2,7 +2,7 @@
 title: Architecture
 ---
 
-# Architecture
+# Architecture Diagram
 
 Project Name has three runtime surfaces:
 

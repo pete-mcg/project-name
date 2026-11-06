@@ -10,4 +10,4 @@ This repository is a reusable full-stack project template. It serves as an examp
   - Keep to one level of abstraction within a function;
   - Keep functions simple;
 - Always British English.
-- Adhere to `docs\contributing`
+- Adhere to `docs\developer\contributing.md`
