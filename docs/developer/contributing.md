@@ -11,20 +11,20 @@
 
 ### General
 
-- Development Approach: Test Driven Development (TDD) _(see dedicated section)_
-- Branching Strategy: Git Flow _(see dedicated section)_
+- Development Approach: Test Driven Development (TDD) _(see [dedicated section](#development-approach))_
+- Branching Strategy: Git Flow _(see [dedicated section](#braching-strategy))_
 - Containerisation: Docker
 - SAST: SonarQube
-- Release Automation: Release Please _(see dedicated section)_
+- Release Automation: Release Please _(see [dedicated section](#releases))_
 - Dependency Management: GitHub Dependabot
 - Documentation: Zensical
-- Commit Naming: i.a.w. Conventional Commit _(see dedicated section)_
+- Commit Naming: i.a.w. Conventional Commit _(see [dedicated section](#commits))_
 - Branch Naming: i.a.w. Conventional Branch
-- Naming Descriptions: i.a.w. https://github.com/kettanaito/naming-cheatsheet _(see dedicated section)_
+- Naming Descriptions: i.a.w. https://github.com/kettanaito/naming-cheatsheet _(see [dedicated section](#name-descriptions))_
 
 ### Backend
 
-- Architecture: Clean Architecture _(see dedicated section)_
+- Architecture: Clean Architecture _(see [dedicated section](#clean-architecture-backend))_
 - Language: Python
 - Build: Hatchling
 - Framework: FastAPI + Uvicorn
@@ -35,12 +35,12 @@
 - Architecture Linter: Import Linter
 - Dependency Linter: deptry
 - Type Checking: Pyrefly
-- Schema Validation: Pydantic _(see dedicated section)_
-- Naming Conventions: i.a.w. PEP 8 _(see dedicated section)_
+- Schema Validation: Pydantic _(see [dedicated section](#api-contract-discipline))_
+- Naming Conventions: i.a.w. PEP 8 _(see [dedicated section](#naming-conventions))_
 
 ### Frontend
 
-- Architecture: Feature-Sliced Design (FSD) _(see dedicated section)_
+- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](#feature-sliced-design-frontend))_
 - Language: TypeScript 7 (strict mode)
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
@@ -51,21 +51,18 @@
 - Linter: Oxlint (+ ESLint naming checks for TypeScript identifiers and frontend file/folder casing)
 - Architecture Linter: steiger
 - Dependency Linter: knip
-- Schema Validation: Zod _(see dedicated section)_
-- Naming Conventions: i.a.w. AirBnB & Google Style Guides _(see dedicated section)_
+- Schema Validation: Zod _(see [dedicated section](#api-contract-discipline))_
+- Naming Conventions: i.a.w. AirBnB & Google Style Guides _(see [dedicated section](#naming-conventions))_
 
 *In beta
 
-TypeScript 7.0 does not expose a compiler API, so the frontend uses the
-[recommended side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0):
-TypeScript 7 provides `tsc`, while the TypeScript 6 compatibility package
-supports API-based tools such as typescript-eslint.
+TypeScript 7.0 does not expose a compiler API, so the frontend uses the [recommended side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0): TypeScript 7 provides `tsc`, while the TypeScript 6 compatibility package supports API-based tools such as typescript-eslint.
 
 ---
 
 ## Development Approach
 
-**Test-Driven Development (TDD):**
+**Test-Driven Development (TDD)**
 
 1. Write failing tests.
 2. Implement the minimum to pass.
@@ -76,9 +73,11 @@ supports API-based tools such as typescript-eslint.
 - **Integration tests:** required when a task crosses a real boundary — HTTP endpoint, environment, filesystem, database, or other adapter. Prefer lightweight real infrastructure and temporary resources; mock only true externals that cannot run locally.
 - **E2E (Playwright):** added once per epic in the final phase task. Golden path only; edge cases stay in unit/integration layers.
 
-TDD applies to behaviour-bearing code: domain logic, application services, repositories, API endpoints, UI components. It does not sensibly apply to pure scaffolding (creating directories, configuring tooling, writing a Dockerfile, wiring CI).
+TDD applies to behaviour-bearing code: domain logic, application services, repositories, API endpoints, UI components. It does _not_ sensibly apply to pure scaffolding (creating directories, configuring tooling, writing a Dockerfile, wiring CI).
 
-### Testing strategy — Backend (Python / FastAPI / Clean Architecture)
+## Testing Strategy
+
+### Backend
 
 | Test type         | Tool                              | Scope                                                        | Location                               |
 | ----------------- | --------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
@@ -94,7 +93,7 @@ Rules:
 - One test module per source module is the default; deviate only when grouping by behaviour reads better.
 - Test name references the AC id when it encodes one.
 
-### Testing strategy — Frontend (React / TypeScript / FSD)
+### Frontend
 
 | Test type         | Tool                           | Scope                                       | Location                     |
 | ----------------- | ------------------------------ | ------------------------------------------- | ---------------------------- |
@@ -109,15 +108,15 @@ Rules:
 - Page-level integration tests may compose multiple features but still mock the API client.
 - E2E specs hit the live frontend and backend without request mocks.
 
-### Test naming conventions
+### Test Naming Conventions
 
-See Naming Conventions section.
+See [Naming Conventions](#naming-conventions) section.
 
----
+## Architecture
 
-## Clean Architecture (backend)
+### Backend
 
-Under `backend/`:
+`backend/` follows **Clean Architecture**:
 
 - `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
@@ -128,11 +127,13 @@ Under `backend/`:
 
 Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.
 
+See the [backend layout](backend-layout.md).
+
 ---
 
-## Feature-Sliced Design (frontend)
+### Frontend
 
-Under `frontend/src/`:
+`frontend/src/` follows **Feature-Sliced Design**:
 
 - `app/` — entrypoint, providers, routing.
 - `pages/` — route-level compositions.
@@ -143,39 +144,40 @@ Under `frontend/src/`:
 
 Upper layers may import from lower layers, never reverse. Cross-feature imports go through `entities` or `shared`.
 
+See the [frontend layout](frontend-layout.md).
+
 ---
 
 ## API contract discipline
 
 - Request and response bodies validated with **Pydantic** on backend, **Zod** on frontend.
 - Frontend imports types derived from Zod schemas — no hand-rolled response types.
-- When a task adds or changes an endpoint, both the Pydantic schema and the Zod schema update in the same task. Never leave the contract half-applied across tasks.
 - Public JSON properties use `camelCase`. Backend API DTOs keep Python
   `snake_case` fields internally and define Pydantic aliases when a public name
   differs.
 
 ---
 
-## Definition of Done (every task)
+## Quality Gate
 
-A task is done only when all of the following hold:
+The following must pass:
 
-1. `task ci` passes.
-2. The task's Verification steps pass.
-3. Inline comments only where the _why_ is non-obvious. No leftover commented-out code. No TODOs without a tracked follow-up.
+```shell
+task ci
+```
 
 ---
 
 ## Commits
 
-> Note, commits are squash-merged into dev and only by-exception merged, and therefore this is more relevant for the squash-merge commit message than in working branches.
+> Note, feature branches are squash-merged into dev and only by exception merged, and therefore this is more relevant for the squash-merge commit message than in working branches.
 
 **Standard**: Conventional Commits
 
 - Goal: To be short and specific enough to scan en masse, and enable release automation.
 - Commit Prefixes: `build | chore | ci | docs | feat | fix | perf | refactor | revert | style | test`
 - Pull request titles are checked with commitlint and must use the same prefix format.
-- Length of commit message header <= 50 characters
+- Length of commit message header <= 100 characters
 - All commits must be GPG signed before they can be merged.
 - Imperative mood, as if you're completing the sentence "If applied, this commit will..."
 - Use the following commit message template:
@@ -204,11 +206,11 @@ Other prefixes ignored
 
 ## Pull Requests
 
-- Adhere to the Pull Request template.
+- Adhere to the [Pull Request template](https://github.com/pete-mcg/fast-api-react-template/blob/main/.github/pull_request_template.md).
 - **Write small pull requests:** Aim to create small, focused pull requests that fulfill a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
   - Aim for changes that can be reviewed in roughly 15-60 minutes.
   - Max LoC: 400. Over this, is by exception. Useful references:
-    - **https://staging-graphite-splash.vercel.app/blog/code-review-best-practices**
+    - https://graphite.com/guides/code-review-best-practices
     - https://smartbear.com/learn/code-review/best-practices-for-peer-code-review
     - https://google.github.io/eng-practices/review/developer/small-cls.html
 - Before merges, the following must pass:
@@ -287,19 +289,19 @@ Descriptions:
 
 - **main**
   - Contains Production code; each commit should represent a stable working version of the app.
-  - Merges into this branch are _not_ to be squashed, with the exception of hotfixes.
+  - Merges into this branch are _not_ to be squashed.
 - **dev**
   - Primary integration branch for all new code.
-  - Preferred method is squash-merge, unless the source branch is cleaned (follows conventional commits) and merge is permitted.
+  - Preferred method is squash-merge, unless the source branch is cleaned (follows conventional commits) and merge may be permitted.
 - **feature**
   - Used to incorporate new code into the development branch.
 
 **Hotfix Process:**
-Create hotfix branch. Raise a PR into each main and development.
+Create hotfix branch off of main. Raise a PR into main and development.
 
 ```
-ISA-1504-HOTFIX branch -> PR -> main -> squash merge
-ISA-1504-HOTFIX branch -> PR -> development -> squash merge
+ISA-1504-HOTFIX branch -> PR -> main -> merge
+ISA-1504-HOTFIX branch -> PR -> development -> merge
 ```
 
 Then, delete the hotfix branch.
@@ -321,17 +323,13 @@ Three packages:
 
 ## Dependabot
 
-If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml.`. If the packages have been since updated since the PR was opened and you do `@depandabot rebase`, dependabot will respond "Looks like these dependencies are up-to-date now, so this is no longer needed." and close the PR automatically.
+If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml`. If the packages have been since updated since the PR was opened and you do `@depandabot rebase`, dependabot will respond "Looks like these dependencies are up-to-date now, so this is no longer needed." and close the PR automatically.
 
 ---
 
-## Other
+## CI/CD
 
-- Backend follows `src/` layout (https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
-
----
-
-## CI
+### CI
 
 > CI pipeline tasks are ordered to fail as early as possible. Very fast checks first before expensive checks.
 
@@ -344,16 +342,16 @@ If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the 
 
 Must be run as part of every pull request and push to development or main branches.
 
-## CD
+### CD
 
 - Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-playground-image.yml` for example).
 - Automatic deployment (using GitHub actions) may be configured (see `deploy.yml`)
 
 ---
 
-# Naming
+## Naming
 
-## Name Descriptions
+### Name Descriptions
 
 **i.a.w. https://github.com/kettanaito/naming-cheatsheet**
 
@@ -371,9 +369,9 @@ handleClickOutside
 shouldDisplayMessage
 ```
 
-## Naming Conventions
+### Naming Conventions
 
-### Backend
+#### Backend
 
 **i.a.w. PEP 8**
 
@@ -413,7 +411,7 @@ Ruff already will check most of these for you, with the current configuration (m
 >
 > Files are `snake_case`.
 
-### Frontend
+#### Frontend
 
 Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular, Google, Microsoft, StandardJS, ts.dev).
 
@@ -464,7 +462,7 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 - https://ts.dev/style/
 - https://raw.githubusercontent.com/microsoft/TypeScript-wiki/main/Coding-guidelines.md
 
-### Test Naming Conventions
+#### Test Naming Conventions
 
 These have been adapted from, among others:
 
@@ -488,7 +486,7 @@ subject + scenario + expected behaviour + AC_ID?
 
 Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an optional AC_ID.
 
-#### Cheat Sheet
+##### Cheat Sheet
 
 | Test type                      | File/module naming                                               | Test case naming pattern                                                                   |
 | ------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -500,7 +498,7 @@ Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an 
 | **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`             | `describe('<subject>')` + `it('<scenario> -> <expected behavior> [AC-<id>]')`              |
 | **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behavior> @AC-<id>')`                            |
 
-#### Semantics
+##### Semantics
 
 | Test type            | Subject                                                             | Scenario                                                                      | Expected behaviour                                                                     |
 | -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -512,7 +510,7 @@ Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an 
 | Frontend integration | Page, feature slice, multi-component flow                           | Cross-component user action or state transition                               | Coordinated UI outcome, navigation, store update, API boundary call                    |
 | E2E                  | User journey or product capability                                  | Realistic user path, starting state, role, data setup, browser interaction    | User completes task, reaches desired state, sees confirmation, receives correct result |
 
-#### Examples
+##### Examples
 
 ```python
 # backend/tests/unit/application/test_create_document.py
@@ -577,18 +575,28 @@ test("document upload journey: user uploads a PDF -> sees the generated summary 
 A lot of time can be spent configuring the rules for the linter.
 The philosophy here is to use the defaults configured by the creators -- the presumed subject matter experts -- and then add additional rules as required.
 
-## Backend
+### Backend
 
-Out of the box, Ruff (0.15.17) enables a set of rules; in `preview` mode which our conig is set to, this default ruleset is being expanded.
-Our linter is configured to use the `preview` default ruleset, and extended with the following rules: - `D` (docstrings) - `N` (naming) - `C901` (complexity) - `PLR1702` (nesting)
+Out of the box, Ruff (0.15.17) enables a set of rules; in `preview` mode which our config is set to, this default ruleset is being expanded.
 
-## Frontend
+Our linter is configured to use the `preview` default ruleset, and extended with the following rules:
+
+- `D` (docstrings)
+- `N` (naming)
+- `C901` (complexity)
+- `PLR1702` (nesting)
+
+### Frontend
 
 Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following sources/plugins: ESLint, unicorn, typescript, and oxc.
-Our linter is configured to use this same default ruleset, except elevated to `error`, and extended with the following rules: - `complexity` - `max-depth`
+
+Our linter is configured to use this same default ruleset, except elevated to `error`, and extended with the following rules:
+
+- `complexity`
+- `max-depth`
 
 ---
 
 ## Code Comments
 
-Use comments only for "why", not "what". All comments begin with prefix "why: "
+Use comments only for "why", not "what". All comments begin with prefix `why:`

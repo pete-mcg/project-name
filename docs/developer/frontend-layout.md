@@ -1,8 +1,8 @@
 ---
-title: Frontend Layers
+title: Frontend Layout
 ---
 
-# Frontend Layers
+# Frontend Layout
 
 Frontend code lives under `frontend/src`.
 
@@ -18,4 +18,4 @@ The project follows Feature-Sliced Design:
 
 Imports should flow from higher layers to lower layers. Cross-feature contracts should move through `entities` or `shared` rather than direct feature-to-feature imports.
 
-Frontend files and folders use `kebab-case`. This is enforced by `npm run lint:naming` with `eslint-plugin-check-file`; `__tests__` and FSD `@x` directories are explicit exceptions.
+Frontend files and folders use `kebab-case`; `__tests__` and FSD `@x` directories are explicit exceptions.

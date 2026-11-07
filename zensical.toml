@@ -11,12 +11,9 @@ nav = [
   { "Developer guide" = [
     "developer/quick-start.md",
     "developer/contributing.md",
-    "developer/urls-and-ports.md",
-    "developer/architecture.md",
-    "developer/backend-layers.md",
-    "developer/frontend-layers.md",
-    "developer/definition-of-done.md",
-    "developer/formatting.md",
+    "developer/architecture-diagram.md",
+    "developer/backend-layout.md",
+    "developer/frontend-layout.md",
     "developer/dependency-updates.md",
   ] },
   { "Other" = [

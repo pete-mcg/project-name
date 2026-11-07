@@ -1,4 +1,4 @@
-This repository is a reusable full-stack project template. It serves as an example of best practice coding. It prefers readable code, than fancy tricks.
+This repository is a reusable full-stack project template. It serves as an example of best practice coding with all the boilerplate ready for new projects to use. It prefers readable code, than fancy tricks.
 
 # Code Conventions
 

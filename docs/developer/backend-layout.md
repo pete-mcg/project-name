@@ -1,8 +1,8 @@
 ---
-title: Backend Layers
+title: Backend Layout
 ---
 
-# Backend Layers
+# Backend Layout
 
 Backend code lives under `backend/src/project_name`.
 
