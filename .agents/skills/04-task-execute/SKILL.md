@@ -1,5 +1,5 @@
 ---
-name: task-execute
+name: 04-task-execute
 description: ONLY use this when the user EXPLICITLY calls `/task-execute`, and under no other condition.
 disable-model-invocation: true
 ---

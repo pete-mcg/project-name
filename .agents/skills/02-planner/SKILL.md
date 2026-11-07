@@ -1,6 +1,7 @@
 ---
-name: planner
-description: ONLY use this when the user EXPLICITLY calls `/planner`, and under no other condition.
+name: 02-planner
+description: ONLY use this when the user EXPLICITLY calls this skill, and under no other condition.
+disable-model-invocation: true
 ---
 
 # Your Task

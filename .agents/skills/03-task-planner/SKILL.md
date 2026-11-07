@@ -1,6 +1,6 @@
 ---
-name: task-planner
-description: ONLY use this when the user EXPLICITLY calls `/task-planner`, and under no other condition.
+name: 03-task-planner
+description: ONLY use this when the user EXPLICITLY calls this skill, and under no other condition.
 disable-model-invocation: true
 ---
 

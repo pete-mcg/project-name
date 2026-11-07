@@ -1,5 +1,5 @@
 ---
-name: python-test-best-practice
+name: python-testing
 description: >
   A set of Python testing practices for clear, reliable, maintainable tests.
 ---

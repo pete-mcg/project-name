@@ -1,6 +1,7 @@
 ---
-name: user-stories
-description: ONLY use this when the user EXPLICITLY calls `/user-stories`, and under no other condition.
+name: 01-user-stories
+description: ONLY use this when the user EXPLICITLY calls this skill, and under no other condition.
+disable-model-invocation: true
 ---
 
 # Task
@@ -71,7 +72,7 @@ Purpose: Your artefacts should enable a development team to confidently understa
 
 Each Epic will have its own JSON file, composed of User Stories and Acceptance Criteria.
 
-Output directory: `plan/{slug}/{epics_id}.json`
+Output directory: `.task/USER_REQUIREMENTS/{epics_id}.json`
 
 **Schema**
 
@@ -115,7 +116,7 @@ Output directory: `plan/{slug}/{epics_id}.json`
 
 ## Artefact 2
 
-Output directory: `plan/{slug}/summary.md`
+Output directory: `.task/USER_REQUIREMENTS/summary.md`
 
 ```markdown
 # Product Summary
@@ -131,13 +132,13 @@ Structured summary of the proposed product, logically mapping the problem statem
 
 # Data
 
-- User Stories: `plan/{slug}/{epics_id}.json`
-- Interview Q/A: `plan/{slug}/{epics_id}_interview.json`
+- User Stories: `.task/USER_REQUIREMENTS/{epics_id}.json`
+- Interview Q/A: `.task/USER_REQUIREMENTS/{epics_id}_interview.json`
 ```
 
 ## Artefact 3
 
-Output directory: `plan/{slug}/{epics_id}_interview.json`
+Output directory: `.task/USER_REQUIREMENTS/{epics_id}_interview.json`
 
 ```json
 {
