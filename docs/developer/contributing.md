@@ -24,7 +24,7 @@
 
 ### Backend
 
-- Architecture: Clean Architecture _(see [dedicated section](#clean-architecture-backend))_
+- Architecture: Clean Architecture _(see [dedicated section](#backend_2))_
 - Language: Python
 - Build: Hatchling
 - Framework: FastAPI + Uvicorn
@@ -40,7 +40,7 @@
 
 ### Frontend
 
-- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](#feature-sliced-design-frontend))_
+- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](#frontend_2))_
 - Language: TypeScript 7 (strict mode)
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
