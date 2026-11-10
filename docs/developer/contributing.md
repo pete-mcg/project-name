@@ -84,7 +84,6 @@ Rules:
 - Prefer real lightweight adapters and temporary resources.
 - Replace a true external with a deterministic fake at its application port.
 - One test module per source module is the default; deviate only when grouping by behaviour reads better.
-- Test name references the AC id when it encodes one.
 
 ### Frontend
 
@@ -445,22 +444,22 @@ And setup to adhere to the discovery conventions of the specific test runner (be
 Each test case name must describe:
 
 ```
-subject + scenario + expected behaviour + AC_ID?
+subject + scenario + expected behaviour
 ```
 
-Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an optional AC_ID.
+Read as `"Given [subject], when [scenario] then [expected behaviour]"`.
 
 ##### Cheat Sheet
 
 | Test type                      | File/module naming                                               | Test case naming pattern                                                                   |
 | ------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                 | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                             |
-| **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`      | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                             |
-| **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behavior>[__ac_<id>]()`                             |
-| **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts` or `<unit>.test.ts`        | `describe('<subject>')` + `it('<scenario> -> <expected behavior> [AC-<id>]')`              |
-| **Frontend component tests**   | Co-located `__tests__/<component>.component.test.tsx`            | `describe('<subject>')` + `describe('<scenario>')` + `it('<expected behavior> [AC-<id>]')` |
-| **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`             | `describe('<subject>')` + `it('<scenario> -> <expected behavior> [AC-<id>]')`              |
-| **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behavior> @AC-<id>')`                            |
+| **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                 | `test_<subject>__<scenario>__<expected_behavior>()`                             |
+| **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`      | `test_<subject>__<scenario>__<expected_behavior>()`                             |
+| **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behavior>()`                             |
+| **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts` or `<unit>.test.ts`        | `describe('<subject>')` + `it('<scenario> -> <expected behavior>')`              |
+| **Frontend component tests**   | Co-located `__tests__/<component>.component.test.tsx`            | `describe('<subject>')` + `describe('<scenario>')` + `it('<expected behavior>')` |
+| **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`             | `describe('<subject>')` + `it('<scenario> -> <expected behavior>')`              |
+| **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behavior>')`                            |
 
 ##### Semantics
 
@@ -478,26 +477,26 @@ Read as `"Given [subject], when [scenario] then [expected behaviour]"`, with an 
 
 ```python
 # backend/tests/unit/application/test_create_document.py
-def test_create_document__title_is_blank__raises_validation_error__ac_3():
+def test_create_document__title_is_blank__raises_validation_error():
     ...
 ```
 
 ```python
 # backend/tests/integration/test_documents_api.py
-def test_post_documents__with_sqlite_chroma_and_filesystem__persists_document_and_returns_201__ac_8():
+def test_post_documents__with_sqlite_chroma_and_filesystem__persists_document_and_returns_201():
     ...
 ```
 
 ```python
 # backend/tests/integration/contracts/test_error_response_contract.py
-def test_error_response__validation_failure__matches_problem_json_contract__ac_12():
+def test_error_response__validation_failure__matches_problem_json_contract():
     ...
 ```
 
 ```ts
 // frontend/src/entities/document/__tests__/documentStore.test.ts
 describe("documentStore", () => {
-  it("document is opened -> sets selected document [AC-3]", () => {
+  it("document is opened -> sets selected document", () => {
     // ...
   });
 });
@@ -507,7 +506,7 @@ describe("documentStore", () => {
 // frontend/src/features/upload/__tests__/UploadButton.component.test.tsx
 describe("UploadButton", () => {
   describe("user selects a file", () => {
-    it("shows the selected filename [AC-8]", () => {
+    it("shows the selected filename", () => {
       // ...
     });
   });
@@ -517,7 +516,7 @@ describe("UploadButton", () => {
 ```tsx
 // frontend/src/pages/documents/__tests__/documentUpload.integration.test.tsx
 describe("Document upload flow", () => {
-  it("upload completes -> shows generated summary [AC-8]", () => {
+  it("upload completes -> shows generated summary", () => {
     // ...
   });
 });
@@ -525,7 +524,7 @@ describe("Document upload flow", () => {
 
 ```ts
 // frontend/tests/e2e/document-upload.spec.ts
-test("document upload journey: user uploads a PDF -> sees the generated summary @AC-8", async ({
+test("document upload journey: user uploads a PDF -> sees the generated summary", async ({
   page,
 }) => {
   // ...
