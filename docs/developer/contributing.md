@@ -24,7 +24,7 @@
 
 ### Backend
 
-- Architecture: Clean Architecture _(see [dedicated section](#backend_2))_
+- Architecture: Clean Architecture with Hexagonal Architecture (ports and adapters) _(see [dedicated section](#backend_2))_
 - Language: Python
 - Build: Hatchling
 - Framework: FastAPI + Uvicorn
@@ -116,7 +116,9 @@ See [Naming Conventions](#naming-conventions) section.
 
 ### Backend
 
-`backend/` follows **Clean Architecture**:
+`backend/` follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**.
+
+Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward. Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters. Both describe the backend's structure:
 
 - `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.

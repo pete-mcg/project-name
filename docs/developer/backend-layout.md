@@ -6,6 +6,20 @@ title: Backend Layout
 
 Backend code lives under `backend/src/project_name`.
 
+The backend follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**. Clean Architecture defines the inward dependency direction and separation of domain, application, and external concerns. Hexagonal Architecture keeps the application independent of the technologies that call it or supply external capabilities.
+
+The greeting example maps these concepts to code:
+
+| Hexagonal concept | Implementation |
+| --- | --- |
+| Application core | `application/` and `domain/` |
+| Incoming port | `GetGreeting.execute()`, the public use-case operation |
+| Incoming adapter | FastAPI router in `presentation/greeting.py` |
+| Outgoing port | `GreetingProvider` protocol in `application/ports/greeting_provider.py` |
+| Outgoing adapter | `EnvironmentGreetingProvider` in `infrastructure/greeting_provider.py` |
+
+`bootstrap.py` wires the outgoing adapter into the use case. Incoming ports can be public use-case methods; they do not require separate protocols. Unit tests call the use case directly with a fake provider, without FastAPI or environment settings.
+
 ## Presentation
 
 `presentation/` contains the entry points that expose application use cases to the outside world. These may be HTTP APIs, command-line interfaces, or other delivery mechanisms. The template currently uses FastAPI routers and Pydantic schemas at the HTTP boundary.
