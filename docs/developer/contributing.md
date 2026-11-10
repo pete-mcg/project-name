@@ -13,7 +13,7 @@
 - Documentation: Zensical
 - Commit Naming: i.a.w. Conventional Commit _(see [dedicated section](#commits))_
 - Branch Naming: i.a.w. Conventional Branch
-- Naming Descriptions: i.a.w. https://github.com/kettanaito/naming-cheatsheet _(see [dedicated section](#name-descriptions))_
+- Naming Descriptions: i.a.w. kettanaito/naming-cheatsheet _(see [dedicated section](#name-descriptions))_
 
 ### Backend
 

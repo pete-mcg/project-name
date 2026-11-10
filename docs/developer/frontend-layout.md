@@ -6,7 +6,7 @@ title: Frontend Layout
 
 Frontend code lives under `frontend/src`.
 
-The project follows Feature-Sliced Design:
+The project follows [**Feature-Sliced Design**](https://feature-sliced.design/):
 
 - `app/` owns the application shell, route wiring, providers, and global styles.
 - `pages/` compose route-level views.

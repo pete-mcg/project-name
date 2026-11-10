@@ -6,7 +6,7 @@ title: Backend Layout
 
 Backend code lives under `backend/src/project_name`.
 
-The backend follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**.
+The backend follows **Clean Architecture** with **Hexagonal Architecture** (ports and adapters).
 
 Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward. Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters. Both describe the backend's structure:
 
