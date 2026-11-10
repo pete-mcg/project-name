@@ -451,15 +451,15 @@ Read as `"Given [subject], when [scenario] then [expected behaviour]"`.
 
 ##### Cheat Sheet
 
-| Test type                      | File/module naming                                               | Test case naming pattern                                                                   |
-| ------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                 | `test_<subject>__<scenario>__<expected_behavior>()`                             |
-| **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`      | `test_<subject>__<scenario>__<expected_behavior>()`                             |
-| **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behavior>()`                             |
+| Test type                      | File/module naming                                               | Test case naming pattern                                                         |
+| ------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                 | `test_<subject>__<scenario>__<expected_behavior>()`                              |
+| **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`      | `test_<subject>__<scenario>__<expected_behavior>()`                              |
+| **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behavior>()`                              |
 | **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts` or `<unit>.test.ts`        | `describe('<subject>')` + `it('<scenario> -> <expected behavior>')`              |
 | **Frontend component tests**   | Co-located `__tests__/<component>.component.test.tsx`            | `describe('<subject>')` + `describe('<scenario>')` + `it('<expected behavior>')` |
 | **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`             | `describe('<subject>')` + `it('<scenario> -> <expected behavior>')`              |
-| **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behavior>')`                            |
+| **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behavior>')`                           |
 
 ##### Semantics
 

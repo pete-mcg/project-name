@@ -1,4 +1,4 @@
-This repository is a reusable full-stack project template. It serves as an example of best practice coding with all the boilerplate ready for new projects to use. 
+This repository is a reusable full-stack project template. It serves as an example of best practice coding with all the boilerplate ready for new projects to use.
 
 # Code Conventions
 
@@ -8,9 +8,9 @@ Follow these commandments.
 2. Implementations must be in the **simplest** way possible. No massive, over-engineered, unnecessarily large code line changes. PRs are kept to the smallest changes; every line intentional and no more than is absolutely necessary.
 3. Developers should be able to predict where things live and how they're written. This make code feels much simpler.
 4. Function Design:
-    - Do one thing per function;
-    - Keep to one level of abstraction within a function;
-    - Keep functions simple;
+   - Do one thing per function;
+   - Keep to one level of abstraction within a function;
+   - Keep functions simple;
 5. Adhere to [contributing.md](docs/developer/contributing.md)
 6. Always British English.
 
