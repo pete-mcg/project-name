@@ -1,4 +1,4 @@
-"""FastAPI application factory and server entrypoint."""
+"""FastAPI application setup and ASGI server entry point."""
 
 from pathlib import Path
 
@@ -6,8 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from project_name.application.ports.greeting_provider import GreetingProvider
-from project_name.application.use_cases.get_greeting import GetGreeting
-from project_name.infrastructure.greeting_provider import EnvironmentGreetingProvider
+from project_name.bootstrap import create_get_greeting
 from project_name.presentation.greeting import create_greeting_router
 from project_name.presentation.health import router as health_router
 
@@ -19,12 +18,7 @@ def create_app(
     greeting_provider: GreetingProvider | None = None,
     static_dir: Path | None = None,
 ) -> FastAPI:
-    """Compose and return the application."""
-    provider = (
-        greeting_provider
-        if greeting_provider is not None
-        else EnvironmentGreetingProvider()
-    )
+    """Configure FastAPI and register routes using the composed use cases."""
     app = FastAPI(
         title="Project Name",
         docs_url=None,
@@ -33,7 +27,7 @@ def create_app(
     )
     app.include_router(health_router)
     app.include_router(
-        create_greeting_router(GetGreeting(provider)),
+        create_greeting_router(create_get_greeting(greeting_provider)),
         prefix="/api",
     )
 

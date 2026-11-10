@@ -42,7 +42,7 @@ The presentation layer translates external input into use-case calls and applica
 - Business rules.
 - Direct construction of infrastructure adapters inside presentation handlers.
 
-Presentation handlers should be thin: accept validated input, call a use case, and translate the result into suitable output. Dependencies are composed in `main.py`, where routers and other delivery mechanisms are registered.
+Presentation handlers should be thin: accept validated input, call a use case, and translate the result into suitable output. Dependencies are composed in `bootstrap.py`. The FastAPI setup in `main.py` registers routers using those use cases.
 
 ### Can Import
 
@@ -163,4 +163,4 @@ An adapter should make a concrete external system match a port the application a
 
 Every component in this layer is an adapter: it makes a concrete external system satisfy a capability requested by the application. If it does not implement or support an application port, question whether it belongs here.
 
-`main.py` is the composition root that wires the layers together. The Import Linter contract in `backend/pyproject.toml` enforces the layer boundaries.
+`bootstrap.py` is the composition root that creates infrastructure adapters and wires them into application use cases. `main.py` owns FastAPI setup: route registration, middleware and lifespan configuration when needed, frontend mounting, and exposing `app` for the ASGI server. The Import Linter contract in `backend/pyproject.toml` enforces the layer boundaries and prevents the layers from importing either module.

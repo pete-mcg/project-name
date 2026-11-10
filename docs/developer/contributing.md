@@ -122,8 +122,8 @@ See [Naming Conventions](#naming-conventions) section.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
 - `infrastructure/` — adapters for environment configuration and other external systems. Implements `application` ports.
 - `presentation/` — entry points and input/output translation for delivery mechanisms such as HTTP APIs or command-line interfaces. The template uses FastAPI routers and Pydantic schemas. Depends on `application`.
-- `main.py` — composition root that wires `presentation`, `application`, and
-  `infrastructure`, then mounts the built frontend.
+- `bootstrap.py` — composition root that creates infrastructure adapters and wires them into application use cases.
+- `main.py` — FastAPI setup and ASGI server entry point. Registers routes using the use cases from `bootstrap.py`, configures middleware and lifespan when needed, mounts the built frontend, and exposes `app`.
 
 Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.
 

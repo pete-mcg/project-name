@@ -12,7 +12,7 @@ class StaticGreetingProvider:
 
     def get_greeting(self) -> str:
         """Return a deterministic greeting."""
-        return "Hello, world!"
+        return "Hello from the test provider!"
 
 
 def test_frontend_mount__built_index_exists__serves_index_after_api_routes(
@@ -34,4 +34,4 @@ def test_frontend_mount__built_index_exists__serves_index_after_api_routes(
 
     assert frontend_response.status_code == 200
     assert "Project Name" in frontend_response.text
-    assert api_response.json() == {"message": "Hello, world!"}
+    assert api_response.json() == {"message": "Hello from the test provider!"}
