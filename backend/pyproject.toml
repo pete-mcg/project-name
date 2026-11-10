@@ -93,8 +93,7 @@ type = "layers"
 layers = [
     "project_name.main",
     "project_name.bootstrap",
-    "project_name.presentation",
-    "project_name.infrastructure",
+    "project_name.presentation | project_name.infrastructure",
     "project_name.application",
     "project_name.domain",
 ]
