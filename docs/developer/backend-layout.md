@@ -19,17 +19,17 @@ Clean Architecture separates domain rules, application use cases, and external d
 
 Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.
 
-The greeting example maps these concepts to code:
+These concepts map to the backend layers as follows:
 
-| Hexagonal concept | Implementation                                                          |
-| ----------------- | ----------------------------------------------------------------------- |
-| Application core  | `application/` and `domain/`                                            |
-| Incoming port     | `GetGreeting.execute()`, the public use-case operation                  |
-| Incoming adapter  | FastAPI router in `presentation/greeting.py`                            |
-| Outgoing port     | `GreetingProvider` protocol in `application/ports/greeting_provider.py` |
-| Outgoing adapter  | `EnvironmentGreetingProvider` in `infrastructure/greeting_provider.py`  |
+| Hexagonal concept | Implementation                                                       |
+| ----------------- | -------------------------------------------------------------------- |
+| Application core  | `application/` and `domain/`                                         |
+| Incoming port     | A public use-case operation in `application/`                        |
+| Incoming adapter  | An HTTP router, CLI command, or other handler in `presentation/`     |
+| Outgoing port     | A protocol in `application/ports/` describing an external capability |
+| Outgoing adapter  | An implementation of that protocol in `infrastructure/`              |
 
-`bootstrap.py` wires the outgoing adapter into the use case. Incoming ports can be public use-case methods; they do not require separate protocols. Unit tests call the use case directly with a fake provider, without FastAPI or environment settings.
+`bootstrap.py` wires outgoing adapters into use cases. Incoming ports can be public use-case methods; they do not require separate protocols. Unit tests call use cases directly with fakes for outgoing ports, without delivery frameworks or external systems.
 
 ## Presentation
 

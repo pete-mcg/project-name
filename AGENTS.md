@@ -1,4 +1,4 @@
-This repository is a reusable full-stack project template. It serves as an example of best practice coding with all the boilerplate ready for new projects to use.
+This repository is a reusable full-stack project template. It uses a simple greeting application to serve as an example of best practice coding, with all the boilerplate ready for new projects to use.
 
 # Code Conventions
 
