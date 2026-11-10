@@ -20,14 +20,14 @@ Use only the layers and folders that help the project. Do not create an entity f
 
 Layers have standard names and responsibilities. From highest to lowest:
 
-| Layer | Responsibility |
-| --- | --- |
-| `app` | Application setup: entrypoint, providers, routing, global styles and store configuration. |
-| `pages` | Complete screens, including their local UI, loading/error states and logic. |
-| `widgets` | Large, self-contained UI blocks reused across pages, or independent blocks within a complex page. Keep a block that forms most of a single page in that page. |
-| `features` | Important user interactions, usually reused across pages, such as adding an item to a basket. |
-| `entities` | Reusable business concepts, such as a product: their models, validation, business logic and visual representations. This layer is optional. |
-| `shared` | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic. |
+| Layer      | Responsibility                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`      | Application setup: entrypoint, providers, routing, global styles and store configuration.                                                                     |
+| `pages`    | Complete screens, including their local UI, loading/error states and logic.                                                                                   |
+| `widgets`  | Large, self-contained UI blocks reused across pages, or independent blocks within a complex page. Keep a block that forms most of a single page in that page. |
+| `features` | Important user interactions, usually reused across pages, such as adding an item to a basket.                                                                 |
+| `entities` | Reusable business concepts, such as a product: their models, validation, business logic and visual representations. This layer is optional.                   |
+| `shared`   | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic.                                             |
 
 Do not introduce custom layers.
 
@@ -37,13 +37,13 @@ A **slice** groups code by business meaning, for example `pages/home` or `featur
 
 Within a slice, **segments** group code by technical purpose:
 
-| Segment | Contents |
-| --- | --- |
-| `ui` | Components, styles and display logic. |
-| `api` | Requests, response types and data mappers. |
-| `model` | State, schemas and business logic. |
-| `lib` | Internal library code needed by the slice. |
-| `config` | Configuration and feature flags. |
+| Segment  | Contents                                   |
+| -------- | ------------------------------------------ |
+| `ui`     | Components, styles and display logic.      |
+| `api`    | Requests, response types and data mappers. |
+| `model`  | State, schemas and business logic.         |
+| `lib`    | Internal library code needed by the slice. |
+| `config` | Configuration and feature flags.           |
 
 For example, `pages/home/ui/home-page.tsx` is a UI module in the `home` page slice. Add segments only when needed.
 

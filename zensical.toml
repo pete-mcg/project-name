@@ -11,6 +11,7 @@ nav = [
   { "Developer guide" = [
     "developer/quick-start.md",
     "developer/contributing.md",
+    "developer/development-workflow.md",
     "developer/architecture-diagram.md",
     "developer/backend-layout.md",
     "developer/frontend-layout.md",
