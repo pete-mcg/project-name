@@ -8,7 +8,10 @@ Backend code lives under `backend/src/project_name`.
 
 The backend follows **Clean Architecture** with **Hexagonal Architecture** (ports and adapters).
 
-Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward. Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters. Both describe the backend's structure:
+- Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward.
+- Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters.
+
+Both describe the backend's structure:
 
 - `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
@@ -29,7 +32,9 @@ These concepts map to the backend layers as follows:
 | Outgoing port     | A protocol in `application/ports/` describing an external capability |
 | Outgoing adapter  | An implementation of that protocol in `infrastructure/`              |
 
-`bootstrap.py` wires outgoing adapters into use cases. Incoming ports can be public use-case methods; they do not require separate protocols. Unit tests call use cases directly with fakes for outgoing ports, without delivery frameworks or external systems.
+- `bootstrap.py` wires outgoing adapters into use cases.
+- Incoming ports can be public use-case methods; they do not require separate protocols.
+- Unit tests call use cases directly with fakes for outgoing ports, without delivery frameworks or external systems.
 
 ## Presentation
 
@@ -73,13 +78,13 @@ Presentation handlers should be thin: accept validated input, call a use case, a
 
 - The Python standard library.
 - FastAPI, Pydantic, and other libraries needed by the delivery mechanism.
-- Application use cases, ports, and errors.
+- `application/` use cases, ports, and errors.
 - `domain/` types needed to translate application results into external contracts.
 
 ### Cannot Import
 
 - `infrastructure/`; adapters are supplied by the composition root.
-- Presentation modules through tangled or circular import chains.
+- `presentation/` modules through tangled or circular import chains.
 
 ### Rule of Thumb
 
@@ -87,7 +92,7 @@ A presentation handler is a thin shell: validate input, call a use case, and tra
 
 ## Application
 
-`application/` contains use cases and the ports they depend on.
+`application/` contains use cases (`application/use_cases/`) and the ports (`application/ports/`) they depend on.
 
 ### Purpose
 
@@ -107,8 +112,7 @@ Use cases depend on ports rather than concrete external systems. Unit tests can 
 - Environment, database, filesystem, or network access.
 - Imports from `infrastructure/` or `presentation/`.
 
-Use cases ask for external capabilities through ports. Implementations belong in
-`infrastructure/`.
+Use cases ask for external capabilities through ports. Implementations belong in `infrastructure/`.
 
 ### Can Import
 
@@ -177,12 +181,11 @@ An adapter should make a concrete external system match a port the application a
 - The Python standard library.
 - Third-party libraries used to communicate with external systems.
 - `domain/` types needed to translate data at the boundary.
-- Application ports and application error types intended for adapters.
+- `application/` ports and application error types intended for adapters.
 
 ### Cannot Import
 
 - `presentation/`.
-- Application use cases or services.
 
 ### Rule of Thumb
 
