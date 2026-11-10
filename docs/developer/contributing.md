@@ -1,12 +1,5 @@
 # Contributing
 
-## Philosophy
-
-> We prefer obvious, readable code over clever tricks.
-> When developers can predict where things live and how they're written, the code feels much simpler.
-
----
-
 ## Tech-stack
 
 ### General
@@ -24,7 +17,7 @@
 
 ### Backend
 
-- Architecture: Clean Architecture with Hexagonal Architecture (ports and adapters) _(see [dedicated section](#backend_2))_
+- Architecture: Clean Architecture with Hexagonal Architecture (ports and adapters) _(see [dedicated section](backend-layout.md))_
 - Language: Python
 - Build: Hatchling
 - Framework: FastAPI + Uvicorn
@@ -40,7 +33,7 @@
 
 ### Frontend
 
-- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](#frontend_2))_
+- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](frontend-layout.md))_
 - Language: TypeScript 7 (strict mode)
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
@@ -114,39 +107,8 @@ See [Naming Conventions](#naming-conventions) section.
 
 ## Architecture
 
-### Backend
-
-`backend/` follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**.
-
-Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward. Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters. Both describe the backend's structure:
-
-- `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
-- `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
-- `infrastructure/` — adapters for environment configuration and other external systems. Implements `application` ports.
-- `presentation/` — entry points and input/output translation for delivery mechanisms such as HTTP APIs or command-line interfaces. The template uses FastAPI routers and Pydantic schemas. Depends on `application`.
-- `bootstrap.py` — composition root that creates infrastructure adapters and wires them into application use cases.
-- `main.py` — FastAPI setup and ASGI server entry point. Registers routes using the use cases from `bootstrap.py`, configures middleware and lifespan when needed, mounts the built frontend, and exposes `app`.
-
-Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.
-
-See the [backend layout](backend-layout.md).
-
----
-
-### Frontend
-
-`frontend/src/` follows **Feature-Sliced Design**:
-
-- `app/` — entrypoint, providers, routing.
-- `pages/` — route-level compositions.
-- `widgets/` — composite UI blocks (e.g. chat panel, history sidebar).
-- `features/` — user-facing capabilities (e.g. send-message, add-folder).
-- `entities/` — domain entities for the UI (e.g. Conversation, Message, Folder, Citation).
-- `shared/` — UI kit (shadcn), API client, hooks, utilities, Zod schemas.
-
-Upper layers may import from lower layers, never reverse. Cross-feature imports go through `entities` or `shared`.
-
-See the [frontend layout](frontend-layout.md).
+- `backend/src/project_name` follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**. See [backend architecture and layout](backend-layout.md)
+- `frontend/src/` follows **Feature-Sliced Design**. See [frontend architecture and layout](frontend-layout.md)
 
 ---
 

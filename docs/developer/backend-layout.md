@@ -6,17 +6,28 @@ title: Backend Layout
 
 Backend code lives under `backend/src/project_name`.
 
-The backend follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**. Clean Architecture defines the inward dependency direction and separation of domain, application, and external concerns. Hexagonal Architecture keeps the application independent of the technologies that call it or supply external capabilities.
+The backend follows **Clean Architecture with Hexagonal Architecture (ports and adapters)**.
+
+Clean Architecture separates domain rules, application use cases, and external details, with dependencies pointing inward. Hexagonal Architecture describes how delivery mechanisms and infrastructure connect to the application through ports and adapters. Both describe the backend's structure:
+
+- `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
+- `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
+- `infrastructure/` — adapters for environment configuration and other external systems. Implements `application` ports.
+- `presentation/` — entry points and input/output translation for delivery mechanisms such as HTTP APIs or command-line interfaces. The template uses FastAPI routers and Pydantic schemas. Depends on `application`.
+- `bootstrap.py` — composition root that creates infrastructure adapters and wires them into application use cases.
+- `main.py` — FastAPI setup and ASGI server entry point. Registers routes using the use cases from `bootstrap.py`, configures middleware and lifespan when needed, mounts the built frontend, and exposes `app`.
+
+Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.
 
 The greeting example maps these concepts to code:
 
-| Hexagonal concept | Implementation |
-| --- | --- |
-| Application core | `application/` and `domain/` |
-| Incoming port | `GetGreeting.execute()`, the public use-case operation |
-| Incoming adapter | FastAPI router in `presentation/greeting.py` |
-| Outgoing port | `GreetingProvider` protocol in `application/ports/greeting_provider.py` |
-| Outgoing adapter | `EnvironmentGreetingProvider` in `infrastructure/greeting_provider.py` |
+| Hexagonal concept | Implementation                                                          |
+| ----------------- | ----------------------------------------------------------------------- |
+| Application core  | `application/` and `domain/`                                            |
+| Incoming port     | `GetGreeting.execute()`, the public use-case operation                  |
+| Incoming adapter  | FastAPI router in `presentation/greeting.py`                            |
+| Outgoing port     | `GreetingProvider` protocol in `application/ports/greeting_provider.py` |
+| Outgoing adapter  | `EnvironmentGreetingProvider` in `infrastructure/greeting_provider.py`  |
 
 `bootstrap.py` wires the outgoing adapter into the use case. Incoming ports can be public use-case methods; they do not require separate protocols. Unit tests call the use case directly with a fake provider, without FastAPI or environment settings.
 
