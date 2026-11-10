@@ -6,4 +6,6 @@ title: Overview
 
 ## Project Overview
 
-Project Name is a reusable full-stack repository template. Its disposable greeting slice proves that the FastAPI backend, React frontend, tests, documentation, and production container work together without introducing application-specific complexity.
+Project Name is a reusable full-stack repository template.
+
+The included example is a simple greeting application: the React frontend fetches a message from the FastAPI backend at `/api/greeting` and displays it on the home page.

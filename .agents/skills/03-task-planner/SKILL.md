@@ -19,8 +19,8 @@ Your job is to implement ONE task from the plan that has been specified by the u
 ## Step 1.
 Read ALL the following in full:
 - Provided task {TASK_FILEPATH}.
-- Plan conventions (`.task\plan\00-conventions.md`).
-- Notes left by previous agents in `.task\progress\PROGRESS.md`, to see if any useful hints were left.
+- Plan conventions (`.task/plan/00-conventions.md`).
+- Notes left by previous agents in `.task/progress/PROGRESS.md`, to see if any useful hints were left.
 - Explore relevant parts of the codebase, to orient yourself.
 
 ## Step 2.
@@ -41,5 +41,5 @@ You must now formulate a detailed and sequenced plan that an agent can check-off
 
 # Rules
 - A task will contain checkboxes `[ ]`.
-- Following the coding conventions given in `.task\plan\00-conventions.md` is MANDATORY (especially Clean Architecture and FSD rules).
+- Following the coding conventions given in `.task/plan/00-conventions.md` is MANDATORY (especially Clean Architecture and FSD rules).
 - Do not modify files outside your task scope unless fixing an error introduced by a previous task.

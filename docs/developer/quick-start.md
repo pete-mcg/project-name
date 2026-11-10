@@ -4,9 +4,7 @@ title: Quick start
 
 # Quick Start
 
-## Option 1: Run as a Packaged Application
-
-### 1. Configure the environment file
+## 1. Configure the environment file
 
 Copy the example environment file:
 
@@ -14,15 +12,15 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-The only setting controls the message returned by the backend:
+Fill in with appropriate values.
 
-```env
-PROJECT_NAME_GREETING="Hello, world!"
-```
+## 2. Start the application
 
-### 2. Start the application
+### Option 1: Run as a Packaged Application
 
-With Docker Desktop running, build and start the application:
+Start Docker Desktop.
+
+Then, build and start the application:
 
 ```shell
 task app:start
@@ -30,7 +28,7 @@ task app:start
 
 Open `http://localhost:8080`.
 
-### Other Commands
+#### Other Commands
 
 ```shell
 # Rebuild the image and restart the application
@@ -40,25 +38,9 @@ task app:rebuild
 task app:stop
 ```
 
-## Option 2: Run Locally for Development
+### Option 2: Run Locally for Development
 
 For frontend hot reload, run the backend and frontend in separate terminals.
-
-### 1. Configure the environment file
-
-Copy the example environment file:
-
-```shell
-cp .env.example .env
-```
-
-The only setting controls the message returned by the backend:
-
-```env
-PROJECT_NAME_GREETING="Hello, world!"
-```
-
-### 2. Start the backend and frontend
 
 In the backend terminal, start Uvicorn:
 
@@ -72,7 +54,7 @@ In the frontend terminal, start Vite:
 cd frontend && npm run dev
 ```
 
-Open `http://localhost:5173`. Vite forwards `/api` requests to `http://127.0.0.1:8000`, so browser requests remain same-origin during development.
+Open `http://localhost:5173`.
 
 ## Application URLs and Ports
 
