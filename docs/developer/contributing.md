@@ -121,8 +121,8 @@ See [Naming Conventions](#naming-conventions) section.
 - `domain/` — entities, value objects, domain services. Pure Python. No I/O, no framework imports.
 - `application/` — use cases, ports (interfaces) for infrastructure. Depends on `domain` only.
 - `infrastructure/` — adapters for environment configuration and other external systems. Implements `application` ports.
-- `api/` — FastAPI routers and Pydantic schemas. Depends on `application`.
-- `main.py` — composition root that wires `api`, `application`, and
+- `presentation/` — entry points and input/output translation for delivery mechanisms such as HTTP APIs or command-line interfaces. The template uses FastAPI routers and Pydantic schemas. Depends on `application`.
+- `main.py` — composition root that wires `presentation`, `application`, and
   `infrastructure`, then mounts the built frontend.
 
 Dependencies point inward. `domain` knows nothing about anything else. Cross a layer only via an interface defined in the layer being entered.

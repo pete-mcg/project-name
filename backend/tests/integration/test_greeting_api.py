@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from project_name.api.greeting import GreetingResponse
 from project_name.main import create_app
+from project_name.presentation.greeting import GreetingResponse
 
 
 def test_get_greeting__env_file_is_present__returns_validated_value(

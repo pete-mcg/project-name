@@ -6,43 +6,59 @@ title: Backend Layout
 
 Backend code lives under `backend/src/project_name`.
 
-## API
+## Presentation
 
-`api/` contains FastAPI routers and the Pydantic schemas used at the HTTP boundary.
+`presentation/` contains the entry points that expose application use cases to the outside world. These may be HTTP APIs, command-line interfaces, or other delivery mechanisms. The template currently uses FastAPI routers and Pydantic schemas at the HTTP boundary.
+
+### Multiple Delivery Mechanisms
+
+When an application has multiple delivery mechanisms, it is worth splitting `presentation/` into subfolders by mechanism:
+
+```text
+presentation/
+├── http/       # HTTP routes, request/response schemas, error mapping
+├── cli/        # Commands, argument parsing, terminal output
+├── web/        # Server-rendered pages, forms, HTML templates
+├── gui/        # Desktop windows and event handlers
+├── tui/        # Interactive terminal screens
+└── grpc/       # gRPC service handlers and message translation
+```
+
+Only create the folders an application actually needs. The template keeps its HTTP endpoints directly in `presentation/` while HTTP is its only delivery mechanism.
 
 ### Purpose
 
-The API layer translates HTTP requests and responses without owning application policy.
+The presentation layer translates external input into use-case calls and application results into suitable output, without owning application policy.
 
 ### What Goes Here
 
-- FastAPI routers.
-- Pydantic request and response schemas.
-- Translation between application results and public HTTP contracts.
+- Entry points such as FastAPI routers or command-line handlers.
+- Input and output schemas, such as Pydantic request and response models.
+- Translation between external contracts and application inputs or results.
 
 ### What Does Not Go Here
 
 - Environment reads or other infrastructure access.
 - Business rules.
-- Direct construction of infrastructure adapters inside routers.
+- Direct construction of infrastructure adapters inside presentation handlers.
 
-Routes should be thin: accept validated input, call a use case, and return a validated response. Dependencies are composed in `main.py`, where routers and other delivery mechanisms are registered.
+Presentation handlers should be thin: accept validated input, call a use case, and translate the result into suitable output. Dependencies are composed in `main.py`, where routers and other delivery mechanisms are registered.
 
 ### Can Import
 
 - The Python standard library.
-- FastAPI, Pydantic, and other HTTP-boundary libraries.
+- FastAPI, Pydantic, and other libraries needed by the delivery mechanism.
 - Application use cases, ports, and errors.
-- `domain/` types needed to translate application results into HTTP contracts.
+- `domain/` types needed to translate application results into external contracts.
 
 ### Cannot Import
 
 - `infrastructure/`; adapters are supplied by the composition root.
-- API modules through tangled or circular import chains.
+- Presentation modules through tangled or circular import chains.
 
 ### Rule of Thumb
 
-A route is a thin shell: validate input, call a use case, translate known results or errors, and return a validated response. If a route owns application policy, move that policy into a use case.
+A presentation handler is a thin shell: validate input, call a use case, and translate known results or errors into output. If a handler owns application policy, move that policy into a use case.
 
 ## Application
 
@@ -62,9 +78,9 @@ Use cases depend on ports rather than concrete external systems. Unit tests can 
 
 ### What Does Not Go Here
 
-- FastAPI routers or Pydantic HTTP schemas.
+- Presentation handlers or delivery-specific schemas.
 - Environment, database, filesystem, or network access.
-- Imports from `infrastructure/` or `api/`.
+- Imports from `infrastructure/` or `presentation/`.
 
 Use cases ask for external capabilities through ports. Implementations belong in
 `infrastructure/`.
@@ -77,7 +93,7 @@ Use cases ask for external capabilities through ports. Implementations belong in
 
 ### Cannot Import
 
-- `infrastructure/` or `api/`.
+- `infrastructure/` or `presentation/`.
 - Third-party libraries that perform I/O or expose delivery frameworks.
 
 ### Rule of Thumb
@@ -94,7 +110,7 @@ The domain layer holds business entities, value objects, and invariants that rem
 
 A project without legitimate domain behaviour should leave this layer empty apart from the package marker. Architectural layers do not need invented behaviour merely to contain code.
 
-When real domain rules emerge, keep this layer pure Python. It must not import `application/`, `infrastructure/`, `api/`, or third-party frameworks.
+When real domain rules emerge, keep this layer pure Python. It must not import `application/`, `infrastructure/`, `presentation/`, or third-party frameworks.
 
 ### Can Import
 
@@ -103,7 +119,7 @@ When real domain rules emerge, keep this layer pure Python. It must not import `
 
 ### Cannot Import
 
-- `application/`, `infrastructure/`, or `api/`.
+- `application/`, `infrastructure/`, or `presentation/`.
 - Third-party libraries.
 
 ### Rule of Thumb
@@ -126,8 +142,8 @@ The infrastructure layer implements application ports using concrete external sy
 ### What Does Not Go Here
 
 - Use-case policy or domain rules.
-- FastAPI routers.
-- Imports from `api/`.
+- Presentation handlers.
+- Imports from `presentation/`.
 
 An adapter should make a concrete external system match a port the application already needs. If no port requires it, question whether the adapter belongs.
 
@@ -140,7 +156,7 @@ An adapter should make a concrete external system match a port the application a
 
 ### Cannot Import
 
-- `api/`.
+- `presentation/`.
 - Application use cases or services.
 
 ### Rule of Thumb
