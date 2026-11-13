@@ -23,19 +23,19 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.15"
-      - name: 📦 Install deps
+      - name: 📦 Install dependencies
         run: uv sync --locked
-      - name: 🧹 Ruff check
+      - name: 🧹 Check lint
         run: uv run ruff check .
-      - name: 🎨 Ruff format check
+      - name: 🎨 Check formatting
         run: uv run ruff format --check .
-      - name: 🔎 Deptry dependency analysis
+      - name: 🔎 Check dependencies
         run: uv run deptry .
-      - name: 🏛️ Import Linter (Clean Architecture)
+      - name: 🏛️ Check architecture
         run: uv run lint-imports
-      - name: 🔤 Pyrefly type check
+      - name: 🔤 Check types
         run: uv run pyrefly check
-      - name: 🧪 Pytest coverage
+      - name: 🧪 Run tests with coverage
         run: uv run pytest --cov
 
   frontend:
@@ -53,19 +53,19 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: 📦 Install deps
+      - name: 📦 Install dependencies
         run: npm ci
-      - name: 🧹 Oxlint
+      - name: 🧹 Check lint
         run: npm run lint
-      - name: 🏷️ ESLint naming convention
+      - name: 🏷️ Check naming conventions
         run: npm run lint:naming
-      - name: 🎨 Oxfmt check
+      - name: 🎨 Check formatting
         run: npm run format:check
-      - name: 🔎 Knip dependency analysis
+      - name: 🔎 Check dependencies
         run: npm run lint:deps
-      - name: 🧱 Steiger (FSD architecture)
+      - name: 🧱 Check architecture
         run: npm run lint:fsd
-      - name: 🧪 Vitest coverage
+      - name: 🧪 Run tests with coverage
         run: npm run test:coverage
       - name: 🏗️ Build
         run: npm run build
