@@ -2,7 +2,7 @@
   "files": [],
   "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
   "compilerOptions": {
-    // The shadcn CLI only discovers path aliases from this root config; it does
+    // why: The shadcn CLI only discovers path aliases from this root config; it does
     // not follow the project reference to tsconfig.app.json.
     // Therefore, we need to define the path aliases here as well.
     "paths": {

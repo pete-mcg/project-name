@@ -1,4 +1,4 @@
-// ESLint is used here only for naming conventions because Oxlint does not cover
+// why: ESLint is used here only for naming conventions because Oxlint does not cover
 // this style rule. Full frontend linting remains handled by Oxlint.
 const tsParser = require("@typescript-eslint/parser");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
@@ -41,7 +41,7 @@ module.exports = [
       "@typescript-eslint/naming-convention": [
         "error",
 
-        // External APIs sometimes require quoted names that cannot follow TS identifier casing.
+        // why: External APIs sometimes require quoted names that cannot follow TS identifier casing.
         {
           selector: ["property", "method", "enumMember", "classicAccessor", "autoAccessor"],
           modifiers: ["requiresQuotes"],
@@ -61,7 +61,7 @@ module.exports = [
           ...noUnderscoreAffixes,
         },
 
-        // JSX component aliases are values, but React requires PascalCase names when rendering them.
+        // why: JSX component aliases are values, but React requires PascalCase names when rendering them.
         {
           selector: "variable",
           modifiers: ["const"],
@@ -81,7 +81,7 @@ module.exports = [
           ...noUnderscoreAffixes,
         },
 
-        // Leading underscores mark callback parameters required by a signature but intentionally unused (e.g. `_request`).
+        // why: Leading underscores mark callback parameters required by a signature but intentionally unused (e.g. `_request`).
         {
           selector: "parameter",
           format: ["strictCamelCase"],

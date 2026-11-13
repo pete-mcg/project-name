@@ -10,7 +10,7 @@ export default defineConfig({
   globalTeardown: "./tests/e2e/setup/global-teardown.ts",
   workers: 1,
   use: {
-    // eslint-disable-next-line @typescript-eslint/naming-convention -- Playwright requires this option name.
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- why: Playwright requires this option name.
     baseURL: "http://127.0.0.1:8080",
     trace: "on-first-retry",
   },

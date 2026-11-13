@@ -8,7 +8,7 @@ export default defineConfig([
   },
   {
     rules: {
-      // Slices in this project are intentionally scaffolded as reusable units
+      // why: Slices in this project are intentionally scaffolded as reusable units
       // even when only one page currently composes them. Disabling avoids
       // inlining every widget/feature into its sole caller.
       "fsd/insignificant-slice": "off",

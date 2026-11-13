@@ -1,4 +1,4 @@
-# This workflow deliberately keeps commitlint config and installation self-contained,
+# why: This workflow deliberately keeps commitlint config and installation self-contained,
 # rather than cluttering the repository root with a package.json & commitlint.config.cjs.
 
 name: 🏷️ PR Title

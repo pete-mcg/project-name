@@ -27,7 +27,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv.extra-build-variables]
-# Zensical's documentation dependencies need PyYAML. Disable its C extension
+# why: Zensical's documentation dependencies need PyYAML. Disable its C extension
 # so Python 3.15 installs work without a compiler while wheels are unavailable.
 # Remove once the lockfile includes PyYAML's Python 3.15 wheels for supported
 # platforms and a fresh `uv sync --locked` succeeds without this setting.
@@ -58,7 +58,7 @@ min-severity = "warn" # show warnings and errors
 known_first_party = ["project_name"]
 
 [tool.deptry.per_rule_ignores]
-# Uvicorn is launched as the ASGI server, so it is required even without imports.
+# why: Uvicorn is launched as the ASGI server, so it is required even without imports.
 DEP002 = ["uvicorn"]
 
 [tool.ruff]
@@ -81,7 +81,7 @@ max-complexity = 5
 max-nested-blocks = 3
 
 [tool.ruff.lint.per-file-ignores]
-# Test code has narrow set of rules than production.
+# why: Test code has narrow set of rules than production.
 "tests/**" = ["D"]
 
 [tool.importlinter]

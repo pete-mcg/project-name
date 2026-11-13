@@ -1,4 +1,4 @@
-# Dependabot PRs are deliberately ungrouped so breaking dependency updates are easier to identify.
+# why: Dependabot PRs are deliberately ungrouped so breaking dependency updates are easier to identify.
 
 version: 2
 updates:
