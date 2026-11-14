@@ -33,5 +33,5 @@ Before submitting this PR, please make sure:
 - [ ] E2E tests pass locally (`task test:e2e`).
 - [ ] I have launched the tool and interacted with it manually, and not just relied on automated quality checks.
 - [ ] I have updated relevant documentation.
-- [ ] Where AI has been used, I have reviewed the code produced and can defend it.
+- [ ] Where AI has been used, I have reviewed the code produced and can defend it. (AI ✅ AI Slop ❌).
 - [ ] I have self-reviewed my code, following `docs/developer/contributing.md`.
