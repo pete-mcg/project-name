@@ -1,6 +1,6 @@
 [project]
 name = "project-name"
-version = "0.1.0"
+version = "0.0.0"
 description = "Project Name backend"
 requires-python = ">=3.15"
 dependencies = [
