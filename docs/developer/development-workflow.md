@@ -158,6 +158,14 @@ If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the 
 
 Must be run as part of every pull request and push to development or main branches.
 
+#### Exporting SonarQube Cloud issues
+
+1. Sign in to SonarQube Cloud and open the [issues API URL](https://sonarcloud.io/api/issues/search?componentKeys=YOUR_PROJECT_KEY&ps=500&p=1), replacing `YOUR_PROJECT_KEY` with the `id` value in your project's dashboard URL.
+2. Save the JSON response.
+3. Check `paging.total`. Each page contains up to 500 issues; if needed, repeat with `p=2`, `p=3`, etc., saving each page separately.
+
+Security Hotspots require a [separate export](https://sonarcloud.io/api/hotspots/search?projectKey=YOUR_PROJECT_KEY&ps=500&p=1), using the same project key.
+
 ### CD
 
 - Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-playground-image.yml` for example).
