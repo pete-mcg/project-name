@@ -43,7 +43,7 @@ title: Contributing
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
 - Build Tool: Vite 8
 - Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
-- Package Manager: npm
+- Package Manager: pnpm
 - Formatter: Oxfmt*
 - Linter: Oxlint (+ ESLint naming checks for TypeScript identifiers and frontend file/folder casing)
 - Architecture Linter: steiger
@@ -256,7 +256,7 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 >
 > Intentionally unused parameters may use a single leading underscore, e.g. `_request`.
 >
-> Files and directories are `kebab-case`, enforced by `eslint-plugin-check-file` through `npm run lint:naming`. The existing `__tests__` test directory and Feature-Sliced Design `@x` cross-import directory names are explicit exceptions.
+> Files and directories are `kebab-case`, enforced by `eslint-plugin-check-file` through `pnpm run lint:naming`. The existing `__tests__` test directory and Feature-Sliced Design `@x` cross-import directory names are explicit exceptions.
 
 **References:**
 

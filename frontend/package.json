@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "upgrade": "ncu -u && npm install",
+    "upgrade": "ncu --packageManager pnpm -u && pnpm install",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
@@ -56,5 +56,6 @@
   },
   "engines": {
     "node": ">=26.0.0"
-  }
+  },
+  "packageManager": "pnpm@12.21.0"
 }

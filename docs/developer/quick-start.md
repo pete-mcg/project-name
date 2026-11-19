@@ -42,6 +42,12 @@ task app:stop
 
 For frontend hot reload, run the backend and frontend in separate terminals.
 
+Install the [Node.js](https://nodejs.org/en/download) version in `.node-version`.
+
+Install the [pnpm](https://pnpm.io/installation) version in `frontend/package.json`.
+
+Run `task install` from the repository root.
+
 In the backend terminal, start Uvicorn:
 
 ```shell
@@ -51,7 +57,7 @@ cd backend && uv run uvicorn project_name.main:app --reload --host 127.0.0.1 --p
 In the frontend terminal, start Vite:
 
 ```shell
-cd frontend && npm run dev
+cd frontend && pnpm run dev
 ```
 
 Open `http://localhost:5173`.

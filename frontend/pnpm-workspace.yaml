@@ -1,0 +1,5 @@
+# why: GitHub's dependency graph requires a single-document lockfile.
+pmOnFail: ignore
+
+allowBuilds:
+  fsevents: true

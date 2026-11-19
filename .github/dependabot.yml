@@ -2,6 +2,7 @@
 
 version: 2
 updates:
+  # why: Dependabot uses the npm ecosystem key for pnpm projects.
   - package-ecosystem: npm
     directory: /frontend
     schedule:

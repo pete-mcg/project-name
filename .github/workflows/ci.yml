@@ -47,28 +47,32 @@ jobs:
     steps:
       - name: 📥 Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 🔧 Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
       - name: 🟩 Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: 📦 Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: 🧹 Check lint
-        run: npm run lint
+        run: pnpm run lint
       - name: 🏷️ Check naming conventions
-        run: npm run lint:naming
+        run: pnpm run lint:naming
       - name: 🎨 Check formatting
-        run: npm run format:check
+        run: pnpm run format:check
       - name: 🔎 Check dependencies
-        run: npm run lint:deps
+        run: pnpm run lint:deps
       - name: 🧱 Check architecture
-        run: npm run lint:fsd
+        run: pnpm run lint:fsd
       - name: 🧪 Run tests with coverage
-        run: npm run test:coverage
+        run: pnpm run test:coverage
       - name: 🏗️ Build
-        run: npm run build
+        run: pnpm run build
 
   docker:
     name: Container image build
@@ -95,20 +99,24 @@ jobs:
     steps:
       - name: 📥 Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 🔧 Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
       - name: 🟩 Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: 📦 Install frontend dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: 🌐 Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: 🧪 Run end-to-end tests
         env:
           COMPOSE_ENV_FILE: .env.e2e
-        run: npm run test:e2e
+        run: pnpm run test:e2e
 
   docs:
     name: Documentation checks

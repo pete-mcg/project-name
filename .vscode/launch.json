@@ -19,7 +19,7 @@
       "name": "Frontend: Vite",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm run dev",
+      "command": "pnpm run dev",
       "cwd": "${workspaceFolder}/frontend",
       "serverReadyAction": {
         "pattern": "Local:.*(https?://\\S+)",

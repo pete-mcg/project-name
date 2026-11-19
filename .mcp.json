@@ -2,7 +2,7 @@
   "mcpServers": {
     "shadcn": {
       "command": "cmd",
-      "args": ["/c", "npx", "shadcn@latest", "mcp"]
+      "args": ["/c", "pnpm", "--dir", "frontend", "dlx", "shadcn@latest", "mcp"]
     }
   }
 }

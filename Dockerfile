@@ -1,14 +1,18 @@
 # syntax=docker/dockerfile:1
 
+FROM ghcr.io/pnpm/pnpm:12.21.0 AS pnpm
+
 FROM node:26.13.0-trixie-slim AS frontend-builder
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+ENV PATH="/opt/pnpm:${PATH}"
 
 WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci --no-audit
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/var/cache/pnpm \
+    pnpm install --frozen-lockfile --store-dir /var/cache/pnpm
 
 COPY frontend/ ./
-RUN npm run build
+RUN pnpm run build
 
 # why: Keep the uv image in FROM so dependabot can discover its version.
 FROM ghcr.io/astral-sh/uv:0.13.8 AS uv
