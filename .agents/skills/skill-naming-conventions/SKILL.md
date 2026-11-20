@@ -1,6 +1,6 @@
 ---
-name: naming-conventions
-description: Naming things is hard. This skill makes it easier. Only use if explicitly requested.
+name: skill-naming-conventions
+description: Naming things is hard. This skill makes it easier.
 ---
 
 Applies to any programming language. Examples use JavaScript.
