@@ -1,15 +1,6 @@
 {
   "version": 2,
   "skills": {
-    "caveman": {
-      "source": "JuliusBrussee/caveman",
-      "ref": "c5c726eb6c838c476b2f92bbc87e9e732a27992b",
-      "sourceType": "github",
-      "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "a9c15a5e686bfb9a1c71c5e0b89d162b6f7b7ae5bebba7b4a84f96053d0a617b",
-      "installMode": "copy",
-      "commit": "c5c726eb6c838c476b2f92bbc87e9e732a27992b"
-    },
     "feature-sliced-design": {
       "source": "feature-sliced/skills",
       "sourceType": "github",
@@ -25,14 +16,6 @@
       "computedHash": "54c3f1e47b2566ecc3a2c1515823f77f4609edfe8029351924311dafc0d2ba66",
       "installMode": "copy",
       "commit": "c872a33cec77fa03c28fa7c6d1ad99d15d04ce42"
-    },
-    "ponytail": {
-      "source": "DietrichGebert/ponytail",
-      "sourceType": "github",
-      "skillPath": "skills/ponytail/SKILL.md",
-      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
-      "installMode": "copy",
-      "commit": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846"
     },
     "shadcn": {
       "source": "shadcn/ui",
