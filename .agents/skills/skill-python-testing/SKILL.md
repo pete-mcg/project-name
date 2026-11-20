@@ -1,5 +1,5 @@
 ---
-name: python-testing
+name: skill-python-testing
 description: >
   A set of Python testing practices for clear, reliable, maintainable tests.
 ---

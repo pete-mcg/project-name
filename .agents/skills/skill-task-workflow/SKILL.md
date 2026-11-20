@@ -1,5 +1,5 @@
 ---
-name: task-workflow
+name: skill-task-workflow
 description: Use only when explicitly invoked.
 ---
 

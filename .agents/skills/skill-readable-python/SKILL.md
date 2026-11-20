@@ -1,5 +1,5 @@
 ---
-name: readable-python
+name: skill-readable-python
 description: >
   A set of Python code practices to improve code readability.
 ---
