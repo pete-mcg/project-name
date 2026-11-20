@@ -120,9 +120,10 @@ tasks:
       - task: test:e2e
 
   skills:update:
-    desc: Update project skills to their latest upstream versions.
+    desc: Update skills to their latest versions. Then, ensure each skill can only be invoked manually -- monitor for future OpenAI updates.
     cmds:
       - pnpm dlx skills@latest update --project --yes
+      - 'for skill in .agents/skills/*; do [ -f "$skill/SKILL.md" ] || continue; mkdir -p "$skill/agents"; printf "policy:\n  allow_implicit_invocation: false" > "$skill/agents/openai.yaml"; done'
 
   deps:update:
     desc: Upgrade backend and frontend dependencies, including major versions.
