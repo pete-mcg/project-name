@@ -13,10 +13,3 @@ Follow these commandments.
    - Keep functions simple;
 5. Adhere to [contributing.md](docs/developer/contributing.md)
 6. Always British English.
-
-# Skills
-
-- Use the following skills when asked to make code edits:
-  - `$ponytail` full;
-  - `$readable-python`;
-  - `$python-testing`.
