@@ -46,9 +46,10 @@ jobs:
 
           {
             echo "tags<<EOF"
-            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${short_sha}"
-            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${build_stamp}"
-            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${GITHUB_RUN_NUMBER}"
+            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}"
+            echo "${IMAGE_BASE}-playground:${short_sha}"
+            echo "${IMAGE_BASE}-playground:${build_stamp}"
+            echo "${IMAGE_BASE}-playground:${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 

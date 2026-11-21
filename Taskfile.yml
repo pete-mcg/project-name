@@ -143,7 +143,7 @@ tasks:
     desc: Upgrade frontend dependencies, including major versions.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
-      - pnpm run upgrade
+      - pnpm update --latest
 
   app:start:
     desc: Start the Docker Compose stack.

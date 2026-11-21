@@ -8,7 +8,9 @@ body:
     id: summary
     attributes:
       label: Summary
-      placeholder: Describe the issue and the behavior you expected instead.
+      placeholder: |
+        - This is what happened:
+        - This is what I expected to happen:
     validations:
       required: true
 
@@ -17,9 +19,9 @@ body:
     attributes:
       label: Steps to Reproduce
       placeholder: |
-        1. Go to ...
-        2. Run ...
-        3. See ...
+        1. Go to...
+        2. Run...
+        3. See...
     validations:
       required: true
 
