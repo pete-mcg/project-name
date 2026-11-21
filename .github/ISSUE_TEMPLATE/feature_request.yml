@@ -5,17 +5,17 @@ labels:
   - enhancement
 body:
   - type: textarea
-    id: problem
+    id: proposal
     attributes:
-      label: Problem
-      placeholder: Describe the use case and why it matters.
+      label: Proposed Feature
+      placeholder: Describe what you would like to happen.
     validations:
       required: true
 
   - type: textarea
-    id: proposal
+    id: value
     attributes:
-      label: Proposed Solution
-      placeholder: Describe what you would like to happen.
+      label: Value
+      placeholder: Describe why it is important, the benefit or the problem it solves.
     validations:
       required: true

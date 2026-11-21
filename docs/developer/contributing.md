@@ -21,12 +21,13 @@ title: Contributing
 
 ### Backend
 
-- Architecture: Clean Architecture with Hexagonal Architecture (ports and adapters) _(see [dedicated section](backend-layout.md))_
+- Ecosystem: Python
 - Language: Python
+- Package Manager: uv
 - Build: Hatchling
 - Framework: FastAPI + Uvicorn
+- Architecture: Clean Architecture with Hexagonal Architecture (ports and adapters) _(see [dedicated section](backend-layout.md))_
 - Testing: pytest & pytest-cov (>= 85%)
-- Package Manager: uv
 - Formatter: Ruff
 - Linter: Ruff
 - Architecture Linter: Import Linter
@@ -37,13 +38,14 @@ title: Contributing
 
 ### Frontend
 
-- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](frontend-layout.md))_
+- Ecosystem: Node.js
 - Language: TypeScript 7 (strict mode)
+- Package Manager: pnpm
 - Framework: React 19
 - Styling: Tailwind CSS 4 + shadcn/ui + lucide-react
 - Build Tool: Vite 8
+- Architecture: Feature-Sliced Design (FSD) _(see [dedicated section](frontend-layout.md))_
 - Testing: Vitest & @vitest/coverage-v8 (>=85%) (unit/integration) + Playwright (E2E)
-- Package Manager: pnpm
 - Formatter: Oxfmt*
 - Linter: Oxlint (+ ESLint naming checks for TypeScript identifiers and frontend file/folder casing)
 - Architecture Linter: steiger

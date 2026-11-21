@@ -21,6 +21,7 @@ jobs:
       - name: 🐍 Set up uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
+          version: 0.13.8
           enable-cache: true
           working-directory: backend
       - name: 📦 Install dependencies
@@ -47,16 +48,13 @@ jobs:
     steps:
       - name: 📥 Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🔧 Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: 🔧 Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          package_json_file: frontend/package.json
-      - name: 🟩 Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
+          working-directory: frontend
           node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache: true # why: Reuse `pnpm`, `Node.js` and the downloaded dependencies listed in the lockfile.
+          install: false # why: Handled by the next step for explicit parity with `task ci`.
       - name: 📦 Install dependencies
         run: pnpm install --frozen-lockfile
       - name: 🧹 Check lint
@@ -99,16 +97,13 @@ jobs:
     steps:
       - name: 📥 Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🔧 Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: 🔧 Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          package_json_file: frontend/package.json
-      - name: 🟩 Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
+          working-directory: frontend
           node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache: true # why: Reuse `pnpm`, `Node.js` and the downloaded dependencies listed in the lockfile.
+          install: false # why: Handled by the next step for explicit parity with `task ci`.
       - name: 📦 Install frontend dependencies
         run: pnpm install --frozen-lockfile
       - name: 🌐 Install Chromium
@@ -127,6 +122,7 @@ jobs:
       - name: 🐍 Set up uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
+          version: 0.13.8
           enable-cache: true
           working-directory: backend
       - name: 📦 Install backend deps

@@ -42,7 +42,7 @@ task app:stop
 
 For frontend hot reload, run the backend and frontend in separate terminals.
 
-Install the [Node.js](https://nodejs.org/en/download) version in `.node-version`.
+Install the [Node.js](https://nodejs.org/en/download) version in `frontend/.node-version`.
 
 Install the [pnpm](https://pnpm.io/installation) version in `frontend/package.json`.
 
