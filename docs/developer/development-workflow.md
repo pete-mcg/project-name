@@ -199,3 +199,60 @@ Our linter is configured to use this same default ruleset, except elevated to `e
 - `max-depth`
 
 ---
+
+## A note on Line-Endings
+
+You will see three different files for controlling line-endings within the repository.
+
+Rationale:
+1. We do not want commits which are just lines changes. This is just noise.
+2. We do not want unstaged changes to appear, which then disappear when they are staged.
+
+**[.gitattributes](../../.gitattributes)**
+
+- Applies when: a file is **staged**.
+- What it does: Git converts the line endings to LF (if not already).
+
+> Note: Does not convert the file saved _on your disk_ to LF. Only how Git manages that file in its index. In other words, Git will treat the file as an LF if someone clones the repo later. 
+> Verdict: Important & keep. Prevents files from being committed with CRLF that, either haven't been formatted (because the formatter hasn't been ran), or are out of scope for the formatters (see below). 
+
+**Formatters**
+- Applies when: the **formatter is ran**.
+- What it does: among other things configured, it converts the line endings. By default:
+    - Oxfmt defaults to "LF"
+    - Ruff defaults to the first type it detects in a file: LF in an LF file; CRLF in a CRLF file. Can set to LF using `line-ending = "lf"` if desired.
+
+> Note: `task ci` checks formatting, it doesn't run the formatter. Oxfmt will fail for a CRLF file because it expects LF; Ruff will presently not fail, as its default is to preserve the file's line-ending style.
+> Verdict: Important & keep. Need to decide if it is worth adding `line-ending = "lf"` to `pyproject.toml`.
+
+**[.editorconfig](../../.editorconfig)**
+
+- Applies when: a file is **saved** in a compatible editor (e.g. Visual Studio Code).
+- What it does: among other things configured, it converts the line endings to LF (if not already).
+
+> Note: Only works if Visual Studio Code has the extension `editorconfig.editorconfig` installed.
+> Verdict: Err on the side of removing. It needs an extension, and doesn't offer much benefit.
+
+**Blind-spots of the formatters:**
+
+| File                       | Formatter coverage                               |
+| -------------------------- | ------------------------------------------------ |
+| `.agents/`                 | Entire directory excluded by `adhoc:format-root` |
+| `.dockerignore`            | Skipped by root Oxfmt                            |
+| `.editorconfig`            | Skipped by root Oxfmt                            |
+| `.env.e2e`                 | Skipped by root Oxfmt                            |
+| `.env.example`             | Skipped by root Oxfmt                            |
+| `.gitattributes`           | Skipped by root Oxfmt                            |
+| `.github/CODEOWNERS`       | Skipped by root Oxfmt                            |
+| `.gitignore`               | Skipped by root Oxfmt                            |
+| `.sonarcloud.properties`   | Skipped by root Oxfmt                            |
+| `Dockerfile`               | Skipped by root Oxfmt                            |
+| `VERSION`                  | Skipped by root Oxfmt                            |
+| `backend/.python-version`  | Skipped by Ruff                                  |
+| `backend/pyproject.toml`   | Ruff does not format TOML                        |
+| `backend/src/**/README.md` | Ruff formats Python code blocks only             |
+| `backend/uv.lock`          | Generated uv lockfile, skipped by Ruff           |
+| `frontend/.node-version`   | Skipped by frontend Oxfmt                        |
+| `frontend/pnpm-lock.yaml`  | Generated pnpm lockfile, skipped by Oxfmt        |
+| `frontend/src/**/.gitkeep` | Directory placeholders, skipped by Oxfmt         |
+| `docs/assets/logo.png`     | Image asset                                      |
