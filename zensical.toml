@@ -1,10 +1,11 @@
 [project]
-site_name = "Project Name Docs" # Site title in the browser and header.
-site_description = "Documentation for the Project Name full-stack repository template." # Default description for search engines.
-site_author = "Project Name contributors" # Author name placed in the page metadata.
-site_url = "https://pete-mcg.github.io/project-name/" # Public URL for links, sitemap, and instant navigation.
-repo_url = "https://github.com/pete-mcg/project-name" # Repository link shown in the header.
-repo_name = "pete-mcg/project-name" # Short repository label shown to readers.
+site_name = "Project Name Docs" # why: Site title in the browser and header.
+site_description = "Documentation for the Project Name full-stack repository template." # why: Default description for search engines.
+site_author = "Project Name contributors" # why: Author name placed in the page metadata.
+site_url = "https://pete-mcg.github.io/project-name/" # why: Public URL for links, sitemap, and instant navigation.
+repo_url = "https://github.com/pete-mcg/project-name" # why: Repository link shown in the header.
+repo_name = "pete-mcg/project-name" # why: Short repository label shown to readers.
+edit_uri = "edit/main/docs/" # why: Zensical will otherwise default to redirects to `master` branch for GitHub.
 
 nav = [
   "index.md",
@@ -26,22 +27,22 @@ nav = [
 logo = "assets/logo.png"
 favicon = "assets/logo.png"
 features = [
-  "content.action.view", # Show view-source button.
-  "content.code.annotate", # Allow numbered notes inside code blocks.
-  "content.code.copy", # Add copy buttons to code blocks.
-  "content.code.select", # Add line selection controls to code blocks.
-  "content.footnote.tooltips", # Show footnotes as hover tooltips.
-  "content.tooltips", # Improve link and inline tooltips.
-  "navigation.footer", # Add previous/next page links in the footer.
-  "navigation.path", # Show breadcrumb path above page titles.
-  "navigation.tabs", # Show top-level nav as tabs.
-  "navigation.tabs.sticky", # Keep nav tabs visible while scrolling.
-  "navigation.top", # Show back-to-top button.
-  "search.highlight", # Highlight search terms after opening a result.
+  "content.action.view", # why: Show view-source button.
+  "content.code.annotate", # why: Allow numbered notes inside code blocks.
+  "content.code.copy", # why: Add copy buttons to code blocks.
+  "content.code.select", # why: Add line selection controls to code blocks.
+  "content.footnote.tooltips", # why: Show footnotes as hover tooltips.
+  "content.tooltips", # why: Improve link and inline tooltips.
+  "navigation.footer", # why: Add previous/next page links in the footer.
+  "navigation.path", # why: Show breadcrumb path above page titles.
+  "navigation.tabs", # why: Show top-level nav as tabs.
+  "navigation.tabs.sticky", # why: Keep nav tabs visible while scrolling.
+  "navigation.top", # why: Show back-to-top button.
+  "search.highlight", # why: Highlight search terms after opening a result.
 ]
 
 [project.theme.icon]
-repo = "fontawesome/brands/github" # Override repo icon with GitHub icon
+repo = "fontawesome/brands/github" # why: Override repo icon with GitHub icon
 
 [[project.theme.palette]]
 scheme = "default"
