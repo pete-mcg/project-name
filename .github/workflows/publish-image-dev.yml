@@ -36,13 +36,13 @@ jobs:
         shell: bash
         run: |
           short_sha="$(git rev-parse --short=7 HEAD)"
-          build_stamp="$(date -u +'%Y%m%d_%H%M%S')"
+          time_stamp="$(date -u +'%Y%m%d_%H%M%S')"
 
           {
             echo "tags<<EOF"
             echo "${IMAGE_BASE}-dev:latest"
             echo "${IMAGE_BASE}-dev:${short_sha}"
-            echo "${IMAGE_BASE}-dev:${build_stamp}"
+            echo "${IMAGE_BASE}-dev:${time_stamp}"
             echo "${IMAGE_BASE}-dev:${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"

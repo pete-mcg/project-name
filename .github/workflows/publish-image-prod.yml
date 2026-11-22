@@ -53,14 +53,14 @@ jobs:
         shell: bash
         run: |
           short_sha="$(git rev-parse --short=7 HEAD)"
-          build_stamp="$(date -u +'%Y%m%d_%H%M%S')"
+          time_stamp="$(date -u +'%Y%m%d_%H%M%S')"
 
           {
             echo "tags<<EOF"
             echo "${IMAGE_BASE}-prod:latest"
             echo "${IMAGE_BASE}-prod:${{ steps.release.outputs.tag_name }}"
             echo "${IMAGE_BASE}-prod:${short_sha}"
-            echo "${IMAGE_BASE}-prod:${build_stamp}"
+            echo "${IMAGE_BASE}-prod:${time_stamp}"
             echo "${IMAGE_BASE}-prod:${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"

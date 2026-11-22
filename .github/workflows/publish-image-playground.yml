@@ -41,14 +41,13 @@ jobs:
         shell: bash
         run: |
           short_sha="$(git rev-parse --short=7 HEAD)"
-          build_stamp="$(date -u +'%Y%m%d_%H%M%S')"
+          time_stamp="$(date -u +'%Y%m%d_%H%M%S')"
           sanitized_branch_name="$(echo "${GITHUB_REF_NAME}" | tr '/_' '--' | tr -cd '[:alnum:].-')"
 
           {
             echo "tags<<EOF"
-            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}"
-            echo "${IMAGE_BASE}-playground:${short_sha}"
-            echo "${IMAGE_BASE}-playground:${build_stamp}"
+            echo "${IMAGE_BASE}-playground:${sanitized_branch_name}-${short_sha}"
+            echo "${IMAGE_BASE}-playground:${time_stamp}"
             echo "${IMAGE_BASE}-playground:${GITHUB_RUN_NUMBER}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
