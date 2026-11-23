@@ -21,7 +21,7 @@ tasks:
     internal: true
     dir: "{{.BACKEND_DIR}}"
     cmds:
-      - uv sync --locked
+      - uv sync --locked --no-build
 
   install:frontend:
     internal: true

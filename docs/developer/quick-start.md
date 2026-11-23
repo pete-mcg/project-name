@@ -46,6 +46,8 @@ Install the [Node.js](https://nodejs.org/en/download) version in `frontend/.node
 
 Install the [pnpm](https://pnpm.io/installation) version in `frontend/package.json`.
 
+Install the [uv](https://docs.astral.sh/uv/getting-started/installation/) version pinned in `.github/workflows/ci.yml`.
+
 Run `task install` from the repository root.
 
 In the backend terminal, start Uvicorn:

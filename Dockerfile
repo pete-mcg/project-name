@@ -33,11 +33,11 @@ ENV UV_LINK_MODE=copy \
 
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --no-build --no-install-project
 
 COPY backend/ ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable
+    uv sync --locked --no-dev --no-build --no-editable
 
 # FINAL RUNTIME IMAGE
 FROM python-base AS runtime
