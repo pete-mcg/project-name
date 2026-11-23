@@ -4,7 +4,7 @@
 # why: Keep the pnpm image in FROM so dependabot can discover its version.
 FROM ghcr.io/pnpm/pnpm:12.21.0 AS pnpm
 
-FROM node:26.13.0-trixie-slim AS frontend-builder
+FROM node:26.13.1-trixie-slim AS frontend-builder
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 ENV PATH="/opt/pnpm:${PATH}"
 
