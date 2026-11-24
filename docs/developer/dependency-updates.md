@@ -26,9 +26,11 @@ Dependabot can update Docker image versions, but does not update the runtime ver
 5. **Node:** from `frontend/`, run `pnpm add --save-dev @types/node@26`. Replace `26` with the first number of your Node version. This updates the TypeScript definitions and lockfile.
 6. **Python:** from `backend/`, run `uv sync`. It selects the Python version from `.python-version` and updates the lockfile if needed.
 
+Run `task check:versions` from the repository root to check the Node.js, Python, pnpm and uv declarations.
+
 ## Check
 
-After any dependency or runtime upgrade, run this from the repository root:
+After any dependency or runtime upgrade, run the full checks from the repository root:
 
 ```sh
 task ci
