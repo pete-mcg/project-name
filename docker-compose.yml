@@ -1,3 +1,5 @@
+# why: Presently runs a single container, but can be extended to multiple.
+
 name: project-name
 
 services:
