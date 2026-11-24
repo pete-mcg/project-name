@@ -17,18 +17,38 @@ task deps:update
 
 ## Runtime upgrades
 
-Dependabot can update Docker image versions, but does not update the runtime version files. For each Node or Python upgrade:
+The ecosystem and package manager versions are defined across the following files. Ensure these remain consistent.
+E.g. A dependabot update to a Docker image version, does not update the files.
 
-1. In `Dockerfile`, update the number after `FROM node:` or `FROM python:`. Keep the suffix (such as `-trixie-slim`) unchanged. Skip this if Dependabot already updated it.
-2. Copy that number, without the suffix, into `frontend/.node-version` for Node or `backend/.python-version` for Python (for example, `26.13.0` or `3.15.1`).
-3. If raising the minimum supported version, update `engines.node` in `frontend/package.json` or `requires-python` in `backend/pyproject.toml`. For example, `>=26.0.0` means Node 26.0.0 or newer.
-4. **Node:** [install](https://nodejs.org/en/download/) the selected version locally, then run `node --version` to confirm it matches `frontend/.node-version`.
-5. **Node:** from `frontend/`, run `pnpm add --save-dev @types/node@26`. Replace `26` with the first number of your Node version. This updates the TypeScript definitions and lockfile.
-6. **Python:** from `backend/`, run `uv sync`. It selects the Python version from `.python-version` and updates the lockfile if needed.
+**Node.js version**
+- frontend/.node-version
+- Dockerfile
+- frontend/package.json
+
+**pnpm version**
+- frontend/package.json
+- Dockerfile
+
+**Python version**
+- backend/.python-version
+- Dockerfile
+- backend/pyproject.toml
+- backend/uv.lock
+- .sonarcloud.properties
+
+**uv version**
+- Dockerfile
+- .github/workflows/ci.yml
+
+The following command checks for consistency:
+
+```sh
+task check:versions
+```
 
 ## Check
 
-After any dependency or runtime upgrade, run this from the repository root:
+After any dependency or runtime upgrade, run the full checks from the repository root:
 
 ```sh
 task ci

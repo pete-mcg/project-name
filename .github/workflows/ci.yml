@@ -9,8 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  toolchain:
+    name: Toolchain version checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 🧰 Check toolchain versions
+        run: python3 scripts/check_versions.py
+
   backend:
     name: Backend quality checks
+    needs: toolchain
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,6 +51,7 @@ jobs:
 
   frontend:
     name: Frontend quality checks
+    needs: toolchain
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,6 +85,7 @@ jobs:
 
   docker:
     name: Container image build
+    needs: toolchain
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Check out repository
@@ -90,6 +102,7 @@ jobs:
 
   e2e:
     name: End-to-end checks
+    needs: toolchain
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -115,6 +128,7 @@ jobs:
 
   docs:
     name: Documentation checks
+    needs: toolchain
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Check out repository

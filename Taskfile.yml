@@ -109,9 +109,16 @@ tasks:
     cmds:
       - docker build --tag {{.IMAGE}} .
 
+  check:versions:
+    desc: Check that toolchain version declarations agree.
+    dir: "{{.BACKEND_DIR}}"
+    cmds:
+      - uv run --no-project python ../scripts/check_versions.py
+
   ci:
     desc: Run the same checks as GitHub Actions locally.
     cmds:
+      - task: check:versions
       - task: install
       - task: lint
       - task: test
