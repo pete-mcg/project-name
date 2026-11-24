@@ -12,7 +12,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.0.0",
+    "httpx2>=2.0.0", # why: Used by FastAPI's TestClient.
     "pytest>=9.1.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.16.3",
@@ -44,27 +44,27 @@ testpaths = ["tests"]
 [tool.pyrefly]
 project-includes = ["src", "tests"]
 preset = "strict"
-min-severity = "warn" # show warnings and errors
+min-severity = "warn" # why: Warnings or errors will result in a fail.
 
 [tool.deptry]
 known_first_party = ["project_name"]
 
 [tool.deptry.per_rule_ignores]
-# why: Uvicorn is launched as the ASGI server, so it is required even without imports.
+# why: Uvicorn is launched from a command, so it is required even though the Python code does not import it.
 DEP002 = ["uvicorn"]
 
 [tool.ruff]
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-preview = true  # Look to disable, when new preview defaults are stable.
+preview = true  # why: Look to disable, when PLR1702 is not in preview.
 extend-select = [
-    "D",        # We like docstrings
-    "N",        # We like naming conventions
-    "C901",     # We like enforcing complexity
-    "PLR1702",  # We like restricting nesting
+    "D",        # why: We like docstrings.
+    "N",        # why: We like naming conventions.
+    "C901",     # why: We like enforcing complexity.
+    "PLR1702",  # why: We like restricting nesting.
     ]
-ignore = ["D203", "D213"] # These rules are incompatible with other D rules
+ignore = ["D203", "D213"] # why: These rules are incompatible with other D rules.
 
 [tool.ruff.lint.mccabe]
 max-complexity = 5
