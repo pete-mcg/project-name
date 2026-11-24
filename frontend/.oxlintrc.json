@@ -1,10 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
   // why: Use the default category of rules, correctness, but elevate it to error.
   "categories": { "correctness": "error" },
   "env": { "browser": true, "es2023": true, "node": true },
   "rules": {
     "complexity": ["error", 5],
     "max-depth": ["error", 3]
-  }
+  },
+  // why: Add Vitest checks only to Vitest files. Overrides replace the plugin list.
+  "overrides": [
+    {
+      "files": ["src/**/*.{test,spec}.{ts,tsx}"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"]
+    }
+  ]
 }

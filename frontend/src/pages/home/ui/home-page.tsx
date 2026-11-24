@@ -22,16 +22,8 @@ export function HomePage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
       <h1 className="text-3xl font-semibold">Project Name</h1>
-      {state.status === "loading" && (
-        <p className={statusClassName} role="status">
-          Loading greeting…
-        </p>
-      )}
-      {state.status === "success" && (
-        <p className={statusClassName} role="status">
-          {state.message}
-        </p>
-      )}
+      {state.status === "loading" && <output className={statusClassName}>Loading greeting…</output>}
+      {state.status === "success" && <output className={statusClassName}>{state.message}</output>}
       {state.status === "error" && (
         <p className={statusClassName} role="alert">
           Unable to load greeting.
