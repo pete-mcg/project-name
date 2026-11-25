@@ -213,8 +213,8 @@ Rationale:
 - Applies when: a file is **staged**.
 - What it does: Git converts the line endings to LF (if not already).
 
-> Note: Does not convert the file saved _on your disk_ to LF. Only how Git manages that file in its index. In other words, Git will treat the file as an LF if someone clones the repo later. 
-> Verdict: Important & keep. Prevents files from being committed with CRLF that, either haven't been formatted (because the formatter hasn't been ran), or are out of scope for the formatters (see below). 
+> Note: Does not convert the file saved _on your disk_ to LF. Only how Git manages that file in its index. In other words, Git will treat the file as an LF if someone clones the repo later.
+> Verdict: Important & keep. Prevents files from being committed with CRLF that, either haven't been formatted (because the formatter hasn't been ran), or are out of scope for the formatters (see below).
 
 **Formatters**
 - Applies when: the **formatter is ran**.
@@ -223,7 +223,7 @@ Rationale:
     - Ruff defaults to the first type it detects in a file: LF in an LF file; CRLF in a CRLF file. Can set to LF using `line-ending = "lf"` if desired.
 
 > Note: `task ci` checks formatting, it doesn't run the formatter. Oxfmt will fail for a CRLF file because it expects LF; Ruff will presently not fail, as its default is to preserve the file's line-ending style.
-> Verdict: Important & keep. Need to decide if it is worth adding `line-ending = "lf"` to `pyproject.toml`.
+> Verdict: Important & keep. Have currently added `line-ending = "lf"` to `pyproject.toml`.
 
 **[.editorconfig](../../.editorconfig)**
 
