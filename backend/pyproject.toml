@@ -61,6 +61,13 @@ line-ending = "lf"
 
 [tool.ruff.lint]
 preview = true  # why: Look to disable, when PLR1702 is not in preview.
+select = [
+    "correctness", # why: Ruff default category.
+    "suspicious",  # why: Ruff default category.
+    "complexity",  # why: Ruff default category.
+    "performance", # why: Ruff default category.
+    "style",       # why: Ruff default category.
+]
 extend-select = [
     "D",        # why: We like docstrings.
     "N",        # why: We like naming conventions.

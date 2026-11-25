@@ -191,12 +191,30 @@ Our linter is configured to use the `preview` default ruleset, and extended with
 
 ### Frontend
 
-Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following sources/plugins: ESLint, unicorn, typescript, and oxc.
+Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following built-in plugins:
+- eslint
+- unicorn
+- typescript
+- oxc
 
-Our linter is configured to use this same default ruleset, except elevated to `error`, and extended with the following rules:
+By default, those in the "correctness" category are set to `warn`.
+
+We modify this to include a greater number of built-in plugins...
+- react
+- jsx-a11y
+- import
+
+And across more categories each set to `error`...
+- suspicious
+- perf
+- style
+
+And extended with the following rules...
 
 - `complexity`
 - `max-depth`
+
+Rationale: consistency with `Ruff` defaults.
 
 ---
 
