@@ -9,6 +9,14 @@
       "installMode": "copy",
       "commit": "5e95aaebb84541742686e56352b7569acf4306f1"
     },
+    "firecrawl-developer-index": {
+      "source": "firecrawl/cli",
+      "commit": "82dbb31fbedd62a856289fdc4036c2d2ebd8d33f",
+      "sourceType": "github",
+      "skillPath": "skills/firecrawl-developer-index/SKILL.md",
+      "computedHash": "0a60b40751c7167326ca4a340f56a31fa6596a4d8a3eb0daa238c1776f535d81",
+      "installMode": "copy"
+    },
     "playwright-cli": {
       "source": "microsoft/playwright-cli",
       "sourceType": "github",
