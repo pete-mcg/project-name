@@ -2,12 +2,13 @@ import { render, screen } from "@testing-library/react";
 import { App } from "@app/index";
 import { fetchGreeting } from "@shared/api";
 
-vi.mock("@shared/api", () => ({
-  fetchGreeting: vi.fn(),
+vi.mock(import("@shared/api"), () => ({
+  fetchGreeting: vi.fn<typeof fetchGreeting>(),
 }));
 
 describe("App", () => {
   it("greeting request is pending -> shows the loading state", () => {
+    expect.hasAssertions();
     vi.mocked(fetchGreeting).mockReturnValue(new Promise(() => undefined));
 
     render(<App />);
@@ -17,18 +18,20 @@ describe("App", () => {
   });
 
   it("greeting request succeeds -> renders the backend value", async () => {
+    expect.hasAssertions();
     vi.mocked(fetchGreeting).mockResolvedValue({ message: "Hello from the backend!" });
 
     render(<App />);
 
-    expect(await screen.findByText("Hello from the backend!")).toBeVisible();
+    await expect(screen.findByText("Hello from the backend!")).resolves.toBeVisible();
   });
 
   it("greeting request fails -> renders the failure state", async () => {
+    expect.hasAssertions();
     vi.mocked(fetchGreeting).mockRejectedValue(new Error("backend unavailable"));
 
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load greeting.");
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Unable to load greeting.");
   });
 });

@@ -1,24 +1,26 @@
+import { type Root } from "react-dom/client";
+
 const { createRootMock, renderMock } = vi.hoisted(() => {
-  const render = vi.fn();
+  const render = vi.fn<() => void>();
   return {
-    createRootMock: vi.fn(() => ({ render })),
+    createRootMock: vi.fn<() => Root>(() => ({ render, unmount: vi.fn<() => void>() })),
     renderMock: render,
   };
 });
 
-vi.mock("react-dom/client", () => ({
+vi.mock(import("react-dom/client"), () => ({
   createRoot: createRootMock,
 }));
 
-beforeEach(() => {
+function resetMainTest() {
   vi.resetModules();
-  createRootMock.mockClear();
-  renderMock.mockClear();
   document.body.replaceChildren();
-});
+}
 
 describe("main", () => {
   it("root element exists -> starts the React application", async () => {
+    expect.hasAssertions();
+    resetMainTest();
     const root = document.createElement("div");
     root.id = "root";
     document.body.append(root);
@@ -30,6 +32,9 @@ describe("main", () => {
   });
 
   it("root element is missing -> reports the invalid document", async () => {
+    expect.hasAssertions();
+    resetMainTest();
+
     await expect(import("../main")).rejects.toThrow("Root element is missing.");
     expect(createRootMock).not.toHaveBeenCalled();
   });

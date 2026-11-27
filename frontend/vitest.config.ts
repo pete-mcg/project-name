@@ -5,16 +5,16 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      globals: true,
-      environment: "jsdom",
-      setupFiles: "./src/test/setup.ts",
       clearMocks: true,
-      include: ["src/**/*.{test,spec}.{ts,tsx}"],
       coverage: {
-        include: ["src/**/*.{ts,tsx}"],
         exclude: ["src/test/**", "src/**/*.d.ts"],
-        thresholds: { lines: 85, branches: 85, functions: 85, statements: 85 },
+        include: ["src/**/*.{ts,tsx}"],
+        thresholds: { branches: 85, functions: 85, lines: 85, statements: 85 },
       },
+      environment: "jsdom",
+      globals: true,
+      include: ["src/**/*.{test,spec}.{ts,tsx}"],
+      setupFiles: "./src/test/setup.ts",
     },
   }),
 );

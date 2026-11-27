@@ -20,6 +20,99 @@ module.exports = [
       "check-file": checkFile,
     },
     rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+
+        // why: External APIs sometimes require quoted names that cannot follow TS identifier casing.
+        {
+          // oxlint-disable-next-line unicorn/no-null -- why: @typescript-eslint/naming-convention requires null to exempt a selector.
+          format: null,
+          modifiers: ["requiresQuotes"],
+          selector: ["property", "method", "enumMember", "classicAccessor", "autoAccessor"],
+        },
+
+        {
+          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
+          selector: "import",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
+          modifiers: ["const", "global"],
+          selector: "variable",
+          ...noUnderscoreAffixes,
+        },
+
+        // why: JSX component aliases are values, but React requires PascalCase names when rendering them.
+        {
+          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
+          modifiers: ["const"],
+          selector: "variable",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["strictCamelCase"],
+          selector: "variable",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["strictCamelCase", "StrictPascalCase"],
+          selector: "function",
+          ...noUnderscoreAffixes,
+        },
+
+        // why: Leading underscores mark callback parameters required by a signature but intentionally unused (e.g. `_request`).
+        {
+          format: ["strictCamelCase"],
+          leadingUnderscore: "allow",
+          selector: "parameter",
+          trailingUnderscore: "forbid",
+        },
+
+        {
+          format: ["UPPER_CASE"],
+          modifiers: ["static", "readonly"],
+          selector: "property",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["strictCamelCase"],
+          selector: "memberLike",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["StrictPascalCase"],
+          selector: "enumMember",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          custom: {
+            match: false,
+            regex: "(^I[A-Z]|Interface$)",
+          },
+          format: ["StrictPascalCase"],
+          selector: "interface",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["StrictPascalCase"],
+          selector: "typeLike",
+          ...noUnderscoreAffixes,
+        },
+
+        {
+          format: ["strictCamelCase"],
+          selector: "default",
+          ...noUnderscoreAffixes,
+        },
+      ],
       "check-file/filename-naming-convention": [
         "error",
         {
@@ -36,98 +129,6 @@ module.exports = [
         },
         {
           ignoreWords: ["__tests__", "@x"],
-        },
-      ],
-      "@typescript-eslint/naming-convention": [
-        "error",
-
-        // why: External APIs sometimes require quoted names that cannot follow TS identifier casing.
-        {
-          selector: ["property", "method", "enumMember", "classicAccessor", "autoAccessor"],
-          modifiers: ["requiresQuotes"],
-          format: null,
-        },
-
-        {
-          selector: "import",
-          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "variable",
-          modifiers: ["const", "global"],
-          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
-          ...noUnderscoreAffixes,
-        },
-
-        // why: JSX component aliases are values, but React requires PascalCase names when rendering them.
-        {
-          selector: "variable",
-          modifiers: ["const"],
-          format: ["strictCamelCase", "StrictPascalCase", "UPPER_CASE"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "variable",
-          format: ["strictCamelCase"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "function",
-          format: ["strictCamelCase", "StrictPascalCase"],
-          ...noUnderscoreAffixes,
-        },
-
-        // why: Leading underscores mark callback parameters required by a signature but intentionally unused (e.g. `_request`).
-        {
-          selector: "parameter",
-          format: ["strictCamelCase"],
-          leadingUnderscore: "allow",
-          trailingUnderscore: "forbid",
-        },
-
-        {
-          selector: "property",
-          modifiers: ["static", "readonly"],
-          format: ["UPPER_CASE"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "memberLike",
-          format: ["strictCamelCase"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "enumMember",
-          format: ["StrictPascalCase"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "interface",
-          format: ["StrictPascalCase"],
-          custom: {
-            regex: "(^I[A-Z]|Interface$)",
-            match: false,
-          },
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "typeLike",
-          format: ["StrictPascalCase"],
-          ...noUnderscoreAffixes,
-        },
-
-        {
-          selector: "default",
-          format: ["strictCamelCase"],
-          ...noUnderscoreAffixes,
         },
       ],
     },

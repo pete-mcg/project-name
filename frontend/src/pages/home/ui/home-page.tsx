@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { fetchGreeting } from "@shared/api";
 import { cn } from "@shared/lib/utils";
+import { fetchGreeting } from "@shared/api";
 
 type GreetingState =
   | { status: "loading" }
@@ -12,7 +12,7 @@ export function HomePage() {
 
   useEffect(() => {
     fetchGreeting().then(
-      ({ message }) => setState({ status: "success", message }),
+      ({ message }) => setState({ message, status: "success" }),
       () => setState({ status: "error" }),
     );
   }, []);

@@ -1,28 +1,39 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "oxc",
-    "react",
-    "jsx-a11y",
-    "import",
-  ],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
     "perf": "error",
-    "style": "error",
-   },
+    "style": "error"
+  },
   "env": {
     "browser": true,
     "es2023": true,
     "node": true
   },
   "rules": {
+    // why: Project comments must start with the lowercase `why:` prefix (docs/developer/contributing.md).
+    "capitalized-comments": "off",
     "complexity": ["error", 5],
-    "max-depth": ["error", 3]
+    // why: Aligns with react/function-component-definition (which requires function declarations).
+    "func-style": ["error", "declaration"],
+    // why: Aligns with eslint/no-duplicate-imports (top-level type imports duplicate value imports from the same module).
+    "import/consistent-type-specifier-style": ["error", "prefer-inline"],
+    // why: Conflicts with FSD public API barrels, TypeScript type exports, shadcn/ui named exports, and import/group-exports.
+    "import/no-named-export": "off",
+    // why: Side-effect imports are required for global CSS and Vitest jest-dom matchers.
+    "import/no-unassigned-import": [
+      "error",
+      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }
+    ],
+    // why: Conflicts with FSD single-export slice barrels and shadcn/ui named exports such as `cn`.
+    "import/prefer-default-export": "off",
+    "max-depth": ["error", 3],
+    // why: Project style guides (Airbnb, Google, ts.dev) mandate one declaration per variable rather than comma-joined declarations.
+    "one-var": ["error", "never"],
+    // why: React 19 uses the automatic JSX runtime (tsconfig `jsx: "react-jsx"`).
+    "react/react-in-jsx-scope": "off"
   },
   "overrides": [
     {
@@ -53,7 +64,15 @@
         "testing-library/prefer-presence-queries": "error",
         "testing-library/prefer-query-by-disappearance": "error",
         "testing-library/prefer-screen-queries": "error",
-        "testing-library/render-result-naming-convention": "error"
+        "testing-library/render-result-naming-convention": "error",
+        // why: Directly conflicts with vitest/prefer-called-once.
+        "vitest/prefer-called-times": "off",
+        // why: Directly conflicts with vitest/valid-title (which requires string titles) and docs/developer/contributing.md.
+        "vitest/prefer-describe-function-title": "off",
+        // why: Directly conflicts with vitest/no-importing-vitest-globals and the project's Vitest globals config.
+        "vitest/prefer-importing-vitest-globals": "off",
+        // why: Component and integration test describe titles use PascalCase/capitalised subjects (docs/developer/contributing.md).
+        "vitest/prefer-lowercase-title": "off"
       }
     },
     {
@@ -61,6 +80,8 @@
       "jsPlugins": ["eslint-plugin-playwright"],
       // why: Use the Playwright flat/recommended preset for E2E tests.
       "rules": {
+        // why: Playwright E2E setup and teardown execute in Node.js (tsconfig.node.json).
+        "import/no-nodejs-modules": "off",
         "no-empty-pattern": "off",
         "playwright/consistent-spacing-between-blocks": "warn",
         "playwright/expect-expect": "warn",
