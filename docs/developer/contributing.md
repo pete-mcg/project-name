@@ -185,29 +185,29 @@ shouldDisplayMessage
 
 Ruff already will check most of these for you, with the current configuration (mostly through rule `N`). Be aware of those not covered:
 
-| Item                                        | Naming Style                                                    | Example                                  | Ruff coverage  |
-| ------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------- | -------------- |
-| Variables                                   | `snake_case`                                                    | `user_name`                              | `N806`         |
-| Functions                                   | `snake_case`                                                    | `calculate_total`                        | `N802`         |
-| Methods                                     | `snake_case`                                                    | `get_value`                              | `N802`         |
-| Classes                                     | `PascalCase`                                                    | `HTTPServerError`                        | `N801`         |
-| Modules                                     | short `lowercase`; `snake_case` allowed for readability         | `user_service`                           | `N999`         |
-| Constants                                   | `SCREAMING_SNAKE_CASE`, usually module-level                    | `MAX_OVERFLOW`                           |                |
-| Instance variables                          | `snake_case`                                                    | `item_count`                             |                |
-| Packages                                    | short `lowercase`; underscores discouraged                      | `mypackage`                              |                |
-| Exceptions                                  | `PascalCase` with `Error` as suffix                             | `ValidationError`                        | `N801`, `N818` |
-| Global variables                            | `snake_case`; usually module-internal                           | `module_cache`                           | `N816`         |
-| Non-public names                            | single leading underscore plus the normal style for that object | `_helper`, `_InternalClass`, `_MAX_SIZE` |                |
-| Keyword conflicts                           | trailing underscore                                             | `class_`                                 |                |
-| Magic / dunder names                        | double leading and trailing underscores; only documented names  | `__init__`                               | `N807`         |
-| Instance method first argument              | `self`                                                          | `def method(self): ...`                  | `N805`         |
-| Class method first argument                 | `cls`                                                           | `def build(cls): ...`                    | `N804`         |
-| Type variables                              | short `PascalCase`                                              | `T`, `AnyStr`, `Num`                     |                |
-| Covariant type variables                    | short `PascalCase` plus `_co`                                   | `VT_co`                                  | `PLC0105`      |
-| Contravariant type variables                | short `PascalCase` plus `_contra`                               | `KT_contra`                              | `PLC0105`      |
-| Name-mangled attributes                     | double leading underscore, no trailing underscore               | `__value`                                |                |
-| C/C++ extension modules with Python wrapper | leading underscore                                              | `_socket`                                |                |
-| Names to avoid                              | avoid single-character variable names `l`, `O`, `I`             | use `L` instead of `l`                   | `E741`         |
+| Item                                        | Naming Style                                                    | Example                                  | Ruff coverage          |
+| ------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------- | ---------------------- |
+| Variables                                   | `snake_case`                                                    | `user_name`                              | `N806`                 |
+| Functions                                   | `snake_case`                                                    | `calculate_total`                        | `N802`                 |
+| Methods                                     | `snake_case`                                                    | `get_value`                              | `N802`                 |
+| Classes                                     | `PascalCase`                                                    | `HTTPServerError`                        | `N801`                 |
+| Modules                                     | short `lowercase`; `snake_case` allowed for readability         | `user_service`                           | `N999`                 |
+| Constants                                   | `SCREAMING_SNAKE_CASE`, usually module-level                    | `MAX_OVERFLOW`                           |                        |
+| Instance variables                          | `snake_case`                                                    | `item_count`                             |                        |
+| Packages                                    | short `lowercase`; underscores discouraged                      | `mypackage`                              |                        |
+| Exceptions                                  | `PascalCase` with `Error` as suffix                             | `ValidationError`                        | `N801`, `N818`         |
+| Global variables                            | `snake_case`; usually module-internal                           | `module_cache`                           | `N816`                 |
+| Non-public names                            | single leading underscore plus the normal style for that object | `_helper`, `_InternalClass`, `_MAX_SIZE` |                        |
+| Keyword conflicts                           | trailing underscore                                             | `class_`                                 |                        |
+| Magic / dunder names                        | double leading and trailing underscores; only documented names  | `__init__`                               | `N807`, `PLW3201`      |
+| Instance method first argument              | `self`                                                          | `def method(self): ...`                  | `N805`                 |
+| Class method first argument                 | `cls`                                                           | `def build(cls): ...`                    | `N804`                 |
+| Type variables                              | short `PascalCase`                                              | `T`, `AnyStr`, `Num`                     |                        |
+| Covariant type variables                    | short `PascalCase` plus `_co`                                   | `VT_co`                                  | `PLC0105`              |
+| Contravariant type variables                | short `PascalCase` plus `_contra`                               | `KT_contra`                              | `PLC0105`              |
+| Name-mangled attributes                     | double leading underscore, no trailing underscore               | `__value`                                |                        |
+| C/C++ extension modules with Python wrapper | leading underscore                                              | `_socket`                                |                        |
+| Names to avoid                              | avoid single-character names `l`, `O`, `I`                      | use `L` instead of `l`                   | `E741`, `E742`, `E743` |
 
 **Rule of Thumb:**
 

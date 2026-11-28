@@ -60,7 +60,7 @@ src = ["src", "tests"]
 line-ending = "lf"
 
 [tool.ruff.lint]
-preview = true  # why: Look to disable, when PLR1702 is not in preview.
+preview = true  # why: Look to disable, when PLR1702 and PLW3201 are not in preview.
 select = [
     "correctness", # why: Ruff default category.
     "suspicious",  # why: Ruff default category.
@@ -73,7 +73,9 @@ extend-select = [
     "N",        # why: We like naming conventions.
     "C901",     # why: We like enforcing complexity.
     "PLR1702",  # why: We like restricting nesting.
-    ]
+    "E74",      # why: Enforce more naming conventions - catch ambiguous single-character names.
+    "PLW3201",  # why: Enforce more naming conventions - catch invalid or misspelled dunder methods.
+]
 ignore = ["D203", "D213"] # why: These rules are incompatible with other D rules.
 
 [tool.ruff.lint.mccabe]
