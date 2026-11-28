@@ -55,7 +55,7 @@ title: Contributing
 
 *In beta
 
-TypeScript 7.0 does not expose a compiler API, so the frontend uses the [recommended side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0): TypeScript 7 provides `tsc`, while the TypeScript 6 compatibility package supports API-based tools such as typescript-eslint.
+TypeScript 7.0 does not expose a compiler API, so the frontend uses the [recommended side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0): TypeScript 7 provides `tsc`, while the TypeScript 6 compatibility package supports API-based tools such as typescript-eslint. This can be simplified back to a single `typescript` dependency once `typescript-eslint` is no longer needed (for example, if Oxlint adds `naming-convention` support) or once TypeScript 7.1+ is stable and API-based tools no longer require TypeScript 6.
 
 ---
 
