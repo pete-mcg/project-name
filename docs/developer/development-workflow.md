@@ -192,6 +192,7 @@ Our linter is configured to use the `preview` default ruleset, and extended with
 ### Frontend
 
 Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following built-in plugins:
+
 - eslint
 - unicorn
 - typescript
@@ -200,11 +201,13 @@ Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctnes
 By default, those in the "correctness" category are set to `warn`.
 
 We modify this to include a greater number of built-in plugins...
+
 - react
 - jsx-a11y
 - import
 
 And across more categories each set to `error`...
+
 - suspicious
 - perf
 - style
@@ -223,6 +226,7 @@ Rationale: consistency with `Ruff` defaults.
 You will see three different files for controlling line-endings within the repository.
 
 Rationale:
+
 1. We do not want commits which are just lines changes. This is just noise.
 2. We do not want unstaged changes to appear, which then disappear when they are staged.
 
@@ -235,10 +239,11 @@ Rationale:
 > Verdict: Important & keep. Prevents files from being committed with CRLF that, either haven't been formatted (because the formatter hasn't been ran), or are out of scope for the formatters (see below).
 
 **Formatters**
+
 - Applies when: the **formatter is ran**.
 - What it does: among other things configured, it converts the line endings. By default:
-    - Oxfmt defaults to "LF"
-    - Ruff defaults to the first type it detects in a file: LF in an LF file; CRLF in a CRLF file. Can set to LF using `line-ending = "lf"` if desired.
+  - Oxfmt defaults to "LF"
+  - Ruff defaults to the first type it detects in a file: LF in an LF file; CRLF in a CRLF file. Can set to LF using `line-ending = "lf"` if desired.
 
 > Note: `task ci` checks formatting, it doesn't run the formatter. Oxfmt will fail for a CRLF file because it expects LF; Ruff will presently not fail, as its default is to preserve the file's line-ending style.
 > Verdict: Important & keep. Have currently added `line-ending = "lf"` to `pyproject.toml`.

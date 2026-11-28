@@ -21,15 +21,18 @@ The ecosystem and package manager versions are defined across the following file
 E.g. A dependabot update to a Docker image version, does not update the files.
 
 **Node.js version**
+
 - frontend/.node-version
 - Dockerfile
 - frontend/package.json
 
 **pnpm version**
+
 - frontend/package.json
 - Dockerfile
 
 **Python version**
+
 - backend/.python-version
 - Dockerfile
 - backend/pyproject.toml
@@ -37,6 +40,7 @@ E.g. A dependabot update to a Docker image version, does not update the files.
 - .sonarcloud.properties
 
 **uv version**
+
 - Dockerfile
 - .github/workflows/ci.yml
 
