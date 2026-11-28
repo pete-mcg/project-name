@@ -277,5 +277,4 @@ Rationale:
 | `backend/uv.lock`          | Generated uv lockfile, skipped by Ruff           |
 | `frontend/.node-version`   | Skipped by frontend Oxfmt                        |
 | `frontend/pnpm-lock.yaml`  | Generated pnpm lockfile, skipped by Oxfmt        |
-| `frontend/src/**/.gitkeep` | Directory placeholders, skipped by Oxfmt         |
 | `docs/assets/logo.png`     | Image asset                                      |

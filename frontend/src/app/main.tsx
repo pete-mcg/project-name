@@ -1,5 +1,5 @@
-import "@app/styles/globals.css";
-import { App } from "@app/index";
+import "./styles/globals.css";
+import { App } from "./app";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

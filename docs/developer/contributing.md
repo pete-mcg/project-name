@@ -102,8 +102,8 @@ Rules:
 
 Rules:
 
-- Component tests mock the API client at the boundary (typed Zod-validated client in `shared/api/`). Do not hit a real backend from Vitest.
-- Page-level integration tests may compose multiple features but still mock the API client.
+- Component tests mock API requests at the boundary (the slice's `api/` module or `shared/api/`). Do not hit a real backend from Vitest.
+- Page-level integration tests may compose multiple features but still mock API requests.
 - E2E specs hit the live frontend and backend without request mocks.
 
 ### Test Naming Conventions
@@ -339,7 +339,7 @@ def test_error_response__validation_failure__matches_problem_json_contract():
 ```
 
 ```ts
-// frontend/src/entities/document/__tests__/documentStore.test.ts
+// frontend/src/entities/document/__tests__/document-store.test.ts
 describe("documentStore", () => {
   it("document is opened -> sets selected document", () => {
     // ...
@@ -348,7 +348,7 @@ describe("documentStore", () => {
 ```
 
 ```tsx
-// frontend/src/features/upload/__tests__/UploadButton.component.test.tsx
+// frontend/src/features/upload/__tests__/upload-button.component.test.tsx
 describe("UploadButton", () => {
   describe("user selects a file", () => {
     it("shows the selected filename", () => {
@@ -359,7 +359,7 @@ describe("UploadButton", () => {
 ```
 
 ```tsx
-// frontend/src/pages/documents/__tests__/documentUpload.integration.test.tsx
+// frontend/src/pages/documents/__tests__/document-upload.integration.test.tsx
 describe("Document upload flow", () => {
   it("upload completes -> shows generated summary", () => {
     // ...

@@ -1,4 +1,4 @@
-import { fetchGreeting } from "../greeting";
+import { fetchGreeting } from "../fetch-greeting";
 import { z } from "zod";
 
 function stubFetch(response: Response) {

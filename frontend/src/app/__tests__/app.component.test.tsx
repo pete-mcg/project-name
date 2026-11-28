@@ -1,37 +1,21 @@
 import { render, screen } from "@testing-library/react";
-import { App } from "@app/index";
-import { fetchGreeting } from "@shared/api";
+import { App } from "../app";
 
-vi.mock(import("@shared/api"), () => ({
-  fetchGreeting: vi.fn<typeof fetchGreeting>(),
+function MockHomePage() {
+  return <div>Home page</div>;
+}
+
+vi.mock(import("@pages/home"), () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- why: Mocked module exports the PascalCase React component `HomePage`.
+  HomePage: MockHomePage,
 }));
 
 describe("App", () => {
-  it("greeting request is pending -> shows the loading state", () => {
+  it("application mounts -> renders the home page", () => {
     expect.hasAssertions();
-    vi.mocked(fetchGreeting).mockReturnValue(new Promise(() => undefined));
 
     render(<App />);
 
-    expect(screen.getByRole("heading", { name: "Project Name" })).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Loading greeting…");
-  });
-
-  it("greeting request succeeds -> renders the backend value", async () => {
-    expect.hasAssertions();
-    vi.mocked(fetchGreeting).mockResolvedValue({ message: "Hello from the backend!" });
-
-    render(<App />);
-
-    await expect(screen.findByText("Hello from the backend!")).resolves.toBeVisible();
-  });
-
-  it("greeting request fails -> renders the failure state", async () => {
-    expect.hasAssertions();
-    vi.mocked(fetchGreeting).mockRejectedValue(new Error("backend unavailable"));
-
-    render(<App />);
-
-    await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Unable to load greeting.");
+    expect(screen.getByText("Home page")).toBeVisible();
   });
 });

@@ -20,15 +20,15 @@ Use only the layers and folders that help the project. Do not create an entity f
 
 Layers have standard names and responsibilities. From highest to lowest:
 
-| Layer      | Responsibility                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app`      | Application setup: entrypoint, providers, routing, global styles and store configuration.                                                   |
-| `pages`    | Complete screens, including their local UI, loading/error states and logic.                                                                 |
-| `features` | Important user interactions, usually reused across pages, such as adding an item to a basket.                                               |
-| `entities` | Reusable business concepts, such as a product: their models, validation, business logic and visual representations. This layer is optional. |
-| `shared`   | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic.                           |
+| Layer      | Responsibility                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `app`      | Application setup: entrypoint, providers, routing, global styles and store configuration.                               |
+| `pages`    | Complete screens, including their local UI, loading/error states and logic.                                             |
+| `features` | Important user interactions reused across pages, such as adding an item to a basket. Optional.                          |
+| `entities` | Reusable business concepts, such as a product: their models, validation and business logic. Add UI sparingly; optional. |
+| `shared`   | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic.       |
 
-Do not introduce custom layers.
+Do not introduce custom layers. The standard `widgets` layer is omitted because FSD v2.1 discourages it.
 
 ## Slices and segments
 
@@ -54,7 +54,7 @@ Related slices may be grouped in a folder when this improves navigation. A slice
 
 - Imports between layers flow from higher to lower. A slice may import from itself and from layers strictly below it. It must not import from higher layers or other slices on the same layer by default.
 - Within `app` or `shared`, segments may import one another freely.
-- Give each slice, and each segment in `app` and `shared`, a public API, normally `index.ts`. Consumers import through that API, without reaching into internal files.
+- Give each slice, and each segment in `shared`, a public API, normally `index.ts`. Consumers import through that API, without reaching into internal files.
 - Export only what consumers need, using explicit exports rather than `export *`.
 - Inside a slice, use relative imports to the actual files. Avoid importing through the slice's own index, which can create circular dependencies. Across slices, use the project's layer aliases, such as `@pages/` and `@shared/`.
 - Avoid redundant segment-level index files inside slices. If a broad `shared/ui` or `shared/lib` index causes bundle issues, expose separate public APIs per component or library.
@@ -65,11 +65,11 @@ Resolve dependencies between sibling slices by composing them in a higher layer,
 
 Put cross-feature contracts in `entities` for business concepts or `shared` for generic contracts, rather than importing directly between features.
 
-For unavoidable relationships between entities, use an explicit cross-import API: `entities/song/@x/artist.ts` exports what `entities/artist` needs. Keep this exception narrow and avoid circular dependencies.
+Prefer merging closely coupled entities. Only when that is not possible, use an explicit cross-import API: `entities/song/@x/artist.ts` exports what `entities/artist` needs. Keep this exception narrow and avoid circular dependencies.
 
 ## Placement decisions
 
-- Keep request functions, backend response types and mappers together in `api`. Simple CRUD access can live in `shared/api`; it does not require an entity. Keep business rules in the owning slice.
+- Keep request functions, backend response types and mappers together in `api`. Keep single-page requests in that page's `api`; move plain CRUD access to `shared/api` once multiple slices need it. Keep business rules in the owning slice.
 - Keep types, helpers and assets close to their use. Avoid collecting unrelated code in `shared/types`, `utils` or `helpers`, or all static files in an `assets` segment. Give shared libraries a focused purpose and document their scope.
 - Keep slice-specific images in that slice's `ui`, and business-related assets beside their logic. Reusable images belong in `shared/ui`; global styles and fonts belong in `app`. Files served unchanged can use the framework's `public` folder.
-- Put simple page layouts in `shared/ui` or `app/layouts`. Compose layouts that depend on features in `app`, or inject content through props.
+- Keep page-specific layouts in `pages`, reusable context-free layouts in `shared/ui`, and app-wide layouts in `app`. Compose layouts that depend on features in `app`, or inject content through props.

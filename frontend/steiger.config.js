@@ -4,14 +4,19 @@ import fsd from "@feature-sliced/steiger-plugin";
 export default defineConfig([
   ...fsd.configs.recommended,
   {
-    ignores: ["**/__mocks__/**", "**/*.test.*", "**/*.spec.*", "src/test/**"],
+    ignores: ["**/__mocks__/**", "**/*.test.*", "**/*.spec.*"],
   },
   {
     rules: {
-      // why: Slices in this project are intentionally scaffolded as reusable units
-      // even when only one page currently composes them. Disabling avoids
-      // inlining every feature/entity into its sole caller.
-      "fsd/insignificant-slice": "off",
+      // why: Enforces explicit public APIs in index files rather than `export *` (docs/developer/frontend-layout.md).
+      "fsd/no-wildcard-exports": "error",
+    },
+  },
+  {
+    ignores: ["src/shared/**"],
+    rules: {
+      // why: Enforces relative intra-slice and aliased cross-slice imports; excludes `shared/` so cross-segment `@shared/*` imports (including shadcn) stay valid.
+      "fsd/import-locality": "error",
     },
   },
 ]);

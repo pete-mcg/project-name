@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { cn } from "@shared/lib/cn";
-import { fetchGreeting } from "@shared/api";
+import { fetchGreeting } from "../api/fetch-greeting";
 
 type GreetingState =
   | { status: "loading" }
