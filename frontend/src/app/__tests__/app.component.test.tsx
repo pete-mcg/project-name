@@ -5,7 +5,7 @@ function MockHomePage() {
   return <div>Home page</div>;
 }
 
-vi.mock(import("@pages/home"), () => ({
+vi.mock(import("@/pages/home"), () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention -- why: Mocked module exports the PascalCase React component `HomePage`.
   HomePage: MockHomePage,
 }));

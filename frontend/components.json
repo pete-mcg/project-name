@@ -10,11 +10,11 @@
     "cssVariables": true
   },
   "aliases": {
-    "components": "@shared/ui",
-    "utils": "@shared/lib/cn",
-    "ui": "@shared/ui",
-    "lib": "@shared/lib",
-    "hooks": "@shared/lib"
+    "components": "@/shared/ui",
+    "utils": "@/shared/lib/cn",
+    "ui": "@/shared/ui",
+    "lib": "@/shared/lib",
+    "hooks": "@/shared/lib"
   },
   "iconLibrary": "lucide"
 }

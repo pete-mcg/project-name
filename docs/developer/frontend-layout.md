@@ -56,10 +56,10 @@ Related slices may be grouped in a folder when this improves navigation. A slice
 - Within `app` or `shared`, segments may import one another freely.
 - Give each slice, and each segment in `shared`, a public API, normally `index.ts`. Consumers import through that API, without reaching into internal files.
 - Export only what consumers need, using explicit exports rather than `export *`.
-- Inside a slice, use relative imports to the actual files. Avoid importing through the slice's own index, which can create circular dependencies. Across slices, use the project's layer aliases, such as `@pages/` and `@shared/`.
+- Inside a slice, use relative imports to the actual files. Avoid importing through the slice's own index, which can create circular dependencies. Across slices, use the `@/` path alias, such as `@/pages/` and `@/shared/`.
 - Avoid redundant segment-level index files inside slices. If a broad `shared/ui` or `shared/lib` index causes bundle issues, expose separate public APIs per component or library.
 
-For example, `app` can import `HomePage` from `@pages/home`; it should not import from `@pages/home/ui/home-page`.
+For example, `app` can import `HomePage` from `@/pages/home`; it should not import from `@/pages/home/ui/home-page`.
 
 Resolve dependencies between sibling slices by composing them in a higher layer, passing props or render props, merging closely related slices, or extracting genuinely reusable code to a suitable lower layer.
 

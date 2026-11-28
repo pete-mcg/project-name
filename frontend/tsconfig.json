@@ -7,9 +7,7 @@
     // not follow the project reference to tsconfig.app.json.
     // Therefore, we need to define the path aliases here as well.
     "paths": {
-      "@app/*": ["./src/app/*"],
-      "@pages/*": ["./src/pages/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@/*": ["./src/*"]
     }
   }
 }
