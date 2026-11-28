@@ -23,7 +23,7 @@ Other prefixes ignored
 ## Pull Requests
 
 - Adhere to the [Pull Request template](https://github.com/pete-mcg/fast-api-react-template/blob/main/.github/pull_request_template.md).
-- **Write small pull requests:** Aim to create small, focused pull requests that fulfill a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
+- **Write small pull requests:** Aim to create small, focused pull requests that fulfil a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
   - Aim for changes that can be reviewed in roughly 15-60 minutes.
   - Max LoC: 400. Over this, is by exception. Useful references:
     - https://graphite.com/guides/code-review-best-practices
@@ -42,7 +42,7 @@ Other prefixes ignored
 - [ ] Does it pass all automated checks?
 - [ ] Does it pass all non-automatable conventions (e.g. SLA functions, naming conventions)
 - [ ] Is the approach reasonable? (e.g. not over-engineered)
-- [ ] Is the PR focussed and fulfiling a single purpose?
+- [ ] Is the PR focussed and fulfilling a single purpose?
 
 ### Commit Messages
 
@@ -139,7 +139,7 @@ Three packages:
 
 ## Dependabot
 
-If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml`. If the packages have been since updated since the PR was opened and you do `@depandabot rebase`, dependabot will respond "Looks like these dependencies are up-to-date now, so this is no longer needed." and close the PR automatically.
+If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml`. If the packages have been since updated since the PR was opened and you do `@dependabot rebase`, dependabot will respond "Looks like these dependencies are up-to-date now, so this is no longer needed." and close the PR automatically.
 
 ---
 
