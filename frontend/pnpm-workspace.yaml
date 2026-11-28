@@ -1,7 +1,14 @@
 # yaml-language-server: $schema=https://www.schemastore.org/pnpm-workspace.json
 
-# why: GitHub's dependency graph requires a single-document lockfile.
+# why: By default, pnpm 12 writes a two-document `pnpm-lock.yaml` (a first document for its
+# `packageManager` verison pin; a second for its project's dependencies). Single-document
+# parsers such as GitHub's dependency graph only read the first document and therefore sees 0
+# dependencies. Setting `pmOnFail: ignore` keeps the lockfile a single-document, so GitHub reads
+# dependencies correctly. The trade-off is that pnpm's automatic version switching is disabled
+# (so if a developer has a different pnpm version installed, pnpm won't automatically switch).
+# Revisit once GitHub's dependency graph supports multi-document pnpm lockfiles - if nothing
+# else is configured here, this file can be removed (along with its COPY line in Dockerfile).
+# See:
+# https://github.com/pnpm/pnpm/issues/13805
+# https://github.com/dependabot/dependabot-core/issues/15904
 pmOnFail: ignore
-
-allowBuilds:
-  fsevents: true
