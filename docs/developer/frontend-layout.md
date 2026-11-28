@@ -20,14 +20,13 @@ Use only the layers and folders that help the project. Do not create an entity f
 
 Layers have standard names and responsibilities. From highest to lowest:
 
-| Layer      | Responsibility                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app`      | Application setup: entrypoint, providers, routing, global styles and store configuration.                                                                     |
-| `pages`    | Complete screens, including their local UI, loading/error states and logic.                                                                                   |
-| `widgets`  | Large, self-contained UI blocks reused across pages, or independent blocks within a complex page. Keep a block that forms most of a single page in that page. |
-| `features` | Important user interactions, usually reused across pages, such as adding an item to a basket.                                                                 |
-| `entities` | Reusable business concepts, such as a product: their models, validation, business logic and visual representations. This layer is optional.                   |
-| `shared`   | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic.                                             |
+| Layer      | Responsibility                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`      | Application setup: entrypoint, providers, routing, global styles and store configuration.                                                   |
+| `pages`    | Complete screens, including their local UI, loading/error states and logic.                                                                 |
+| `features` | Important user interactions, usually reused across pages, such as adding an item to a basket.                                               |
+| `entities` | Reusable business concepts, such as a product: their models, validation, business logic and visual representations. This layer is optional. |
+| `shared`   | Foundation code: UI kit, API access, configuration and focused libraries. Contains no application business logic.                           |
 
 Do not introduce custom layers.
 
@@ -73,4 +72,4 @@ For unavoidable relationships between entities, use an explicit cross-import API
 - Keep request functions, backend response types and mappers together in `api`. Simple CRUD access can live in `shared/api`; it does not require an entity. Keep business rules in the owning slice.
 - Keep types, helpers and assets close to their use. Avoid collecting unrelated code in `shared/types`, `utils` or `helpers`, or all static files in an `assets` segment. Give shared libraries a focused purpose and document their scope.
 - Keep slice-specific images in that slice's `ui`, and business-related assets beside their logic. Reusable images belong in `shared/ui`; global styles and fonts belong in `app`. Files served unchanged can use the framework's `public` folder.
-- Put simple page layouts in `shared/ui` or `app/layouts`. Compose layouts that depend on features or widgets in `app`, or inject content through props.
+- Put simple page layouts in `shared/ui` or `app/layouts`. Compose layouts that depend on features in `app`, or inject content through props.
