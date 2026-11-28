@@ -30,6 +30,7 @@ E.g. A dependabot update to a Docker image version, does not update the files.
 **pnpm version**
 
 - frontend/package.json
+- frontend/pnpm-lock.yaml
 - Dockerfile
 
 **Python version**
