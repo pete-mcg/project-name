@@ -29,16 +29,16 @@ tasks:
     cmds:
       - pnpm install --frozen-lockfile
 
-  lint:
+  static-analysis:
     internal: true
-    desc: Run backend and frontend lint, format, architecture, dependency, and type checks.
+    desc: Run backend and frontend static analysis checks.
     cmds:
-      - task: lint:backend
-      - task: lint:frontend
+      - task: static-analysis:backend
+      - task: static-analysis:frontend
 
-  lint:backend:
+  static-analysis:backend:
     internal: true
-    desc: Run backend quality checks.
+    desc: Run backend static analysis checks.
     dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv run ruff check .
@@ -47,9 +47,9 @@ tasks:
       - uv run lint-imports
       - uv run pyrefly check
 
-  lint:frontend:
+  static-analysis:frontend:
     internal: true
-    desc: Run frontend quality checks.
+    desc: Run frontend static analysis checks.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
       - pnpm run lint
@@ -81,7 +81,7 @@ tasks:
 
   test:e2e:
     internal: true
-    desc: Run frontend end-to-end tests.
+    desc: Run end-to-end tests.
     dir: "{{.FRONTEND_DIR}}"
     env:
       COMPOSE_ENV_FILE: .env.e2e
@@ -110,6 +110,7 @@ tasks:
       - docker build --tag {{.IMAGE}} .
 
   check:versions:
+    internal: true
     desc: Check that toolchain version declarations agree.
     dir: "{{.BACKEND_DIR}}"
     cmds:
@@ -120,37 +121,39 @@ tasks:
     cmds:
       - task: check:versions
       - task: install
-      - task: lint
+      - task: static-analysis
       - task: test
       - task: build
       - task: docs:build
       - task: test:e2e
 
-  skills:update:
-    desc: Update skills to their latest versions. Then, ensure each skill can only be invoked manually -- monitor for future OpenAI updates.
+  update:deps:
+    desc: Upgrade backend and frontend dependencies and update project skills.
     cmds:
-      - pnpm dlx skills@latest update --project --yes
-      - 'for skill in .agents/skills/*; do [ -f "$skill/SKILL.md" ] || continue; mkdir -p "$skill/agents"; printf "policy:\n  allow_implicit_invocation: false" > "$skill/agents/openai.yaml"; done'
+      - task: update:backend:deps
+      - task: update:frontend:deps
+      - task: update:skills
 
-  deps:update:
-    desc: Upgrade backend and frontend dependencies, including major versions.
-    cmds:
-      - task: deps:update:backend
-      - task: deps:update:frontend
-
-  deps:update:backend:
+  update:backend:deps:
     internal: true
     desc: Refresh the backend lockfile within existing manifest constraints.
     dir: "{{.BACKEND_DIR}}"
     cmds:
       - uv sync --upgrade
 
-  deps:update:frontend:
+  update:frontend:deps:
     internal: true
     desc: Upgrade frontend dependencies, including major versions.
     dir: "{{.FRONTEND_DIR}}"
     cmds:
       - pnpm update --latest
+
+  update:skills:
+    internal: true
+    desc: Update skills to their latest versions; then, ensure each skill can only be invoked manually by Codex agents.
+    cmds:
+      - pnpm dlx skills@latest update --project --yes
+      - 'for skill in .agents/skills/*; do [ -f "$skill/SKILL.md" ] || continue; mkdir -p "$skill/agents"; printf "policy:\n  allow_implicit_invocation: false" > "$skill/agents/openai.yaml"; done'
 
   app:start:
     desc: Start the Docker Compose stack.

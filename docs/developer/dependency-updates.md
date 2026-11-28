@@ -4,16 +4,17 @@ title: Dependency Updates
 
 # Dependency Updates
 
-Use this to refresh backend and frontend dependencies, including major upgrades.
+Use this to refresh backend and frontend dependencies, including major upgrades, and update agent skills.
 
 ## Update
 
 ```sh
-task deps:update
+task update:deps
 ```
 
 - **Frontend** runs `pnpm update --latest` to update `frontend/package.json`, `frontend/pnpm-lock.yaml`, and installed packages. This can also update the pnpm version pinned in `packageManager`.
-- **Backend**: uses `uv lock --upgrade` followed by `uv sync`. This respects the constraints in `backend/pyproject.toml`; the current `>=` constraints allow major upgrades. It updates `backend/uv.lock` and installed packages.
+- **Backend** runs `uv sync --upgrade` to update `backend/uv.lock` and installed packages within the constraints in `backend/pyproject.toml`. The current `>=` constraints allow major upgrades.
+- **Agent skills** runs `pnpm dlx skills@latest update --project --yes`, then configures each skill in `.agents/skills/` for manual invocation by Codex agents.
 
 ## Runtime upgrades
 
