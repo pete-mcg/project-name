@@ -83,8 +83,6 @@ tasks:
     internal: true
     desc: Run end-to-end tests.
     dir: "{{.FRONTEND_DIR}}"
-    env:
-      COMPOSE_ENV_FILE: .env.e2e
     cmds:
       - pnpm exec playwright install chromium
       - pnpm run test:e2e

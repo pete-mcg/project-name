@@ -122,9 +122,14 @@ jobs:
       - name: 🌐 Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: 🧪 Run end-to-end tests
-        env:
-          COMPOSE_ENV_FILE: .env.e2e
         run: pnpm run test:e2e
+      - name: 📎 Upload end-to-end test results on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-test-results
+          path: frontend/test-results/
+          if-no-files-found: ignore
 
   docs:
     name: Documentation checks
