@@ -2,6 +2,9 @@
   "$schema": "./node_modules/knip/schema-jsonc.json",
   "ignoreDependencies": [
     "@feature-sliced/steiger-plugin", // why: Knip doesn't know `pnpm run lint:fsd` depends on it.
+    "@base-ui/react", // why: Pre-installed by `shadcn init`; `shadcn add` expects Base UI primitives to be present.
+    "class-variance-authority", // why: Pre-installed by `shadcn init`; `shadcn add` expects cva to be present.
+    "lucide-react", // why: Pre-installed by `shadcn init` for configured `iconLibrary: "lucide"`.
   ],
   "project": ["src/**/*.{ts,tsx,css}", "tests/**/*.{ts,tsx}", "*.config.{js,ts}"],
 }

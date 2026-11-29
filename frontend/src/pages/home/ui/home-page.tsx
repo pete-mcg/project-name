@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cn } from "@/shared/lib/cn";
+import { cn } from "cn";
 import { fetchGreeting } from "../api/fetch-greeting";
 
 type GreetingState =
