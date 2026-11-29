@@ -37,6 +37,7 @@ description: >
 
 - [ ] Are repeated rules shared without combining unrelated code into forced abstractions?
 - [ ] Do naming, file organisation, responsibilities, imports and error handling match nearby code?
+- [ ] Is logging configured once at the entry point, with each module using `logging.getLogger(__name__)` instead of `print()` or the root logger?
 
 ## Function Design
 
@@ -731,3 +732,55 @@ billing/
 Predictable location and style make code simpler.
 
 **Rule of thumb for spotting violations**: before new pattern, inspect nearby code. Match codebase unless clear reason to change.
+
+### Configure Logging Once And Use Module Loggers
+
+Use the `logging` module rather than `print()`. Create a module-level logger with `logging.getLogger(__name__)`, and configure logging once at the application entry point rather than inside imported modules.
+
+```python
+# ❌ BAD: configures logging at import time and logs via print or the root logger
+# orders/service.py
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+
+def create_order(order_id: str) -> None:
+    print(f"Creating order {order_id}")
+    logging.info("Order created: %s", order_id)
+
+
+# ✅ GOOD: module uses its own logger; entry point configures logging once
+# orders/service.py
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def create_order(order_id: str) -> None:
+    logger.info("Creating order %s", order_id)
+
+
+# main.py
+import logging
+
+
+def configure_logging() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+
+def main() -> None:
+    configure_logging()
+    ...
+```
+
+Module loggers preserve where each message came from and allow per-module log levels. Configuring logging only at the entry point avoids import-time side effects and duplicate handlers.
+
+**Rule of thumb for spotting violations**: `print()`, `logging.info(...)`, or `logging.basicConfig(...)` outside the entry point signals misconfigured logging.
+
+> Ruff Rule: `T201 print`
+>
+> Ruff Rule: `LOG015 root-logger-call`
