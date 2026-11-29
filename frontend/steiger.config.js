@@ -8,7 +8,7 @@ export default defineConfig([
   },
   {
     rules: {
-      // why: Enforces explicit public APIs in index files rather than `export *` (docs/developer/frontend-layout.md).
+      // why: Enforces explicit public APIs in index files rather than `export *`.
       "fsd/no-wildcard-exports": "error",
     },
   },
