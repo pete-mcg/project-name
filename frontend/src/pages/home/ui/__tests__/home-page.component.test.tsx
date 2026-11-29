@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { HomePage } from "../home-page";
 import { fetchGreeting } from "../../api/fetch-greeting";
 
@@ -15,6 +15,7 @@ describe("HomePage", () => {
 
     expect(screen.getByRole("heading", { name: "Project Name" })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Loading greeting…");
+    expect(screen.getByRole("button", { name: "Refresh greeting" })).toBeDisabled();
   });
 
   it("greeting request succeeds -> renders the backend value", async () => {
@@ -33,5 +34,20 @@ describe("HomePage", () => {
     render(<HomePage />);
 
     await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Unable to load greeting.");
+  });
+
+  it("user clicks refresh -> requests and renders the updated greeting", async () => {
+    expect.hasAssertions();
+    vi.mocked(fetchGreeting)
+      .mockResolvedValueOnce({ message: "Hello from the backend!" })
+      .mockResolvedValueOnce({ message: "Hello again!" });
+
+    render(<HomePage />);
+
+    await expect(screen.findByText("Hello from the backend!")).resolves.toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh greeting" }));
+
+    await expect(screen.findByText("Hello again!")).resolves.toBeVisible();
   });
 });
