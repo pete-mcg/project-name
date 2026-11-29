@@ -38,7 +38,7 @@
   "overrides": [
     {
       // why: Apply Vitest and Testing Library checks only to Vitest tests.
-      "files": ["src/**/*.{test,spec}.{ts,tsx}"],
+      "files": ["src/**/__tests__/**/*.test.{ts,tsx}"],
       "plugins": ["vitest"],
       "jsPlugins": ["eslint-plugin-testing-library"],
       // why: Use the Testing Library flat/react preset for React tests.

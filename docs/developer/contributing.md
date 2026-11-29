@@ -245,7 +245,7 @@ Common TypeScript expectations found across JS/TS Style Guides (Airbnb, Angular,
 | Namespaces                | `PascalCase`                                                                     | `ValidationRules`                       | No                                                                                                                                  |
 | Module namespace imports  | `camelCase`                                                                      | `import * as userApi from './user-api'` | Partial; `StrictPascalCase` and `UPPER_CASE` are also allowed                                                                       |
 | Files                     | `kebab-case`                                                                     | `user-profile.ts`                       | Partial; `kebab-case` is enforced on `.ts`/`.tsx` files before the first dot (middle extensions are ignored)                        |
-| Test files                | same base name as the file under test, with `.spec` or `.test`                   | `user-profile.spec.ts`                  | Partial; only `kebab-case` before the first dot is enforced; matching source base name and `.spec`/`.test` suffixes are not checked |
+| Test files                | same base name as the file under test, with `.test` (`.spec` for E2E)            | `user-profile.test.ts`                  | Partial; only `kebab-case` before the first dot is enforced; matching source base name and `.test`/`.spec` suffixes are not checked |
 | Directories               | `kebab-case`                                                                     | `user-profile`                          | Partial; enforced under `src/` and `tests/` for directories containing `.ts`/`.tsx` files (`__tests__` and `@x` are exempt)         |
 
 **Rule of Thumb:**
@@ -281,7 +281,7 @@ These have been adapted from, among others:
 And setup to adhere to the discovery conventions of the specific test runner (below),
 
 - pytest searches for `test_<something>()` within files `test_*.py` / `*_test.py`. We prefer `test_*.py` in this repo.
-- Vitest searches for `test(...)` / `it(...)` within files `*.test.ts(x)` / `*.spec.ts(x)`. We prefer `*test.ts(x)` within this repo.
+- Vitest searches for `test(...)` / `it(...)` within files `*.test.ts(x)` / `*.spec.ts(x)` by default. We prefer `*.test.ts(x)` within this repo.
 - Playwright searches for `test(...)` within files `*.test.ts` / `*.spec.ts`. We prefer `*.spec.ts` within this repo.
 
 **Objective:** Treat the test name as the documentation - a failing test name should tell you both the scenario and the broken behaviour without reading the body.
@@ -301,7 +301,7 @@ Read as `"Given [subject], when [scenario] then [expected behaviour]"`.
 | **Backend unit tests**         | `backend/tests/unit/.../test_<source_module>.py`                 | `test_<subject>__<scenario>__<expected_behaviour>()`                              |
 | **Backend integration tests**  | `backend/tests/integration/test_<entrypoint_or_feature>.py`      | `test_<subject>__<scenario>__<expected_behaviour>()`                              |
 | **Backend contract tests**     | `backend/tests/integration/contracts/test_<contract_subject>.py` | `test_<subject>__<scenario>__<expected_behaviour>()`                              |
-| **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts` or `<unit>.test.ts`        | `describe('<subject>')` + `it('<scenario> -> <expected behaviour>')`              |
+| **Frontend unit tests**        | Co-located `__tests__/<unit>.test.ts`                            | `describe('<subject>')` + `it('<scenario> -> <expected behaviour>')`              |
 | **Frontend component tests**   | Co-located `__tests__/<component>.component.test.tsx`            | `describe('<subject>')` + `describe('<scenario>')` + `it('<expected behaviour>')` |
 | **Frontend integration tests** | `pages/<page>/__tests__/<flow>.integration.test.tsx`             | `describe('<subject>')` + `it('<scenario> -> <expected behaviour>')`              |
 | **E2E tests**                  | `frontend/tests/e2e/<journey>.spec.ts`                           | `test('<subject>: <scenario> -> <expected behaviour>')`                           |
