@@ -38,9 +38,9 @@ task app:rebuild
 task app:stop
 ```
 
-### Option 2: Run Locally for Development
+### Option 2: Run Locally
 
-For frontend hot reload, run the backend and frontend in separate terminals.
+Runs the backend and frontend in separate terminals.
 
 Install the [Node.js](https://nodejs.org/en/download) version in `frontend/.node-version`.
 
@@ -56,7 +56,9 @@ In the backend terminal, start Uvicorn:
 cd backend && uv run uvicorn project_name.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-In the frontend terminal, start Vite:
+In the frontend terminal, choose one mode:
+
+#### Development (Hot Reload)
 
 ```shell
 cd frontend && pnpm run dev
@@ -64,14 +66,23 @@ cd frontend && pnpm run dev
 
 Open `http://localhost:5173`.
 
+#### Preview (Built Frontend)
+
+```shell
+cd frontend && pnpm run build && pnpm run preview
+```
+
+Open `http://localhost:4173`.
+
 ## Application URLs and Ports
 
-The packaged application and source development servers use different ports:
+Each run mode uses a different port:
 
 | Context              | Address                 | Purpose                                    |
 | -------------------- | ----------------------- | ------------------------------------------ |
 | Packaged application | `http://localhost:8080` | Browser URL after running `task app:start` |
 | Frontend development | `http://localhost:5173` | Vite development server                    |
+| Frontend preview     | `http://localhost:4173` | Vite preview server                        |
 | Backend development  | `http://127.0.0.1:8000` | FastAPI API used by the Vite proxy         |
 | Backend container    | `0.0.0.0:8000`          | Uvicorn listening address inside Docker    |
 
