@@ -1,7 +1,11 @@
 {
   "$schema": "https://www.schemastore.org/tsconfig",
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.test.json" },
+    { "path": "./tsconfig.node.json" }
+  ],
   "compilerOptions": {
     // why: The shadcn CLI only discovers path aliases from this root config; it does
     // not follow the project reference to tsconfig.app.json.

@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   failOnFlakyTests: true,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: Boolean(process.env["CI"]),
   globalSetup: "./tests/e2e/setup/global-setup.ts",
   globalTeardown: "./tests/e2e/setup/global-teardown.ts",
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
