@@ -57,6 +57,7 @@ tasks:
       - pnpm run format:check
       - pnpm run lint:deps
       - pnpm run lint:fsd
+      - pnpm run typecheck
 
   test:
     internal: true
