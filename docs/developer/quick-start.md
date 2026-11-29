@@ -64,7 +64,7 @@ In the frontend terminal, choose one mode:
 cd frontend && pnpm run dev
 ```
 
-Open `http://localhost:5173`.
+Open the URL shown in the terminal (default `http://localhost:5173`).
 
 #### Preview (Built Frontend)
 
@@ -72,20 +72,21 @@ Open `http://localhost:5173`.
 cd frontend && pnpm run build && pnpm run preview
 ```
 
-Open `http://localhost:4173`.
+Open the URL shown in the terminal (default `http://localhost:4173`).
 
 ## Application URLs and Ports
 
 Each run mode uses a different port:
 
-| Context              | Address                 | Purpose                                    |
-| -------------------- | ----------------------- | ------------------------------------------ |
-| Packaged application | `http://localhost:8080` | Browser URL after running `task app:start` |
-| Frontend development | `http://localhost:5173` | Vite development server                    |
-| Frontend preview     | `http://localhost:4173` | Vite preview server                        |
-| Backend development  | `http://127.0.0.1:8000` | FastAPI API used by the Vite proxy         |
-| Backend container    | `0.0.0.0:8000`          | Uvicorn listening address inside Docker    |
+| Context              | Address                           | Purpose                                    |
+| -------------------- | --------------------------------- | ------------------------------------------ |
+| Packaged application | `http://localhost:8080`           | Browser URL after running `task app:start` |
+| Frontend development | `http://localhost:5173` (default) | Vite development server                    |
+| Frontend preview     | `http://localhost:4173` (default) | Vite preview server                        |
+| Backend development  | `http://127.0.0.1:8000`           | FastAPI API used by the Vite proxy         |
+| Backend container    | `0.0.0.0:8000`                    | Uvicorn listening address inside Docker    |
 
 - Use `localhost` for browser-facing URLs.
+- Vite uses the next available port if its default port is in use.
 - Bind host services and automated tests to `127.0.0.1` so they remain local to the computer and use IPv4 consistently.
 - `0.0.0.0` is only a listening address inside the container; do not use it as a browser URL.
