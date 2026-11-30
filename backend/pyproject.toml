@@ -84,6 +84,9 @@ extend-select = [
     "N",        # why: We like naming conventions.
     "C901",     # why: We like enforcing complexity.
     "PLR1702",  # why: We like restricting nesting.
+    "ANN",      # why: Recommended by Astral ty's stricter config.
+    "PYI",      # why: Recommended by Astral ty's stricter config.
+    "PGH003",   # why: Recommended by Astral ty's stricter config.
     "E74",      # why: Enforce more naming conventions - catch ambiguous single-character names.
     "PLW3201",  # why: Enforce more naming conventions - catch invalid or misspelled dunder methods.
     "T201",     # why: Use logging rather than print statements.
