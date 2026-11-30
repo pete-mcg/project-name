@@ -17,7 +17,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.16.3",
     "import-linter>=2.11",
-    "pyrefly>=1.0.0",
+    "ty>=0.0.115",
     "zensical>=0.0.45",
     "deptry>=0.25.1",
 ]
@@ -41,10 +41,21 @@ show_missing = true
 strict = true
 testpaths = ["tests"]
 
-[tool.pyrefly]
-project-includes = ["src", "tests"]
-preset = "strict"
-min-severity = "warn" # why: Warnings or errors will result in a fail.
+# why: Enable ty's recommended stricter type-checking rules and analysis settings
+# https://docs.astral.sh/ty/coming-from-mypy-or-pyright/#stricter-checking-with-ty
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+unsupported-dynamic-base = "warn"
+
+[tool.ty.analysis]
+strict-equality-semantics = true
+strict-generic-narrowing = true
 
 [tool.deptry]
 known_first_party = ["project_name"]

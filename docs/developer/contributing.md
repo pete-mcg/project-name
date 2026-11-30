@@ -32,7 +32,7 @@ title: Contributing
 - Linter: Ruff
 - Architecture Linter: Import Linter
 - Dependency Linter: deptry
-- Type Checking: Pyrefly
+- Type Checking: ty*
 - Schema Validation: Pydantic _(see [dedicated section](#api-contract-discipline))_
 - Naming Conventions: i.a.w. PEP 8 _(see [dedicated section](#naming-conventions))_
 
