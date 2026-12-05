@@ -28,10 +28,11 @@ description: >
 - [ ] Do handlers catch specific exceptions and recover, log, translate or add context without hiding failures?
 - [ ] Are normal, recoverable failures handled directly rather than predicted with pre-checks?
 
-### Exception Handling
+### Types
 
 - [ ] Do parameters, return values and important variables have useful type hints?
 - [ ] Is `Any` avoided, with values requiring it validated or narrowed promptly at boundaries?
+- [ ] Is `cast()` avoided in favour of proper typing, narrowing or validation?
 
 ### Maintainability
 
@@ -489,6 +490,32 @@ Avoiding `Any` preserves type checking and exposes unclear data contracts.
 **Rule of thumb for spotting violations**: treat `Any` as temporary quarantine, not design. Narrow at first reasonable point.
 
 > Ruff Rule: `ANN401 any-type`
+
+### Avoid `cast()` Where Possible
+
+Avoid `typing.cast()`. It performs no runtime check or conversion; it only tells the type checker to trust you. Relying on `cast()` is typically a code smell pointing to weak upstream types, missing narrowing, or unvalidated boundary data.
+
+```python
+# ❌ BAD: cast() performs no runtime check and silences the type checker
+from typing import cast
+
+
+def normalise_email(payload: dict[str, object]) -> str:
+    email = cast(str, payload["email"])
+    return email.strip().lower()
+
+
+# ✅ GOOD: narrow the type explicitly (or validate with Pydantic at the boundary)
+def normalise_email(payload: dict[str, object]) -> str:
+    email = payload["email"]
+    if not isinstance(email, str):
+        raise TypeError("email must be a string")
+    return email.strip().lower()
+```
+
+`cast()` overrides static analysis without adding safety. Using it to silence type errors hides broken contracts and turns compile-time catches into runtime failures.
+
+**Rule of thumb for spotting violations**: reaching for `cast()` usually means an upstream signature is wrong, a runtime check is missing, or external data was not validated. Fix the source or narrow with `isinstance` / `TypeIs` / Pydantic; reserve `cast()` for unavoidable third-party typing gaps and explain why.
 
 ## Maintainability
 
