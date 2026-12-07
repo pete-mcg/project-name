@@ -22,7 +22,7 @@ Other prefixes ignored
 
 ## Pull Requests
 
-- Adhere to the [Pull Request template](https://github.com/pete-mcg/fast-api-react-template/blob/main/.github/pull_request_template.md).
+- Adhere to the [Pull Request template](../../.github/pull_request_template.md).
 - **Write small pull requests:** Aim to create small, focused pull requests that fulfil a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
   - Aim for changes that can be reviewed in roughly 15-60 minutes.
   - Max LoC: 400. Over this, is by exception. Useful references:
