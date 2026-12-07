@@ -22,7 +22,7 @@ Other prefixes ignored
 
 ## Pull Requests
 
-- Adhere to the [Pull Request template](../../.github/pull_request_template.md).
+- Adhere to the Pull Request template (`.github/pull_request_template.md`).
 - **Write small pull requests:** Aim to create small, focused pull requests that fulfil a single purpose. Smaller pull requests are easier and faster to review and merge, leave less room to introduce bugs, and provide a clearer history of changes.
   - Aim for changes that can be reviewed in roughly 15-60 minutes.
   - Max LoC: 400. Over this, is by exception. Useful references:
@@ -230,7 +230,7 @@ Rationale:
 1. We do not want commits which are just lines changes. This is just noise.
 2. We do not want unstaged changes to appear, which then disappear when they are staged.
 
-**[.gitattributes](../../.gitattributes)**
+**`.gitattributes`**
 
 - Applies when: a file is **staged**.
 - What it does: Git converts the line endings to LF (if not already).
@@ -248,7 +248,7 @@ Rationale:
 > Note: `task ci` checks formatting, it doesn't run the formatter. Oxfmt will fail for a CRLF file because it expects LF; Ruff will presently not fail, as its default is to preserve the file's line-ending style.
 > Verdict: Important & keep. Have currently added `line-ending = "lf"` to `pyproject.toml`.
 
-**[.editorconfig](../../.editorconfig)**
+**`.editorconfig`**
 
 - Applies when: a file is **saved** in a compatible editor (e.g. Visual Studio Code).
 - What it does: among other things configured, it converts the line endings to LF (if not already).
