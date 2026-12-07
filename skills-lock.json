@@ -1,37 +1,37 @@
 {
-  "version": 2,
   "skills": {
     "feature-sliced-design": {
-      "source": "feature-sliced/skills",
-      "sourceType": "github",
-      "skillPath": "feature-sliced-design/SKILL.md",
+      "commit": "5e95aaebb84541742686e56352b7569acf4306f1",
       "computedHash": "1e0cac31c1e579545f055b6585ada1a3d75ee5ed91052addc6e9a49ec63d674b",
       "installMode": "copy",
-      "commit": "5e95aaebb84541742686e56352b7569acf4306f1"
+      "skillPath": "feature-sliced-design/SKILL.md",
+      "source": "feature-sliced/skills",
+      "sourceType": "github"
     },
     "firecrawl-developer-index": {
-      "source": "firecrawl/cli",
       "commit": "82dbb31fbedd62a856289fdc4036c2d2ebd8d33f",
-      "sourceType": "github",
-      "skillPath": "skills/firecrawl-developer-index/SKILL.md",
       "computedHash": "0a60b40751c7167326ca4a340f56a31fa6596a4d8a3eb0daa238c1776f535d81",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/firecrawl-developer-index/SKILL.md",
+      "source": "firecrawl/cli",
+      "sourceType": "github"
     },
     "playwright-cli": {
-      "source": "microsoft/playwright-cli",
-      "sourceType": "github",
-      "skillPath": "skills/playwright-cli/SKILL.md",
+      "commit": "c872a33cec77fa03c28fa7c6d1ad99d15d04ce42",
       "computedHash": "54c3f1e47b2566ecc3a2c1515823f77f4609edfe8029351924311dafc0d2ba66",
       "installMode": "copy",
-      "commit": "c872a33cec77fa03c28fa7c6d1ad99d15d04ce42"
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
-      "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
+      "commit": "28ec0d7ad085fac9a03605318684cc8faa29917b",
+      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
       "installMode": "copy",
-      "commit": "968d8cb9dc42ae5d52e8fd356cf84596ec832a26"
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
