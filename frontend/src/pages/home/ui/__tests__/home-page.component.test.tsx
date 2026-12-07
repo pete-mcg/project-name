@@ -9,6 +9,7 @@ vi.mock(import("../../api/fetch-greeting"), () => ({
 describe("HomePage", () => {
   it("greeting request is pending -> shows the loading state", () => {
     expect.hasAssertions();
+
     vi.mocked(fetchGreeting).mockReturnValue(new Promise(() => undefined));
 
     render(<HomePage />);
@@ -20,6 +21,7 @@ describe("HomePage", () => {
 
   it("greeting request succeeds -> renders the backend value", async () => {
     expect.hasAssertions();
+
     vi.mocked(fetchGreeting).mockResolvedValue({ message: "Hello from the backend!" });
 
     render(<HomePage />);
@@ -29,6 +31,7 @@ describe("HomePage", () => {
 
   it("greeting request fails -> renders the failure state", async () => {
     expect.hasAssertions();
+
     vi.mocked(fetchGreeting).mockRejectedValue(new Error("backend unavailable"));
 
     render(<HomePage />);
@@ -38,6 +41,7 @@ describe("HomePage", () => {
 
   it("user clicks refresh -> requests and renders the updated greeting", async () => {
     expect.hasAssertions();
+
     vi.mocked(fetchGreeting)
       .mockResolvedValueOnce({ message: "Hello from the backend!" })
       .mockResolvedValueOnce({ message: "Hello again!" });

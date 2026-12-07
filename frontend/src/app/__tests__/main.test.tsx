@@ -20,6 +20,7 @@ function resetMainTest() {
 describe("main", () => {
   it("root element exists -> starts the React application", async () => {
     expect.hasAssertions();
+
     resetMainTest();
     const root = document.createElement("div");
     root.id = "root";
@@ -33,6 +34,7 @@ describe("main", () => {
 
   it("root element is missing -> reports the invalid document", async () => {
     expect.hasAssertions();
+
     resetMainTest();
 
     await expect(import("../main")).rejects.toThrow("Root element is missing.");

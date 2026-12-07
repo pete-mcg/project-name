@@ -13,6 +13,7 @@ function stubFetch(response: Response) {
 describe("fetchGreeting", () => {
   it("response is successful -> returns the validated greeting", async () => {
     expect.hasAssertions();
+
     const fetchMock = stubFetch(Response.json({ message: "Hello from the backend!" }));
 
     await expect(fetchGreeting()).resolves.toStrictEqual({
@@ -23,6 +24,7 @@ describe("fetchGreeting", () => {
 
   it("response is not successful -> rejects the request", async () => {
     expect.hasAssertions();
+
     stubFetch(new Response(undefined, { status: 503 }));
 
     await expect(fetchGreeting()).rejects.toThrow("Greeting request failed with status 503.");
@@ -30,6 +32,7 @@ describe("fetchGreeting", () => {
 
   it("response payload is malformed -> rejects the payload", async () => {
     expect.hasAssertions();
+
     stubFetch(Response.json({ message: 42 }));
 
     await expect(fetchGreeting()).rejects.toThrow(z.ZodError);
