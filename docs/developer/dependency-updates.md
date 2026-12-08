@@ -14,7 +14,7 @@ task update:deps
 
 - **Frontend** runs `pnpm update --latest` to update `frontend/package.json`, `frontend/pnpm-lock.yaml`, and installed packages. This can also update the pnpm version pinned in `packageManager`.
 - **Backend** runs `uv sync --upgrade` to update `backend/uv.lock` and installed packages within the constraints in `backend/pyproject.toml`. The current `>=` constraints allow major upgrades.
-- **Agent skills** runs `pnpm dlx skills@latest update --project --yes`, then configures each skill in `.agents/skills/` for manual invocation by Codex agents.
+- **Agent skills** sets `AI_AGENT=codex` for `pnpm dlx skills@latest update --project --yes` so the updater selects `.agents/skills/` even on machines with Claude Code installed. The task then configures each skill for manual invocation by Codex agents.
 
 ## Runtime upgrades
 

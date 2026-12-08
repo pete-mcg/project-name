@@ -151,7 +151,7 @@ tasks:
     internal: true
     desc: Update skills to their latest versions; then, ensure each skill can only be invoked manually by Codex agents.
     cmds:
-      - pnpm dlx skills@latest update --project --yes
+      - AI_AGENT=codex pnpm dlx skills@latest update --project --yes
       - 'for skill in .agents/skills/*; do [ -f "$skill/SKILL.md" ] || continue; mkdir -p "$skill/agents"; printf "policy:\n  allow_implicit_invocation: false" > "$skill/agents/openai.yaml"; done'
 
   app:start:
