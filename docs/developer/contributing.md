@@ -135,6 +135,8 @@ The following must pass:
 task ci
 ```
 
+**Note:** Ruff and Oxlint support automatic fixes for many lint violations. Apply safe fixes before wasting tokens (`ruff check . --fix` & `pnpm run lint:fix`).
+
 ---
 
 ## Commits
