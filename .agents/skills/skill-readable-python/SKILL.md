@@ -27,6 +27,7 @@ description: >
 - [ ] Do try blocks cover only operations that can raise the expected exceptions?
 - [ ] Do handlers catch specific exceptions and recover, log, translate or add context without hiding failures?
 - [ ] Are normal, recoverable failures handled directly rather than predicted with pre-checks?
+- [ ] Are unnecessary defensive checks and `try/except` blocks omitted on trusted internal code paths?
 
 ### Types
 
@@ -442,6 +443,37 @@ except FileNotFoundError:
 Often shorter, faster code with fewer pre-checks.
 
 **Rule of thumb for spotting violations**: if check only predicts next-line failure, handle failure instead. Ask forgiveness when failure normal and recoverable.
+
+### Avoid Defensive Checks And Try/Except On Trusted Code Paths
+
+Validate untrusted data once at boundaries. Inside trusted internal code paths, rely on types, invariants, and caller contracts instead of adding redundant `None`/`isinstance` checks, `getattr`/`dict.get` fallbacks, or speculative `try/except` blocks for conditions that should not happen.
+
+```python
+# ❌ BAD: defensive checks and fallback try/except on already-validated internal data
+def calculate_subtotal(order: Order) -> Decimal:
+    if order is None or not hasattr(order, "items"):
+        return Decimal("0")
+
+    try:
+        return sum(
+            (item.price * item.quantity for item in order.items),
+            Decimal("0"),
+        )
+    except (AttributeError, TypeError):
+        return Decimal("0")
+
+
+# ✅ GOOD: trust the validated contract and let real bugs fail loudly
+def calculate_subtotal(order: Order) -> Decimal:
+    return sum(
+        (item.price * item.quantity for item in order.items),
+        Decimal("0"),
+    )
+```
+
+Unnecessary guards and catch blocks add noise, imply failure modes that do not exist, and mask bugs by turning contract violations into silent fallbacks.
+
+**Rule of thumb for spotting violations**: if a check or `try/except` only guards against broken internal types or impossible states rather than a real external failure, remove it and enforce the contract at the boundary instead.
 
 ## Types
 
