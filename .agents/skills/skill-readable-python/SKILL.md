@@ -19,7 +19,7 @@ description: >
 
 - [ ] Do unexplained or repeated values have meaningful names?
 - [ ] Do constrained value sets use enums?
-- [ ] Does structured domain data use dataclasses, with dictionaries reserved for loose or incidental data?
+- [ ] Does structured domain data use dataclasses (or `NamedTuple` for tuple-like values), with `TypedDict` for fixed dicts and plain dicts for loose data?
 - [ ] Is external data validated with Pydantic at the boundary before reaching core logic?
 
 ### Exception Handling
@@ -300,7 +300,13 @@ Hard-coded "magic strings" are hard to maintain, error-prone, and hide valid val
 
 ### Use Dataclasses Not Dictionaries For Domain Data
 
-Use dicts for loose/temporary data (e.g. JSON payloads, metadata, lookup tables, glue code). Prefer dataclasses over anonymous dictionaries for structured data without validation, persistence, or framework behavior. Use Pydantic at IO boundaries needing parsing/validation.
+Choose the right structure first:
+
+- **Dataclass**: structured domain data in core logic. Prefer `@dataclass(frozen=True)` by default.
+- **`NamedTuple`**: small, immutable values needing tuple unpacking or tuple interoperability (e.g. coordinates, multi-value returns).
+- **`TypedDict`**: fixed-key dictionaries that must stay a `dict` (e.g. metadata, third-party dict APIs). Adds static typing only, not runtime validation.
+- **Plain `dict`**: dynamic lookup tables or loose, temporary data.
+- **Pydantic**: external IO boundaries needing parsing and runtime validation.
 
 ```python
 # ❌ BAD: field names and types are implicit
@@ -330,9 +336,7 @@ invoice = InvoiceSummary(
 
 Named data helps readers/tools understand shape and catches field errors early.
 
-**Rule of thumb for spotting violations**: type domain data (e.g. User, Order, Invoice). Dictionary fine for incidental, dynamic, or external data.
-
-Use dataclass for clear named shape.
+**Rule of thumb for spotting violations**: model domain data with dataclasses. Use `TypedDict` only when a `dict` is required, never instead of Pydantic at IO boundaries.
 
 ### Pydantic Models for All IO
 
@@ -509,11 +513,11 @@ def customer_name(customer: Any) -> str:
 
 
 # ✅ GOOD: the expected shape is explicit
-class CustomerPayload(TypedDict):
+class CustomerRow(TypedDict):
     name: str
 
 
-def customer_name(customer: CustomerPayload) -> str:
+def customer_name(customer: CustomerRow) -> str:
     return customer["name"]
 ```
 
