@@ -1,0 +1,13 @@
+---
+name: skill-naming-clarity
+description: Naming things is hard. This skill makes it easier.
+---
+
+Your task is to rename constants, variables, functions, classes, and other identifiers in the specified code.
+
+- A name should make it immediately obvious what that entity is / does.
+- Don't be discouraged from using multiple words. Multiple words is fine when it adds clarity.
+- Prefer names that are simple, clear and use straightforward language that is easy to understand. Avoid complex jargon, unless necessary.
+
+> [!IMPORTANT]
+> Do not be influenced by areas of code outside that which is in scope of this task. These other areas may not have good naming yet, and do not serve as a pattern to follow.
