@@ -15,7 +15,7 @@
 # FRONTEND BUILDER
 
 # why: Keep the pnpm image in FROM so dependabot can discover its version.
-FROM ghcr.io/pnpm/pnpm:12.26.0 AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.29.0 AS pnpm
 
 FROM node:26.14.0-trixie-slim AS frontend-builder
 COPY --from=pnpm /opt/pnpm /opt/pnpm
