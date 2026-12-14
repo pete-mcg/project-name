@@ -17,7 +17,7 @@
 # why: Keep the pnpm image in FROM so dependabot can discover its version.
 FROM ghcr.io/pnpm/pnpm:12.29.0 AS pnpm
 
-FROM node:26.14.0-trixie-slim AS frontend-builder
+FROM node:26.15.0-trixie-slim AS frontend-builder
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 ENV PATH="/opt/pnpm:${PATH}"
 
@@ -32,7 +32,7 @@ RUN pnpm run build
 # BACKEND BUILDER
 
 # why: Keep the uv image in FROM so dependabot can discover its version.
-FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 
 FROM python:3.15.1-slim-trixie AS python-base
 # why: PYTHONDONTWRITEBYTECODE=1; we don't start multiple Python processes in this container,
