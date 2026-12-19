@@ -1,7 +1,0 @@
-{
-  "$schema": "./node_modules/knip/schema-jsonc.json",
-  "ignoreDependencies": [
-    "@feature-sliced/steiger-plugin", // why: Knip doesn't know `pnpm run lint:fsd` depends on it.
-  ],
-  "project": ["src/**/*.{ts,tsx,css}", "tests/**/*.{ts,tsx}", "*.config.{js,ts}"],
-}

@@ -9,22 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  toolchain:
-    name: Toolchain version checks
+  package:
+    name: Package quality checks
     runs-on: ubuntu-latest
-    steps:
-      - name: 📥 Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🧰 Check toolchain versions
-        run: python3 scripts/check_versions.py
-
-  backend:
-    name: Backend quality checks
-    needs: toolchain
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - name: 📥 Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,121 +20,17 @@ jobs:
         with:
           version: 0.13.15
           enable-cache: true
-          working-directory: backend
       - name: 📦 Install dependencies
-        run: uv sync --locked --no-build
+        run: uv sync --locked
       - name: 🧹 Check lint
-        run: uv run ruff check .
+        run: uv run ruff check src tests
       - name: 🎨 Check formatting
-        run: uv run ruff format --check .
+        run: uv run ruff format --check src tests
       - name: 🔎 Check dependencies
         run: uv run deptry .
-      - name: 🏛️ Check architecture
-        run: uv run lint-imports
       - name: 🔤 Check types
         run: uv run ty check
       - name: 🧪 Run tests with coverage
         run: uv run pytest --cov
-
-  frontend:
-    name: Frontend quality checks
-    needs: toolchain
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - name: 📥 Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🔧 Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          working-directory: frontend
-          node-version-file: .node-version
-          cache: true # why: Reuse `pnpm`, `Node.js` and the downloaded dependencies listed in the lockfile.
-          install: false # why: Handled by the next step for explicit parity with `task ci`.
-      - name: 📦 Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: 🧹 Check lint
-        run: pnpm run lint
-      - name: 🏷️ Check naming conventions
-        run: pnpm run lint:naming
-      - name: 🎨 Check formatting
-        run: pnpm run format:check
-      - name: 🔎 Check dependencies
-        run: pnpm run lint:deps
-      - name: 🧱 Check architecture
-        run: pnpm run lint:fsd
-      - name: 🔤 Check types
-        run: pnpm run typecheck
-      - name: 🧪 Run tests with coverage
-        run: pnpm run test:coverage
-      - name: 🏗️ Build
-        run: pnpm run build
-
-  docker:
-    name: Container image build
-    needs: toolchain
-    runs-on: ubuntu-latest
-    steps:
-      - name: 📥 Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🐳 Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: 🏗️ Build image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: Dockerfile
-          push: false
-          tags: project-name:ci
-
-  e2e:
-    name: End-to-end checks
-    needs: toolchain
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - name: 📥 Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🔧 Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          working-directory: frontend
-          node-version-file: .node-version
-          cache: true # why: Reuse `pnpm`, `Node.js` and the downloaded dependencies listed in the lockfile.
-          install: false # why: Handled by the next step for explicit parity with `task ci`.
-      - name: 📦 Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-      - name: 🌐 Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: 🧪 Run end-to-end tests
-        run: pnpm run test:e2e
-      - name: 📎 Upload end-to-end test results on failure
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-test-results
-          path: frontend/test-results/
-          if-no-files-found: ignore
-
-  docs:
-    name: Documentation checks
-    needs: toolchain
-    runs-on: ubuntu-latest
-    steps:
-      - name: 📥 Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 🐍 Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: 0.13.15
-          enable-cache: true
-          working-directory: backend
-      - name: 📦 Install backend deps
-        working-directory: backend
-        run: uv sync --locked --no-build
-      - name: 📚 Build docs
-        run: uv run --project backend zensical build --strict
+      - name: 🏗️ Build distributions
+        run: uv build

@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "release-type": "simple",
+  "release-type": "python",
   "changelog-type": "default",
   "include-component-in-tag": false,
   "include-v-in-tag": true,
@@ -24,26 +24,16 @@
   "packages": {
     ".": {
       "changelog-path": "CHANGELOG.md",
-      "version-file": "VERSION",
+      "package-name": "project-name",
       "extra-files": [
         {
           "type": "toml",
-          "path": "backend/pyproject.toml",
-          "jsonpath": "$.project.version"
-        },
-        {
-          "type": "toml",
-          "path": "backend/uv.lock",
+          "path": "uv.lock",
           "jsonpath": "$.package[?(@.name.value == 'project-name')].version"
         },
         {
-          "type": "json",
-          "path": "frontend/package.json",
-          "jsonpath": "$.version"
-        },
-        {
           "type": "generic",
-          "path": "backend/src/project_name/__init__.py"
+          "path": "src/project_name/__init__.py"
         }
       ]
     }

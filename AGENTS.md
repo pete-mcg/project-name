@@ -1,4 +1,4 @@
-This repository is a reusable full-stack web application template (Python/FastAPI backend, TypeScript/React frontend). It includes a simple greeting app as a reference example, with scaffolding and tooling ready for new projects.
+This repository is a reusable Python package template. It uses a simple greeting example with packaging, tests and development tooling ready for new projects.
 
 # Rules
 

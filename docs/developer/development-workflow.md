@@ -80,17 +80,6 @@ Commit Body:
 
 ---
 
-## Deployment Environments
-
-Intended deployment environments:
-
-- **Production**: live user facing application.
-- **Staging**: customer facing deployment - usually used for feature previews and UAT.
-- **Testing**: stable internal deployment - usually used to QA new features and changes as part of the development cycle.
-- **Development**: unstable internal deployment.
-
----
-
 ## Branching Strategy
 
 Git Flow branching strategy.
@@ -104,7 +93,7 @@ main <- dev <- feature | fix etc.
 Descriptions:
 
 - **main**
-  - Contains Production code; each commit should represent a stable working version of the app.
+  - Contains Production code; each commit should represent a stable working version of the package.
   - Merges into this branch are _not_ to be squashed.
 - **dev**
   - Primary integration branch for all new code.
@@ -127,16 +116,6 @@ Then, delete the hotfix branch.
 
 ---
 
-## Packages
-
-Three packages:
-
-- playground (uses any branch tagged with commit hash)
-- dev (uses dev branch tagged with commit hash)
-- prod (uses main branch tagged with release)
-
----
-
 ## Dependabot
 
 If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the respective dependabot PR; otherwise, it will rebase itself at the set schedule set in the `.github/dependabot.yml`. If the packages have been since updated since the PR was opened and you do `@dependabot rebase`, dependabot will respond "Looks like these dependencies are up-to-date now, so this is no longer needed." and close the PR automatically.
@@ -151,10 +130,9 @@ If a dependabot branch is behind `dev`, comment `@dependabot rebase` within the 
 
 - Runs on every pull request.
 - Runs on every push to `dev` or `main`.
-- Ensures that code builds or transpiles.
 - Ensures that tests pass.
 - Uses SonarQube Cloud Automatic Analysis independently of this workflow.
-- Ensures that publish artefact(s) can be created (i.e. container image is created **but not published**)
+- Builds the wheel and source distribution.
 
 Must be run as part of every pull request and push to development or main branches.
 
@@ -166,115 +144,16 @@ Must be run as part of every pull request and push to development or main branch
 
 Security Hotspots require a [separate export](https://sonarcloud.io/api/hotspots/search?projectKey=YOUR_PROJECT_KEY&ps=500&p=1), using the same project key.
 
-### CD
+## Quality checks
 
-- Artefact generation (e.g. container builds) must be manually triggered so as to avoid unnecessary actions usage and clutter in repositories (see `publish-playground-image.yml` for example).
-- Automatic deployment (using GitHub actions) may be configured (see `deploy.yml`)
+Run `task ci` from the repository root or run the same checks individually.
 
----
-
-## Linters
-
-A lot of time can be spent configuring the rules for the linter.
-The philosophy here is to use the defaults configured by the creators -- the presumed subject matter experts -- and then add additional rules as required.
-
-### Backend
-
-Out of the box, Ruff (0.15.17) enables a set of rules; in `preview` mode which our config is set to, this default ruleset is being expanded.
-
-Our linter is configured to use the `preview` default ruleset, and extended with the following rules:
-
-- `D` (docstrings)
-- `N` (naming)
-- `C901` (complexity)
-- `PLR1702` (nesting)
-
-### Frontend
-
-Out of the box, oxlint (1.64.0) `warns` on every rule that is in the "correctness" category from the following built-in plugins:
-
-- eslint
-- unicorn
-- typescript
-- oxc
-
-By default, those in the "correctness" category are set to `warn`.
-
-We modify this to include a greater number of built-in plugins...
-
-- react
-- jsx-a11y
-- import
-
-And across more categories each set to `error`...
-
-- suspicious
-- perf
-- style
-
-And extended with the following rules...
-
-- `complexity`
-- `max-depth`
-
-Rationale: consistency with `Ruff` defaults.
-
----
-
-## A note on Line-Endings
-
-You will see three different files for controlling line-endings within the repository.
-
-Rationale:
-
-1. We do not want commits which are just lines changes. This is just noise.
-2. We do not want unstaged changes to appear, which then disappear when they are staged.
-
-**`.gitattributes`**
-
-- Applies when: a file is **staged**.
-- What it does: Git converts the line endings to LF (if not already).
-
-> Note: Does not convert the file saved _on your disk_ to LF. Only how Git manages that file in its index. In other words, Git will treat the file as an LF if someone clones the repo later.
-> Verdict: Important & keep. Prevents files from being committed with CRLF that, either haven't been formatted (because the formatter hasn't been ran), or are out of scope for the formatters (see below).
-
-**Formatters**
-
-- Applies when: the **formatter is ran**.
-- What it does: among other things configured, it converts the line endings. By default:
-  - Oxfmt defaults to "LF"
-  - Ruff defaults to the first type it detects in a file: LF in an LF file; CRLF in a CRLF file. Can set to LF using `line-ending = "lf"` if desired.
-
-> Note: `task ci` checks formatting, it doesn't run the formatter. Oxfmt will fail for a CRLF file because it expects LF; Ruff will presently not fail, as its default is to preserve the file's line-ending style.
-> Verdict: Important & keep. Have currently added `line-ending = "lf"` to `pyproject.toml`.
-
-**`.editorconfig`**
-
-- Applies when: a file is **saved** in a compatible editor (e.g. Visual Studio Code).
-- What it does: among other things configured, it converts the line endings to LF (if not already).
-
-> Note: Only works if Visual Studio Code has the extension `editorconfig.editorconfig` installed.
-> Verdict: Err on the side of removing. It needs an extension, and doesn't offer much benefit.
-
-**Blind-spots of the formatters:**
-
-| File                       | Formatter coverage                               |
-| -------------------------- | ------------------------------------------------ |
-| `.agents/`                 | Entire directory excluded by `adhoc:format-root` |
-| `.dockerignore`            | Skipped by root Oxfmt                            |
-| `.editorconfig`            | Skipped by root Oxfmt                            |
-| `.env.e2e`                 | Skipped by root Oxfmt                            |
-| `.env.example`             | Skipped by root Oxfmt                            |
-| `.gitattributes`           | Skipped by root Oxfmt                            |
-| `.github/CODEOWNERS`       | Skipped by root Oxfmt                            |
-| `.gitignore`               | Skipped by root Oxfmt                            |
-| `.sonarcloud.properties`   | Skipped by root Oxfmt                            |
-| `Dockerfile`               | Skipped by root Oxfmt                            |
-| `VERSION`                  | Skipped by root Oxfmt                            |
-| `backend/.python-version`  | Skipped by Ruff                                  |
-| `backend/pyproject.toml`   | Ruff does not format TOML                        |
-| `backend/src/**/README.md` | Ruff formats Python code blocks only             |
-| `backend/uv.lock`          | Generated uv lockfile, skipped by Ruff           |
-| `frontend/.node-version`   | Skipped by frontend Oxfmt                        |
-| `frontend/pnpm-lock.yaml`  | Generated pnpm lockfile, skipped by Oxfmt        |
-| `docs/assets/logo.png`     | Image asset                                      |
+```shell
+uv sync --locked
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run deptry .
+uv run ty check
+uv run pytest --cov
+uv build
+```

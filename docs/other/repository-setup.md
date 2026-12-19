@@ -23,14 +23,22 @@ Use this checklist when creating a new repository from this template.
 
 ## Replace The Template Identity
 
-Before the first commit, replace the three documented placeholders everywhere:
+Before the first commit, replace the documented placeholders everywhere:
 
 | Placeholder    | Use                                                          |
 | -------------- | ------------------------------------------------------------ |
 | `Project Name` | Human-readable titles and prose                              |
-| `project-name` | Repository, package, image, and other kebab-case identifiers |
+| `project-name` | Repository and Python distribution name |
 | `project_name` | Python package and other snake-case identifiers              |
 | `pete-mcg`     | GitHub repository owner                                      |
+
+After renaming `src/project_name/`, update imports and package paths in
+`pyproject.toml`, tests, release configuration and documentation. Run `uv lock` to
+refresh the project identity in `uv.lock`, then run `task ci`.
+
+Choose a licence and add a `LICENSE` file before distributing your package. Include
+that file in the source distribution and add the corresponding licence metadata,
+authors and project URLs to `pyproject.toml` for your project.
 
 ## Create The Repository
 
@@ -164,7 +172,7 @@ Add branch name restrictions to enforce prefixes:
 
 ## Actions Permissions
 
-Write permissions are required to publish Docker images to GHCR and for Release Please to open pull requests.
+Write permissions are required for Release Please to open pull requests and create GitHub releases.
 
 1. Go to **Settings > Actions > General**.
 2. Set **Workflow permissions** to **Read and write permissions**.

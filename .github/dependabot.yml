@@ -2,20 +2,8 @@
 
 version: 2
 updates:
-  # why: Dependabot uses the npm ecosystem key for pnpm projects.
-  - package-ecosystem: npm
-    directory: /frontend
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/London
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-
   - package-ecosystem: uv
-    directory: /backend
+    directory: /
     schedule:
       interval: weekly
       day: monday
@@ -26,28 +14,6 @@ updates:
       - dependencies
 
   - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/London
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/London
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-
-  - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly

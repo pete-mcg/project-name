@@ -1,197 +1,63 @@
 version: "3"
 
-vars:
-  COMPOSE: docker compose
-  BACKEND_DIR: backend
-  FRONTEND_DIR: frontend
-  IMAGE: project-name:ci
-
 tasks:
   default:
     cmds:
       - task --list
 
   install:
-    desc: Install backend and frontend dependencies.
+    desc: Install dependencies.
     cmds:
-      - task: install:backend
-      - task: install:frontend
-
-  install:backend:
-    internal: true
-    dir: "{{.BACKEND_DIR}}"
-    cmds:
-      - uv sync --locked --no-build
-
-  install:frontend:
-    internal: true
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm install --frozen-lockfile
+      - uv sync --locked
 
   static-analysis:
     internal: true
-    desc: Run backend and frontend static analysis checks.
+    desc: Run package static analysis checks.
     cmds:
-      - task: static-analysis:backend
-      - task: static-analysis:frontend
-
-  static-analysis:backend:
-    internal: true
-    desc: Run backend static analysis checks.
-    dir: "{{.BACKEND_DIR}}"
-    cmds:
-      - uv run ruff check .
-      - uv run ruff format --check .
+      - uv run ruff check src tests
+      - uv run ruff format --check src tests
       - uv run deptry .
-      - uv run lint-imports
       - uv run ty check
-
-  static-analysis:frontend:
-    internal: true
-    desc: Run frontend static analysis checks.
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm run lint
-      - pnpm run lint:naming
-      - pnpm run format:check
-      - pnpm run lint:deps
-      - pnpm run lint:fsd
-      - pnpm run typecheck
 
   test:
     internal: true
-    desc: Run backend and frontend tests with coverage.
-    cmds:
-      - task: test:backend
-      - task: test:frontend
-
-  test:backend:
-    internal: true
-    desc: Run backend tests with coverage.
-    dir: "{{.BACKEND_DIR}}"
+    desc: Run package tests with coverage.
     cmds:
       - uv run pytest --cov
 
-  test:frontend:
-    internal: true
-    desc: Run frontend tests with coverage.
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm run test:coverage
-
-  test:e2e:
-    internal: true
-    desc: Run end-to-end tests.
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm exec playwright install chromium
-      - pnpm run test:e2e
-
   build:
     internal: true
-    desc: Build the frontend and container image.
+    desc: Build the wheel and source distribution.
     cmds:
-      - task: build:frontend
-      - task: build:image
-
-  build:frontend:
-    internal: true
-    desc: Build the frontend.
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm run build
-
-  build:image:
-    internal: true
-    desc: Build the container image.
-    cmds:
-      - docker build --tag {{.IMAGE}} .
-
-  check:versions:
-    internal: true
-    desc: Check that toolchain version declarations agree.
-    dir: "{{.BACKEND_DIR}}"
-    cmds:
-      - uv run --no-project python ../scripts/check_versions.py
+      - uv build
 
   ci:
     desc: Run the same checks as GitHub Actions locally.
     cmds:
-      - task: check:versions
       - task: install
       - task: static-analysis
       - task: test
       - task: build
-      - task: docs:build
-      - task: test:e2e
 
   update:deps:
-    desc: Upgrade backend and frontend dependencies and update project skills.
-    cmds:
-      - task: update:backend:deps
-      - task: update:frontend:deps
-      - task: update:skills
-
-  update:backend:deps:
-    internal: true
-    desc: Refresh the backend lockfile within existing manifest constraints.
-    dir: "{{.BACKEND_DIR}}"
+    desc: Upgrade package dependencies and update project skills.
     cmds:
       - uv sync --upgrade
-
-  update:frontend:deps:
-    internal: true
-    desc: Upgrade frontend dependencies, including major versions.
-    dir: "{{.FRONTEND_DIR}}"
-    cmds:
-      - pnpm update --latest
+      - task: update:skills
 
   update:skills:
     internal: true
     desc: Update skills to their latest versions; then, ensure each skill can only be invoked manually by Codex agents.
     cmds:
-      - AI_AGENT=codex pnpm dlx skills@latest update --project --yes
+      - AI_AGENT=codex npx --yes skills@latest update --project --yes
       - 'for skill in .agents/skills/*; do [ -f "$skill/SKILL.md" ] || continue; mkdir -p "$skill/agents"; printf "policy:\n  allow_implicit_invocation: false" > "$skill/agents/openai.yaml"; done'
-
-  app:start:
-    desc: Start the Docker Compose stack.
-    cmds:
-      - "{{.COMPOSE}} up -d"
-
-  app:stop:
-    desc: Stop the Docker Compose stack.
-    cmds:
-      - "{{.COMPOSE}} down"
-
-  app:rebuild:
-    desc: Rebuild images and restart the stack after code or configuration changes.
-    cmds:
-      - "{{.COMPOSE}} up -d --build"
-
-  app:reset:
-    desc: Recreate the stack from scratch, deleting local volumes; use to start with fresh data.
-    prompt: This deletes local Docker volumes, including indexed documents and conversations. Continue?
-    cmds:
-      - "{{.COMPOSE}} down -v"
-      - "{{.COMPOSE}} up -d --build"
-
-  docs:build:
-    desc: Build the docs site.
-    cmds:
-      - uv run --project {{.BACKEND_DIR}} zensical build --strict
-
-  docs:serve:
-    desc: Serve the docs site locally.
-    cmds:
-      - uv run --project {{.BACKEND_DIR}} zensical serve
 
   adhoc:spelling:
     desc: Adhoc check that the repository spelling uses British English. Non-priority; just convenience.
     cmds:
-      - pnpm dlx cspell@10.3.3 --locale en-GB --gitignore --dot --exclude .git --exclude uv.lock --exclude pnpm-lock.yaml . --exclude .agents
+      - npx --yes cspell@10.3.3 --locale en-GB --gitignore --dot --exclude .git --exclude uv.lock . --exclude .agents
 
   adhoc:format-root:
-    desc: Format repository-level files outside the backend and frontend. Non-priority; just convenience.
+    desc: Format repository-level files outside the Python package. Non-priority; just convenience.
     cmds:
-      - pnpm dlx oxfmt@0.70.0 "." "!**/.agents/**" "!**/backend/**" "!**/frontend/**"
+      - npx --yes oxfmt@0.70.0 "." "!**/.agents/**" "!**/src/**" "!**/tests/**"

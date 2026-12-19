@@ -1,0 +1,93 @@
+[project]
+name = "project-name"
+version = "0.0.0"
+description = "A simple Python package template"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = ["pydantic-settings>=2.14.1"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.3",
+    "ty>=0.0.115",
+    "deptry>=0.25.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/project_name"]
+
+[tool.coverage.run]
+source = ["src/project_name"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.pytest.ini_options]
+strict = true
+testpaths = ["tests"]
+
+# why: Enable ty's recommended stricter type-checking rules and analysis settings
+# https://docs.astral.sh/ty/coming-from-mypy-or-pyright/#stricter-checking-with-ty
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+unsupported-dynamic-base = "warn"
+
+[tool.ty.analysis]
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[tool.deptry]
+known_first_party = ["project_name"]
+
+[tool.ruff]
+src = ["src", "tests"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.ruff.lint]
+preview = true  # why: Look to disable, when PLR1702 and PLW3201 are not in preview.
+select = [
+    "correctness", # why: Ruff default category.
+    "suspicious",  # why: Ruff default category.
+    "complexity",  # why: Ruff default category.
+    "performance", # why: Ruff default category.
+    "style",       # why: Ruff default category.
+]
+extend-select = [
+    "D",        # why: We like docstrings.
+    "N",        # why: We like naming conventions.
+    "C901",     # why: We like enforcing complexity.
+    "PLR1702",  # why: We like restricting nesting.
+    "ANN",      # why: Recommended by Astral ty's stricter config.
+    "PYI",      # why: Recommended by Astral ty's stricter config.
+    "PGH003",   # why: Recommended by Astral ty's stricter config.
+    "E74",      # why: Enforce more naming conventions - catch ambiguous single-character names.
+    "PLW3201",  # why: Enforce more naming conventions - catch invalid or misspelled dunder methods.
+    "T201",     # why: Use logging rather than print statements.
+]
+ignore = ["D203", "D213"] # why: These rules are incompatible with other D rules.
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5
+
+[tool.ruff.lint.pylint]
+max-nested-blocks = 3
+
+[tool.ruff.lint.per-file-ignores]
+# why: Test code has narrow set of rules than production.
+"tests/**" = ["D"]

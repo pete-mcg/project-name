@@ -5,7 +5,7 @@
 <h1 align="center">Project Name</h1>
 
 <p align="center">
-  A minimal full-stack repository template with a typed FastAPI and React example.
+  A simple Python package template with packaging, tests and development tooling.
 </p>
 
 <p align="center">
