@@ -87,16 +87,6 @@ Use this to restrict who can create pull requests and collaborate on the reposit
 1. Go to **Settings > Collaborators**. Add the required users or teams.
 2. Go to **Settings > General > Pull Requests**. Set **Creation allowed by** to **Collaborators only**.
 
-### Labels
-
-Create labels used by pull request templates and automation.
-
-Required labels:
-
-| Name           | Description                                              |
-| -------------- | -------------------------------------------------------- |
-| `dependencies` | Updates to third-party dependencies and package versions |
-
 ### Branch Rulesets (Optional)
 
 Rulesets require a GitHub Team organization account.
